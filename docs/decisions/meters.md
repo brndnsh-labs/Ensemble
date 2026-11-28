@@ -1010,3 +1010,12 @@ His words on the built band (the section above): "might need a little more for t
 - **Nothing in the five meters the band plays moves**: every golden byte for byte, every scorecard "no movement".
 
 The page is `out/soloist-pace/` (`scripts/soloist-pace.ts`): six takes before and after with the soloist from the top, the measures beside them.
+
+## his ear on the soloist's pace in 5/4 and 7/8 (2026-11-28, #2346)
+
+On `out/soloist-pace/` (six takes before and after: rock, funk, acoustic and country in 7/8, country and jazz in 5/4), his words:
+
+> nice work, that's definitely better
+
+- **The soloist in a made meter is passed as built**: asked for its pace once, and with every pickup its style wrote. He answered neither question apart (7/8 enough or too much; 5/4 still enough), so both stand as built: rock and the blues over their 4/4 pace in 7/8, and 5/4 asked for less than the one he first heard, country's bars of one note with it.
+- **The ear cases name no style**, as the ones before them: no scorecard holds a measure of a made meter.
