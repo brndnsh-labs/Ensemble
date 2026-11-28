@@ -342,7 +342,7 @@ function reggaeInThree(): Jam[] {
 const dropOf = (bar: PlanBar) => strongPulses(bar.meter)[1] ?? pulseStarts(bar.meter)[1]!;
 
 test(
-  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six, the second beat in three, where hot the snare has it alone) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
+  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six, the second beat in three) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
   only("reggae"),
   () => {
     let bars = 0;
@@ -359,10 +359,7 @@ test(
         if (chart.meter === "3/4") three++;
         const drop = dropOf(bar) / STEP;
         const high = tierOf(energy) === "high";
-        // Hot in three the snare has the drop alone: the kick's stroke there is written on
-        // the beat three leaves out beside its stroke on the One, which it keeps.
-        const kicked = !(high && chart.meter === "3/4");
-        if (kicked) assert.ok(strikes(kit, "kick", drop), `${where}: no kick on the drop`);
+        assert.ok(strikes(kit, "kick", drop), `${where}: no kick on the drop`);
         assert.ok(
           strikes(kit, high ? "snare" : "crossStick", drop),
           `${where}: no ${high ? "snare" : "cross-stick"} on the drop`,

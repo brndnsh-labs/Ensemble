@@ -98,16 +98,32 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
       };
       const owed = (voice: string): boolean => choices.every((option) => leftOut(option, voice));
       const options = layer.options.map((option): GrooveOption => {
+        const cuts = Object.entries(option.lines).map(([voice, text]) => {
+          const written = cellsOf(text);
+          const made = cutLine(written, cut, DRUMS, {
+            turn: layer.audible === true,
+            // Not in a bar whose shape is told (5/4, 7/8): there every piece left out plays
+            // on the refuge, as the band was heard and passed (2026-11-28).
+            stays: !cut.tells && !owed(voice),
+          });
+          return { voice, written, line: [...made.line], from: made.from, moved: made.moved };
+        });
+        // A stroke struck together with one that moves, moves with it: the drop is the kick
+        // and the snare as one, and hot the kick's stroke on it is not all its line plays.
+        if (!cut.tells)
+          for (const moved of cuts.filter((one) => one.moved))
+            moved.from.forEach((step, at) => {
+              if (step < 0 || !DRUMS.strike(moved.line[at]!)) return;
+              for (const other of cuts)
+                if (
+                  !other.moved &&
+                  DRUMS.strike(other.written[step] ?? ".") &&
+                  other.line[at] === "."
+                )
+                  other.line[at] = other.written[step]!;
+            });
         const lines: Record<string, string> = {};
-        for (const [voice, text] of Object.entries(option.lines)) {
-          const line = [
-            ...cutLine(cellsOf(text), cut, DRUMS, {
-              turn: layer.audible === true,
-              // Not in a bar whose shape is told (5/4, 7/8): there every piece left out plays
-              // on the refuge, as the band was heard and passed (2026-11-28).
-              stays: !cut.tells && !owed(voice),
-            }).line,
-          ];
+        for (const { voice, line } of cuts) {
           // One backbeat a group: in the middle pulse of a group of three the drums keep time
           // (the cymbal, the shaker) and play neither the kick nor the backbeat.
           if (!cymbals.has(voice))

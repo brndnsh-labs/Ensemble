@@ -60,7 +60,7 @@ const TAKES: readonly Take[] = [
   {
     id: "three-chord-hot",
     chart: "library/reggae-three-chord-d.chart",
-    heading: "The three-chord song in 3/4 again, held hot: the snare has the drop",
+    heading: "The three-chord song in 3/4 again, held hot: the kick and the snare have the drop",
     energy: 0.85,
   },
 ];
@@ -97,11 +97,11 @@ function measured(take: Take): Read {
     const drop = bar.start + PPQ;
     const on = (voice: string) =>
       drums.some((note) => note.tick === drop && "voice" in note && note.voice === voice);
-    if (on("kick") || on("snare")) dropped++;
+    if (on("kick")) dropped++;
   }
   const strikes = METER_MEASURES.find((measure) => measure.id === "drums.strikes-a-pulse")!;
   return {
-    "bars with the drop on beat 2 (a kick, or hot the snare)": `${dropped} of ${bars}`,
+    "bars with a kick on beat 2": `${dropped} of ${bars}`,
     "drums.strikes-a-pulse": strikes.of(one, style)?.value.toFixed(2) ?? "not measured",
   };
 }
@@ -218,14 +218,12 @@ beat 3 of four, the beat a bar of three leaves out, so on the fit it was gone: q
 the working level only the hat was left, and hot the kick on the One with no snare. The made
 part loses nothing whole: the drop plays on beat 2, the second beat, which is where reggae's
 own rule puts it in a bar with one strong beat (it is the second pulse in 6/8). Quiet and at
-the working level that is the kick and the cross-stick. Hot it is the snare alone, with the
-kick on the One: the kick's own stroke on the drop goes with the beat three leaves out. The
-bass, the chords and the soloist are as they were.</p>
+the working level that is the kick and the cross-stick; hot, the kick and the snare, with
+the kick on the One as well. The bass, the chords and the soloist are as they were.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
 <li>Reggae in three with its drop on beat 2: is that the waltz it should play? The notes
 name two other ways: on beat 3, or on both 2 and 3.</li>
-<li>Hot, is the snare on 2 with the kick on the One enough of a drop?</li>
 </ol>
 <h2>The takes</h2>
 <p>Three takes, each the first pass and two bars of the second, seed 1: the band, then drums
