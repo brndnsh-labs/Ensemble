@@ -702,7 +702,7 @@ test(
 );
 
 test(
-  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, in three as in four, and in four at least one chorus ends by walking into the top",
+  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, in three as in four; in three no beat of a bar repeats the pitch of the beat before it (only a lope strikes a pitch twice, BA-31); and in four at least one chorus ends by walking into the top",
   only("blues"),
   () => {
     const twelve = LIBRARY.find((chart) => chart.file === "blues-12-bar-a.chart")!;
@@ -739,6 +739,23 @@ test(
           meter: three,
         });
         if (shapesOf(waltzed).size > 1) variedInThree++;
+        const inThree = notesOf(waltzed, "bass");
+        for (const bar of waltzed.plan.bars) {
+          if (bar.kind !== "music" || bar.ending) continue;
+          const beats = inThree.filter(
+            (note) =>
+              note.tick >= bar.start &&
+              note.tick < bar.start + bar.ticks &&
+              (note.tick - bar.start) % PPQ === 0,
+          );
+          beats.forEach((note, i) => {
+            const before = beats[i - 1];
+            assert.ok(
+              before === undefined || before.pitch !== note.pitch,
+              `in three, seed ${seed} bar ${bar.index}: ${note.pitch} on two beats running`,
+            );
+          });
+        }
         const bass = notesOf(take, "bass");
         const shapes = shapesOf(take);
         let walks = 0;
@@ -1463,7 +1480,7 @@ test(
 // ── a reggae riff in six and twelve ─────────────────────────────────────────
 
 test(
-  "reggae: in six, twelve and three the bass plays the section's riff, with holes in it, and not the pulses: in six and twelve every note starts on an eighth; from the working level up every bar of one chord has a note between the pulses; and in twelve and in three no bar of one chord strikes every pulse, but where the drummer's kick takes the One and the bass goes with it (ST-reggae-12, ST-reggae-13; a change is stated where it lands, ST-reggae-14)",
+  "reggae: in six, twelve and three the bass plays the section's riff, with holes in it, and not the pulses: in six and twelve every note starts on an eighth; from the working level up every bar of one chord has a note between the pulses; in twelve and in three no bar of one chord strikes every pulse, but where the drummer's kick takes the One and the bass goes with it; and in a bar of one chord the bass strikes the drop with the drummer's kick (ST-reggae-12, ST-reggae-13; a change is stated where it lands, ST-reggae-14)",
   only("reggae"),
   () => {
     const reggae = STYLES.find((style) => style.id === "reggae")!;
@@ -1477,6 +1494,7 @@ test(
     let working = 0;
     let twelve = 0;
     let three = 0;
+    let dropped = 0;
     for (const { chart, options, take } of played) {
       if (chart.meter !== "6/8" && chart.meter !== "12/8" && chart.meter !== "3/4") continue;
       const bass = notesOf(take, "bass");
@@ -1504,6 +1522,12 @@ test(
             `${where}: only the pulses (${ticks})`,
           );
         }
+        // The drop (ST-reggae-04): the bar's second strong pulse, or with one, the pulse after it.
+        const drop = strongPulses(bar.meter)[1] ?? pulses[1]!;
+        if (oneChord && kicks.has(bar.start + drop)) {
+          dropped++;
+          assert.ok(ticks.includes(drop), `${where}: nothing on the drop (${ticks})`);
+        }
         if (oneChord && (pulses.length === 4 || inThree(bar)) && !kicks.has(bar.start)) {
           if (inThree(bar)) three++;
           else twelve++;
@@ -1517,5 +1541,6 @@ test(
     if (ownCharts(reggae).some((chart) => chart.meter === "6/8" || chart.meter === "12/8"))
       assert.ok(working > 200 && twelve > 200, `only ${working} working bars, ${twelve} of twelve`);
     assert.ok(three > enough(60), `only ${three} bars of three`);
+    assert.ok(dropped > enough(60), `only ${dropped} bars with the drop`);
   },
 );

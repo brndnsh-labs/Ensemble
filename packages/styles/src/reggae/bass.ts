@@ -60,6 +60,26 @@ const RIFFS_IN_SIX = [
   "...... R-----",
 ] as const;
 
+/**
+ * Three is the One, the drop on the second beat (where the drummer's is) and a beat that
+ * leads on, and its riffs are written for it with four's ideas and weights, from four's
+ * first, third and fourth beats, so the note four plays on the drop is on the drop still.
+ * Up to the octave on the drop and down the arpeggio; the One, a breath, and the answer from
+ * the drop, its fifth held over beat 3 for the hole four's has on 2 (cut straight, this one
+ * struck all three beats); a third into the drop; the heavy root on the One and on the drop,
+ * a fifth leading on; just the drop.
+ */
+const RIFFS_IN_THREE = [
+  "..R- 8--- 5-3.",
+  "R-.. R-5- --8-",
+  "..3- R--- 5-6-",
+  "R--- R--- --5-",
+  ".... R--- ----",
+] as const;
+
+/** The drop in a bar of three, in ticks from the barline: its second beat. */
+const DROP_IN_THREE = 480;
+
 /** A riff drawn for each section at each tier, by that tier's weights. */
 const riffs = (tier: 0 | 1 | 2, grids?: readonly string[]): Line["figures"] => ({
   hold: "section",
@@ -72,11 +92,13 @@ const riffs = (tier: 0 | 1 | 2, grids?: readonly string[]): Line["figures"] => (
   ),
 });
 
-const line = (tier: 0 | 1 | 2, grids?: readonly string[]): Line => ({
-  // In any other meter, the root on each pulse with the fifth leading on: the notes give
+const line = (tier: 0 | 1 | 2, grids?: readonly string[], drop?: number): Line => ({
+  // In a meter with no part written or made, the root on each pulse with the fifth leading on: the notes give
   // nothing for the bass there (ST-reggae-04).
   tones: [{ bars: [["R", "5"]] }],
   figures: riffs(tier, grids),
+  // Where the drop is not one of the bar's strong pulses (three), it is played as one.
+  ...(drop === undefined ? {} : { marks: [drop] }),
   otherMeters: "pulses",
   // Deep (ST-reggae-15): nothing over C3, an octave over the anchor's top. A riff's octave over
   // a root above C2 is played on the root: from D3 or E3 on the drop the line could not get
@@ -130,15 +152,19 @@ const leadIn: LeadInPolicy = {
 };
 
 /** The same bassist's lines in a compound bar: the riffs for the meter, the rest as four's. */
-const linesIn = (grids: readonly string[]): BassStyle["lines"] => ({
-  low: line(0, grids),
-  mid: line(1, grids),
-  high: line(2, grids),
+const linesIn = (grids: readonly string[], drop?: number): BassStyle["lines"] => ({
+  low: line(0, grids, drop),
+  mid: line(1, grids, drop),
+  high: line(2, grids, drop),
 });
 
 export const reggaeBass: BassStyle = {
-  // The shuffle in twelve and the bar of two in six, written above.
-  meters: { "12/8": linesIn(RIFFS_IN_TWELVE), "6/8": linesIn(RIFFS_IN_SIX) },
+  // The shuffle in twelve, the bar of two in six and the bar of three, written above.
+  meters: {
+    "12/8": linesIn(RIFFS_IN_TWELVE),
+    "6/8": linesIn(RIFFS_IN_SIX),
+    "3/4": linesIn(RIFFS_IN_THREE, DROP_IN_THREE),
+  },
   // Deep: every root nearest an anchor drawn for each section between A1 and C2 (ST-reggae-15).
   register: {
     lowest: 28,

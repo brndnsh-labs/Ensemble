@@ -264,6 +264,38 @@ const inTwos = (tones: Line["tones"]): Line["tones"] =>
 
 const boxInSix = inTwos(box);
 
+// ── in three ────────────────────────────────────────────────────────────────
+// The blues as a waltz. Quiet there is no room for a two-feel: one root a bar,
+// and beat 3 a lead-in when the coin says so. Above that it is the box still, a
+// tone a beat, three to the bar: each bar of a shape is its first three tones
+// (R 3 5, then b7 6 5; the rocking figure R 5 6, then b7 5 6), so the line moves
+// by the steps it was written in and no beat repeats the one before (BA-31: only
+// a lope strikes a pitch twice). Written, not made: the box cut by the beat loses
+// its third tone, and the rocking figure's 5, 6, 5 comes out the 5 twice. The
+// bar-long walks are four notes and are not played in three.
+
+/** A bar of four tones said in three: its first three, or its first two and its last where
+ * the third is the tone the next bar opens on (R 5 b7 8 before b7: R 5 8). */
+const threes = (bars: LineShape["bars"]): LineShape["bars"] =>
+  bars.map((bar, i) => {
+    const next = bars[(i + 1) % bars.length]!;
+    return bar.length < 4
+      ? bar
+      : bar[2] === next[0]
+        ? [bar[0]!, bar[1]!, bar[3]!]
+        : bar.slice(0, 3);
+  });
+const inThrees = (tones: Line["tones"]): Line["tones"] =>
+  tones.map((set) => ({
+    ...set,
+    bars: threes(set.bars),
+    ...(set.others
+      ? { others: set.others.map((other) => ({ ...other, bars: threes(other.bars) })) }
+      : {}),
+  }));
+
+const boxInThree = inThrees(box);
+
 export const bluesBass: BassStyle = {
   // The line lives where a bass guitar's does: roots from the open E up to G2, the third
   // fret of the top two strings' octave, so a blues in A is played from the open A string
@@ -286,7 +318,7 @@ export const bluesBass: BassStyle = {
     low: {
       tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
       figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- x--- ----" }] },
-      // In three there is no room for a two-feel: one root a bar.
+      // Where no part can be made there is no room for a two-feel: one root a bar.
       otherMeters: "downbeat",
       ceiling: 45,
       length: { note: 0.92, long: 0.92, short: 0.4 },
@@ -317,6 +349,37 @@ export const bluesBass: BassStyle = {
   },
 
   meters: {
+    "3/4": {
+      // Quiet: one root a bar.
+      low: {
+        tones: [{ bars: [["R"]] }],
+        figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- ----" }] },
+        otherMeters: "downbeat",
+        ceiling: 45,
+        length: { note: 0.92, long: 0.92, short: 0.4 },
+        velocity: { arrival: 98, strong: 88, weak: 88, restrike: 70, approach: 84 },
+      },
+      // The box, a tone a beat. A section chooses how much it lopes and keeps it: not at
+      // all, beat 3 only, or beats 2 and 3.
+      mid: {
+        tones: boxInThree,
+        figures: {
+          hold: "section",
+          options: [
+            { weight: 2, grid: "x--- x--- x---" },
+            { weight: 2, grid: "x--- x--- x-o-" },
+            { weight: 1, grid: "x--- x-o- x-o-" },
+          ],
+        },
+        ...boxTouch,
+      },
+      // Hot: every beat lopes.
+      high: {
+        tones: boxInThree,
+        figures: { hold: "song", options: [{ weight: 1, grid: "x-o- x-o- x-o-" }] },
+        ...boxTouch,
+      },
+    },
     "12/8": {
       // Quiet: in two, the bass note and its fifth, each half the bar.
       low: {

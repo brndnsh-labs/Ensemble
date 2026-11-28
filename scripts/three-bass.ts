@@ -1,7 +1,8 @@
 // The page for an ear on the bass in three (#2342, the second seat): six styles' bass on
-// the fit (a note a beat, or one a bar) and on the part made from its 4/4 line. Jazz and
-// acoustic wrote their three and country had, and theirs are the notes they were, so
-// there is nothing of theirs to hear.
+// the fit (its plain bar: a note a beat, or one a bar) and as it plays now: funk, rock and
+// disco the part made from their 4/4 line; the blues, neo-soul and reggae the three they
+// wrote. Jazz and acoustic wrote theirs to be the notes they were, and country had, so
+// there is nothing of those three to hear.
 //
 //   node scripts/three-bass.ts before   with the bass in three still on the fit (3/4 in the
 //                                        bass's list in `style/cut.ts`): the "before" clips
@@ -189,7 +190,7 @@ for (const take of TAKES) {
   const four = measured(take, true);
   const lines = Object.keys(now.take)
     .map(
-      (id) => `${id}: ${then.take[id]} on the fit, <b>${now.take[id]}</b> made; ${four[id]} in 4/4`,
+      (id) => `${id}: ${then.take[id]} on the fit, <b>${now.take[id]}</b> now; ${four[id]} in 4/4`,
     )
     .join("<br>");
   rows.push(
@@ -197,7 +198,7 @@ for (const take of TAKES) {
     then.midi === now.midi ? "<p><b>This take did not change.</b></p>" : "",
     ...CLIPS.filter(([who]) => who === "band" || take.rhythm).map(
       ([who, says]) =>
-        `<table><tr>${audio(`${take.id}-${who}-before`, `${says}, on the fit`)}${audio(`${take.id}-${who}-after`, `${says}, made`)}${who === "band" ? `<td class="m">${lines}</td>` : "<td></td>"}</tr></table>`,
+        `<table><tr>${audio(`${take.id}-${who}-before`, `${says}, on the fit`)}${audio(`${take.id}-${who}-after`, `${says}, now`)}${who === "band" ? `<td class="m">${lines}</td>` : "<td></td>"}</tr></table>`,
     ),
   );
 }
@@ -221,22 +222,28 @@ const page = `<!doctype html>
   }
 </style>
 <h1>The bass in three</h1>
-<p>For issue #2342, the second seat of four: in 3/4 the bassist now plays a part made from
-its style's 4/4 line, where it played a note on every beat or one a bar.</p>
+<p>For issue #2342, the second seat of four: in 3/4 the bassist plays its style's own line,
+where it played a note on every beat or one a bar.</p>
 <p><b>Three styles of nine do not change.</b> Jazz and acoustic now say their waltz in their
 own data (one note a bar when quiet, the walk above it in jazz; one boom a bar in acoustic),
-which is what they played already, and country had written its own. Over the library's
-charts in 3/4, three seeds, at the jam's own level and held quiet and hot, their bass is the
-notes it was: 896 bars a style at each level, none different. The jazz waltz you passed
-(<code>jazz-waltz-f.mid</code>) is the same file, and no scorecard moved.</p>
-<p><b>Six change: blues, funk, rock, disco, neo-soul and reggae.</b> Each now plays its own
-line cut to the bar: the blues its box, funk its riff, rock and disco their eighths, neo-soul
-its held root and late note, reggae its riff with the holes in it. Two of these were faults
-you named on the fit: the blues' bass in three repeated, and neo-soul's struck every beat.
-How often a bar of bass is the bar at its place a pass before, over each style's own charts
-read into 3/4 (the fit, then made, then the same charts in 4/4): blues 80%, 48%, 43%; funk
-75%, 70%, 70%; rock 69%, 62%, 57%; disco 92%, 71%, 69%; neo-soul 89%, 70%, 72%; reggae 96%,
-82%, 81%. The drums, the chords and the soloist are as they were.</p>
+which is what they played already, and country had written its own. Over every chart that
+reads in 3/4, at every level, not one bar of theirs differs in any seat. The jazz waltz you
+passed (<code>jazz-waltz-f.mid</code>) is the same file, and no scorecard moved.</p>
+<p><b>Six change: blues, funk, rock, disco, neo-soul and reggae.</b></p>
+<ul>
+<li><b>Funk, rock and disco</b> play their 4/4 line cut to the bar: funk its riff, rock and
+disco eighths where they played quarters.</li>
+<li><b>The blues, neo-soul and reggae</b> wrote their three, since the cut was wrong for
+each. The blues is one root a bar when quiet and its box above that, three tones to the bar.
+Neo-soul is its held root and late notes, never a note on every beat. Reggae's riffs put
+their note on the drop, on beat 2 where you kept it, with the One left open as in four.</li>
+</ul>
+<p>Two of these were faults you named on the fit: the blues' bass in three repeated, and
+neo-soul's struck every beat. How often a bar of bass is the bar at its place a pass before,
+over each style's own charts read into 3/4 (the fit, then now, then the same charts in 4/4):
+blues 80%, 47%, 43%; funk 75%, 70%, 70%; rock 69%, 62%, 57%; disco 92%, 71%, 69%; neo-soul
+89%, 70%, 72%; reggae 96%, 80%, 81%. The drums are as they were; the chords and the soloist
+play the parts they did.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
 <li>Is each style's bass in three its own now, and is any of the six wrong?</li>
@@ -244,7 +251,7 @@ read into 3/4 (the fit, then made, then the same charts in 4/4): blues 80%, 48%,
 </ol>
 <h2>The takes</h2>
 <p>Six takes, one a style, each the first pass and two bars of the second (45 seconds at
-most), seed 1, at the level the jam itself takes: the band on the fit and made, and for the
+most), seed 1, at the level the jam itself takes: the band on the fit and now, and for the
 blues, neo-soul and reggae the drums and bass alone as well.</p>
 ${rows.join("\n")}
 `;

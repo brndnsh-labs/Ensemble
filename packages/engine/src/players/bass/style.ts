@@ -308,8 +308,9 @@ export interface BassLine {
    */
   readonly keepsHole?: boolean;
   /**
-   * In any meter but 4/4 the line is played plainly (BA-16): its tones read
-   * from the top in every bar, one to a pulse, or only the first of them held
+   * In a bar the line has no figure for (a meter the style has not written, where no part is
+   * made for it yet or none could be: `derive.ts`) the line is played plainly (BA-16): its
+   * tones read from the top in every bar, one to a pulse, or only the first of them held
    * from the downbeat.
    */
   readonly otherMeters: "pulses" | "downbeat";
@@ -596,7 +597,8 @@ export interface BassStyle {
    * The part for each tier written for a bar of another meter, by the meter's
    * name as a chart writes it (`"12/8"`, `"6/4"`): its figures and its turns
    * are as long as that meter's bar. A bar of a meter written here is played
-   * from it; any other plays the 4/4 lines plainly (`BassLine.otherMeters`).
+   * from it; any other from the part made from the 4/4 lines (`derive.ts`), or, in a
+   * meter the band still fits, from the 4/4 lines plainly (`BassLine.otherMeters`).
    * Where roots sit, how changes are led into and how a phrase is chosen are
    * the bassist's in every meter.
    */

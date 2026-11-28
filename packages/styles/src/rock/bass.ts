@@ -41,7 +41,7 @@ const DRIVING = {
 
 const driving = {
   tones: ROOTS,
-  // In any other meter: a root to every pulse, as the drummer's cells are one to a pulse.
+  // In a meter with no part written or made: a root to every pulse, as the drummer's cells are one to a pulse.
   otherMeters: "pulses",
   // E3: an octave over the highest root, where a pop folds down if it would pass it.
   ceiling: 52,
