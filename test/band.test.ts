@@ -2011,6 +2011,41 @@ test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth:
   assert.ok(figures > 30 * STYLES.length, `only ${figures} fills, turns and pickups`);
 });
 
+test("the soloist has as much to play in a meter no style has written as where its style wrote. Its pace: a level asks for as many notes in a bar of four there (a level's notes a bar are for a bar of four, and a bar of another length is asked for as many as its length makes it), so a bar of 7/8 is not asked for less than seven eighths of a bar of 4/4, nor a bar of 5/4 for more than five quarters of one. Its pickups: every one the style wrote is there, one too long for the bar by its end and not left out, so a line in 7/8 does not come in cold where the same line in 4/4 is led into", () => {
+  let [levels, pickups] = [0, 0];
+  for (const style of STYLES) {
+    for (const shape of MADE_SHAPES) {
+      const made = (
+        styleIn(style, parseMeterChoice(shape)!).solo.meters as Record<
+          string,
+          {
+            levels: readonly { name: string; notesPerBar: number }[];
+            pickups: readonly { cell: string }[];
+          }
+        >
+      )[shape]!;
+      style.solo.levels.forEach((level, at) => {
+        levels++;
+        const asked = made.levels[at]!.notesPerBar;
+        assert.equal(
+          asked,
+          level.notesPerBar,
+          `${style.id} in ${shape}, ${level.name}: asked for ${asked} notes in a bar of four, and ${level.notesPerBar} in 4/4`,
+        );
+      });
+      const written = style.solo.habits.pickup.figures;
+      pickups += written.length;
+      assert.equal(
+        made.pickups.length,
+        written.length,
+        `${style.id} in ${shape}: ${made.pickups.length} pickups (${made.pickups.map((one) => one.cell).join(", ")}) of the ${written.length} the style wrote`,
+      );
+    }
+  }
+  assert.ok(levels >= 15 * STYLES.length, `only ${levels} levels`);
+  assert.ok(pickups >= 10 * STYLES.length, `only ${pickups} pickups`);
+});
+
 test("in a bar whose shape has to be told (more than one group, or pulses of two lengths) the band says it the same way in every bar. One backbeat a group: in the middle pulse of a group of three the drummer keeps the time going (the cymbal, the shaker) and plays nothing else, and the chord hand, with the band to itself, strikes nothing new there but a chord that arrives, or the one coming an eighth before it. The bass marks the shape: wherever it strikes both on the bar's marks (the first pulse of each group; every pulse where they are of two lengths) and between them, before the bar's last pulse, its notes on the marks are the louder. The downbeat is kept: a kick on 1 of every bar of time, in every style whose own time has a kick there at that level, and a count-in that leans on the marks, its stick on 1 the loudest and a pulse between two marks softer than any mark", () => {
   let [middles, hands, marks, ones, counts] = [0, 0, 0, 0, 0];
   for (const style of STYLES) {
