@@ -87,8 +87,8 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
  * seat at a time: in three the drums' part is made (#2342), and is the fit's stroke for stroke
  * in every style but reggae, which has its drop again; so what is asked of a fitted bar of
  * drums is still asked of a bar of three. The bass's is made there too, in the styles that
- * have not written their three (funk, rock and disco; the other six have); the chords and the
- * soloist still fit.
+ * have not written their three (funk, rock and disco; the other six have), and the chords' in
+ * every style but jazz and country, which wrote theirs; the soloist still fits.
  */
 const FITTED: readonly string[] = ["3/4", "6/8", "12/8", "6/4"];
 
