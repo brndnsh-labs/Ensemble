@@ -213,8 +213,9 @@ export const INSTRUMENTS: readonly string[] = ["keys", "guitar"];
 
 /**
  * The plain rhythm: one strike where each chord arrives, held most of the way
- * to the next (the blues pad, ST-blues-31 low). It is what a meter other than
- * 4/4 plays, and what a voicing audition plays with no rhythm in the way.
+ * to the next (the blues pad, ST-blues-31 low). It is what a bar plays in a meter
+ * with no book written or made for it (`derive.ts`), and what a voicing audition
+ * plays with no rhythm in the way.
  */
 export interface PlainRhythm {
   /** How long a strike sounds, as a share of the time until the next strike or the barline. */
@@ -222,8 +223,8 @@ export interface PlainRhythm {
   /** Written levels, before the bar's energy scales them. */
   /**
    * Struck on every pulse of the bar, not only where a chord arrives: what a
-   * strummed or chopped part falls back to in a meter its book is not written
-   * for (CH-54). Left out, the chord is a pad.
+   * strummed or chopped part falls back to in a meter with no book written or
+   * made for it (CH-54). Left out, the chord is a pad.
    *
    * `"offbeats"`: every pulse but the bar's first, the One left to the bass
    * and the drop (ST-reggae-04: the skank chops at the start of every pulse
@@ -567,7 +568,8 @@ export interface ChordStyle {
    * A rhythm book written for a bar of another meter, by the meter's name as a
    * chart writes it (`"12/8"`, `"6/4"`): its figures are as long as that
    * meter's bar. A bar of a meter written here is comped from it; any other
-   * plays the plain rhythm (CH-54). The instrument, its voicings and its
+   * from the book made from the 4/4 one (`derive.ts`), or, in a meter the band
+   * still fits, the plain rhythm (CH-54). The instrument, its voicings and its
    * register are the same hand in every meter.
    */
   readonly meters?: Readonly<Partial<Record<MeterName, RhythmBook>>>;

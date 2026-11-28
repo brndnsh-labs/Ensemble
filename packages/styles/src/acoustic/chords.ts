@@ -349,7 +349,7 @@ export const acousticChords: ChordStyle = {
   // its root and the fifth over it: that is the low-interval limits at work on a grip that
   // stands on its root (the voicing weights in the critic), with or without a bassist.
   register: { floor: 40, ceiling: 72, target: 64, reach: 4 },
-  // Any meter but 4/4: a downstroke on every pulse, left to ring (ST-acoustic-04; the upstroke
+  // A meter with no book written or made: a downstroke on every pulse, left to ring (ST-acoustic-04; the upstroke
   // on a pulse's last eighth is not played).
   plain: { length: 1, pulse: true, velocity: { beat: 86, offbeat: 86, restrike: 86 } },
   rhythm,

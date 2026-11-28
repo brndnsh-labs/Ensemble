@@ -216,7 +216,7 @@ export const discoChords: ChordStyle = {
   // under the notes': above B-flat 3 the only Fm9 a four-fret hand can hold is G4 Ab4 Eb5, a half
   // step growling on the bottom, and from A-flat 3 there is Ab3 Eb4 G4.
   register: { floor: 56, ceiling: 79, target: 72, reach: 3 },
-  // Any meter but 4/4: a chop on every pulse (CH-54), as short as the rest.
+  // A meter with no book written or made: a chop on every pulse (CH-54), as short as the rest.
   plain: { length: 0.225, pulse: true, velocity: { beat: 86, offbeat: 86, restrike: 86 } },
   rhythm,
   // Disco changes land on the One with the kick: only hot does the chop on the "and" of 4 play
