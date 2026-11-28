@@ -1,7 +1,8 @@
 // The page for an ear on the soloist's pace in a meter no style has written (#2346):
 // the same takes before and after the soloist was asked for the same pace as in 4/4.
 //
-//   node scripts/soloist-pace.ts before   on the commit before the change: the "before"
+//   node scripts/soloist-pace.ts before   with the measure in the tree and the change not yet
+//                                          (`solo.notes-a-second` is read here): the "before"
 //                                          clips and what was measured, kept in before.json
 //   node scripts/soloist-pace.ts [text=1] after it: the "after" clips and the page
 //
@@ -38,6 +39,9 @@ interface Take {
   readonly chart: string;
   readonly meter: string;
   readonly heading: string;
+  /** The seed, where it is not 1, and why the take is on the page. */
+  readonly seed?: number;
+  readonly says?: string;
 }
 
 const TAKES: readonly Take[] = [
@@ -70,11 +74,13 @@ const TAKES: readonly Take[] = [
     heading: "Country's ballad in 7/8 (2+3+2)",
   },
   {
-    id: "blues-5-4",
-    style: "blues",
-    chart: "library/blues-12-bar-a.chart",
+    id: "country-5-4",
+    style: "country",
+    chart: "library/country-two-seven-a.chart",
     meter: "5/4",
-    heading: "The twelve-bar blues in 5/4 (3+2)",
+    seed: 30,
+    heading: "Country's two-seven in 5/4 (3+2), a take picked for what the change costs",
+    says: "Picked, not typical: of country's takes in 5/4 this is among those with the most bars of one note after the change (the review found it). Read over four passes, this chart and seed had seven phrases in a row that were a busy bar and then one held note.",
   },
   {
     id: "jazz-5-4",
@@ -102,6 +108,7 @@ function played(take: Take, inMeter: boolean) {
   const text = readFileSync(take.chart, "utf8");
   return render(text, styleOf(take), {
     ...OPTIONS,
+    seed: take.seed ?? 1,
     ...(inMeter ? { meter: parseMeterChoice(take.meter)! } : {}),
   });
 }
@@ -184,7 +191,7 @@ for (const take of TAKES) {
     const { path } = await renderAudio(`soloist-pace-${clipOf(take, phase)}`, {
       chartAt: `/${take.chart}`,
       style: take.style,
-      seed: "1",
+      seed: String(take.seed ?? 1),
       passes: "2",
       meter: take.meter,
       solo: styleOf(take).solo.instrument,
@@ -231,7 +238,8 @@ for (const take of TAKES) {
   ).join("<br>");
   const one = played(take, true);
   rows.push(
-    `<h3>${take.heading} <small>(${style.name}, ${meterName(parseMeterChoice(take.meter)!)}, ${one.plan.tempo} bpm, seed 1)</small></h3>`,
+    `<h3>${take.heading} <small>(${style.name}, ${meterName(parseMeterChoice(take.meter)!)}, ${one.plan.tempo} bpm, seed ${take.seed ?? 1})</small></h3>`,
+    ...(take.says ? [`<p>${take.says}</p>`] : []),
     same
       ? `<p><b>This take did not change</b>: the same MIDI file before and after, byte for byte. One clip.</p><table><tr>${audio(take, "after", "Before and after")}<td class="m">${lines}</td></tr></table>`
       : `<table><tr>${audio(take, "before", "Before")}${audio(take, "after", "After")}<td class="m">${lines}</td></tr></table>`,
@@ -278,8 +286,10 @@ cold after a bar of one long note. Now a pickup too long for the bar keeps its l
 <p><b>Measured, not heard.</b> Notes a second while the soloist has the lead, and the share
 of its bars that are one note and no more. Each style over 48 takes of its own 4/4 charts
 played in the meter (jazz over 200; <code>ensemble score --meter</code>), with the same
-takes in 4/4 after "and". In 7/8 the notes a second are now at 4/4's or over it: the
-rhythms made for 7/8 keep the notes of a 4/4 bar in a shorter one.</p>
+takes in 4/4 after "and". In 7/8 the notes a second now sit near 4/4's: a little under it
+in funk, and over it in rock, whose rhythms made for 7/8 keep the notes of a 4/4 bar in a
+shorter one. One take is not the forty-eight: funk's below plays fewer notes after than
+before.</p>
 <table>
 <tr><th></th><th colspan="2">notes a second</th><th colspan="2">bars of one note</th></tr>
 <tr><th></th><th>before</th><th>after</th><th>before</th><th>after</th></tr>
@@ -292,7 +302,7 @@ ${table.join("\n")}
 </ol>
 <h2>The takes</h2>
 <p>${TAKES.length} takes, each the first pass and two bars of the second with the soloist
-from the top, seed 1. Beside each clip, what was measured of the very take it is cut from.</p>
+from the top. Beside each clip, what was measured of the very take it is cut from.</p>
 ${rows.join("\n")}
 `;
 writeFileSync(`${out}/index.html`, page);
