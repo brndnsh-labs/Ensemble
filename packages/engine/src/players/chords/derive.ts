@@ -7,7 +7,8 @@
 // (a push into the next bar written as one long chord) is counted back from
 // the barline where the cut would lose it; a figure of two bars is cut a bar
 // at a time. Each derived grid is asked what `validate.ts` asks of a written
-// one, and one that fails is left out. In a bar whose shape has to be told
+// one, and one that fails is left out, as is an answer the cut has made the
+// same bar as a figure it would answer. In a bar whose shape has to be told
 // (`Cut.tells`) the hand strikes nothing new in the middle pulse of a group of
 // three, and holds one figure a tier with no answer set against it.
 
@@ -172,11 +173,13 @@ function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
       every[0]!,
     );
     const figures = cut.tells && most ? [most] : every;
+    // An answer that comes out one of the tier's figures answers nothing: it is left out.
     const answers = cut.tells
       ? []
       : written.answers
           .map((figure) => figureIn(figure, 1))
-          .filter((figure): figure is CompFigure => figure !== null);
+          .filter((figure): figure is CompFigure => figure !== null)
+          .filter((answer) => !figures.some((figure) => figure.grid === answer.grid));
     let twoBars = cut.tells ? undefined : written.twoBars;
     if (twoBars) {
       const kept = twoBars.figures

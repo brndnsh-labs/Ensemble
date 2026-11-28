@@ -148,6 +148,50 @@ const rhythm: RhythmBook = {
   candidates: 1,
 };
 
+// ── in three ────────────────────────────────────────────────────────────────
+// A bar of three beats on the sixteenth grid: four's figures with the third
+// beat's room taken out, the chord still held for beats and never struck on
+// every one. They are four's first, second and fourth beats, a chord held on
+// where four holds it, but for one: "the e of 1, the and of 3, the and of 4" has
+// its middle strike on four's third beat, and cut by the beat it kept only two
+// that a chord leant into the bar and a change at the next barline both take
+// away, so the Rhodes was silent for a beat and more. Its middle strike is laid
+// on the "and" of 2.
+
+const rhythmInThree: RhythmBook = {
+  ...rhythm,
+  tiers: {
+    low: {
+      ...rhythm.tiers.low,
+      figures: [
+        { name: "held", weight: 3, grid: "x--- ---- --.." },
+        { name: "held, the and of 3", weight: 2, grid: "x--- ---- -.o-" },
+        { name: "the e of 1, held", weight: 1, grid: ".o-- ---- --.." },
+      ],
+      busy: { from: 0.75, to: 1.125 },
+      arrival: { level: 72, steps: 12 },
+    },
+    mid: {
+      ...rhythm.tiers.mid,
+      figures: [
+        { name: "the a of 2, the and of 3", weight: 3, grid: "x--- --.o --o-" },
+        { name: "the e of 1, the and of 2, the and of 3", weight: 2, grid: ".o-- -.o- --o-" },
+        { name: "the and of 2, the e of 3", weight: 2, grid: "x--. ..o- .o--" },
+      ],
+      busy: { from: 1.875, to: 2.25 },
+    },
+    high: {
+      ...rhythm.tiers.high,
+      figures: [
+        { name: "the as and the and", weight: 2, grid: "x--o ---o --o-" },
+        { name: "the e of 1, the and of 2, the e of 3", weight: 2, grid: ".o-- --o- -o--" },
+        { name: "the a of 2, the a of 3", weight: 1, grid: "x--- --.o --.o" },
+      ],
+      busy: { from: 2.625, to: 3.75 },
+    },
+  },
+};
+
 // ── in twelve and in six ────────────────────────────────────────────────────
 // The same hands in the soul ballad: chords held for pulses and laid in, never
 // the ballad pianist's triplets; the lazy re-strikes lean into a pulse from its
@@ -257,14 +301,14 @@ const rhythmInSix: RhythmBook = {
 
 export const neosoulChords: ChordStyle = {
   // The soul ballad in twelve and in six, written above.
-  meters: { "12/8": rhythmInTwelve, "6/8": rhythmInSix },
+  meters: { "3/4": rhythmInThree, "12/8": rhythmInTwelve, "6/8": rhythmInSix },
   idiom: "keys",
   kinds: { spread, closed },
   voicing: { low: "spread", mid: "spread", high: "spread" },
   // The left hand may reach down to C3 (ST-neosoul-20); the top of the spread aimed at C5, so
   // Dm9 sits F3 to D5 and Cmaj9 C3 to D5.
   register: { floor: 48, ceiling: 79, target: 72, reach: 4 },
-  // Any meter but 4/4: the keyboard strikes each pulse and holds (ST-neosoul-05).
+  // A meter with no book written or made: the keyboard strikes each pulse and holds (ST-neosoul-05).
   plain: { length: 0.95, pulse: true, velocity: { beat: 72, offbeat: 80, restrike: 64 } },
   rhythm,
   // Over the barline 10%, 25%, 35% (ST-neosoul-35); a strike in the eighth before a change

@@ -805,7 +805,7 @@ test("jazz: in a waltz, with the band to itself at the working level, the piano 
 });
 
 test(
-  "neo-soul: in six, twelve and three the Rhodes holds and leans: away from a soloist, in a bar of one chord, it is never struck on every pulse, and from the working level up it leans into a pulse, struck between them (in six and twelve on an eighth: the lazy re-strike, or a chord laid in late; in three a bar that only rings a chord leant into from the bar before is that lean)",
+  "neo-soul: in six, twelve and three the Rhodes holds and leans: away from a soloist, in a bar of one chord, it is never struck on every pulse, and from the working level up it leans into a pulse, struck between them (in six and twelve on an eighth: the lazy re-strike, or a chord laid in late)",
   only("neosoul"),
   () => {
     let quiet = 0;
@@ -841,9 +841,6 @@ test(
           continue;
         }
         if (!inThree) working++;
-        // In three a one-strike figure after a lean has nothing left to strike: the chord
-        // struck an eighth before the barline rings through the bar.
-        if (inThree && steps.length === 0) continue;
         assert.ok(
           steps.some((step) => (inThree || step % 2 === 0) && !pulses.includes(step)),
           `${where}: struck only on the pulses (${steps.join(" ")})`,

@@ -294,7 +294,7 @@ export const funkChords: ChordStyle = {
   // D3 to G5, the top aimed at F#4 and held there (ST-funk-26): within a minor third of it
   // the grip nearest the last one wins, beyond it the hand is pulled back.
   register: { floor: 50, ceiling: 79, target: 66, reach: 3 },
-  // Any meter but 4/4: a downstroke stab on every pulse (CH-54), as short as the rest.
+  // A meter with no book written or made: a downstroke stab on every pulse (CH-54), as short as the rest.
   plain: { length: 0.225, pulse: true, velocity: { beat: 86, offbeat: 86, restrike: 86 } },
   rhythm,
   // A stab on the "and" of 4 leans into a change at the barline one time in ten at the
