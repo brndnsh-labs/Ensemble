@@ -349,4 +349,6 @@ The third build step of #2244's design (`meters.md`, "every style in every meter
 - **In the app** a chart's top line and a section's mark say the grouping where it is not the usual one ("Rock in G, 7/8 (3+2+2)"). Choosing a grouping in the picker is #2340.
 - **Not changed, seen**: `library/acoustic-folk-six-em.chart` is not in `fmt`'s own form (one line's columns), on `main` as here. Every library chart parses and prints as it did.
 
-Tests: fourteen rows in the corpus (a grouping on the header and on a section, the usual one read as the meter alone, loose spacing, six eighths in twos, and each way of getting it wrong with its diagnostic). Thirteen of them fail without the change.
+- **Something written after a sound grouping** (`7/8 (3+2+2) fast`) is an error that says so, and the grouping is read: its numbers are right, and "not a grouping" would send the writer to count them again.
+
+Tests: eighteen rows in the corpus (a grouping on the header and on a section, the usual one read as the meter alone, loose spacing, six eighths in twos, a section back in the usual shape under a grouped header, a repeated section keeping its grouping, and each way of getting it wrong with its diagnostic). Seventeen of them fail without the change.

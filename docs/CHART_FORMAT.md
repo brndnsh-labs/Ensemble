@@ -60,7 +60,7 @@ A chart is a header followed by one or more sections.
 - **Meter.** Six can be written two ways, and they are different music. `6/8` is two slow beats to the bar, three eighths in each. `6/4` is six beats to the bar, a waltz twice. Write the one that is counted, and the tempo counts the same thing.
 - **Grouping.** A meter may say how its bar groups, in brackets after it, as a part prints it: `meter: 5/4 (2+3)`, `meter: 7/8 (3+2+2)`. On the header, or on a section (3.2).
   - Over 4 the numbers are beats, two to four in a group: `5/4 (2+3)`, `7/4 (3+4)`, `6/4 (4+2)`. Over 8 they are eighths, two or three in a pulse: `7/8 (3+2+2)`, `8/8 (3+3+2)`. They add up to the meter's top figure. A meter over 2 takes no grouping.
-  - Left out, the bar groups the usual way. Over 4: 5/4 is 3+2, 7/4 is 4+3, a bar of six beats or eight is two halves, and any other is one group. Over 8: threes where the top figure divides by three (6/8, 9/8, 12/8), and otherwise twos, the odd eighth joining the last (5/8 is 2+3, 7/8 is 2+2+3).
+  - Left out, the bar groups the usual way. Over 4: 5/4 is 3+2, 7/4 is 4+3, a bar of six beats or more that halves is two halves (6/4 is 3+3, 8/4 is 4+4), and any other is one group. Over 8: threes where the top figure divides by three (6/8, 9/8, 12/8), and otherwise twos, the odd eighth joining the last (5/8 is 2+3, 7/8 is 2+2+3).
   - A grouping that says the usual way is the meter alone: `5/4 (3+2)` is `5/4`, and is printed so. Spaces inside the brackets do not matter and are not printed.
   - Brackets that hold anything else are an error on that line, and the meter is read without them.
   - The grouping says where the bar's weight falls. It does not change how a bar is written: the slot counts (4.1) are the meter's.

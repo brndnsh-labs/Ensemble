@@ -298,17 +298,31 @@ export function parse(text: string): { chart: Chart; diagnostics: Diagnostic[] }
     const read = parseMeter(value);
     if (read) return read;
     // A meter with a grouping it cannot have is still that meter, grouped the usual way.
-    const plain = /^[^(]*\(/.test(value) ? parseMeter(value.slice(0, value.indexOf("("))) : null;
+    const open = value.indexOf("(");
+    const plain = open < 0 ? null : parseMeter(value.slice(0, open));
     if (plain) {
+      // A sound grouping with something written after it is that grouping.
+      const close = value.indexOf(")");
+      const closed = close < 0 ? null : parseMeter(value.slice(0, close + 1));
+      if (closed) {
+        say(
+          "error",
+          range,
+          `\`meter: ${value}\` has something after its grouping. Write the meter and its grouping alone, like \`${meterToString(closed)}\`. Until then this is read as that.`,
+        );
+        return closed;
+      }
       const name = meterToString(plain);
-      const sizes =
+      const rule =
         plain.unit === 2
-          ? `A meter over 2 takes no grouping`
-          : `Write groups that add up to ${plain.beats}, each ${plain.unit === 8 ? "2 or 3" : "2, 3 or 4"}, as in \`${plain.unit === 8 ? "7/8 (3+2+2)" : "5/4 (2+3)"}\``;
+          ? "A meter over 2 takes no grouping"
+          : plain.beats < 2
+            ? "A bar of one beat takes no grouping"
+            : `Write groups that add up to ${plain.beats}, each ${plain.unit === 8 ? "2 or 3" : "2, 3 or 4"}, as in \`${plain.unit === 8 ? "7/8 (3+2+2)" : "5/4 (2+3)"}\``;
       say(
         "error",
         range,
-        `\`meter: ${value}\` is not a grouping of ${name}. ${sizes}. Until then this is read as ${name} alone.`,
+        `\`meter: ${value}\` is not a grouping of ${name}. ${rule}. Until then this is read as ${name} alone.`,
       );
       return plain;
     }

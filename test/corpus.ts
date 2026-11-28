@@ -346,6 +346,21 @@ const fileStructure: Row[] = [
     ],
   },
   {
+    name: "header: something written after a sound grouping is an error, and the grouping is read",
+    text: "key: C\nmeter: 7/8 (3+2+2) fast\n| C |\n",
+    bars: "C:1680",
+    header: { meter: "7/8 (3+2+2)" },
+    diagnostics: [["error", 2, "has something after its grouping"]],
+    print: "key: C\nmeter: 7/8 (3+2+2) fast\n\n| C |\n",
+  },
+  {
+    name: "header: a bar of one beat takes no grouping",
+    text: "key: C\nmeter: 1/4 (1)\n| C |\n",
+    bars: "C:480",
+    header: { meter: "1/4" },
+    diagnostics: [["error", 2, "A bar of one beat takes no grouping"]],
+  },
+  {
     name: "header: a grouping does not make a meter of what is not one",
     text: "key: C\nmeter: 4/16 (2+2)\n| C |\n",
     bars: "C:1920",
@@ -555,6 +570,19 @@ const sections: Row[] = [
     places: ["A in C 7/8", "B in C 7/8 (2+3+2)", "C in C 5/4 (2+3)"],
     print:
       "key: C\nmeter: 7/8\n\n[A]\n| C |\n\n[B]\nmeter: 7/8 (2+3+2)\n| C . G . . F . |\n\n[C]\nmeter: 5/4 (2+3)\n| C |\n",
+  },
+  {
+    name: "a section that says the chart's meter with no grouping is grouped the usual way, not the chart's",
+    text: "key: C\nmeter: 5/4 (2+3)\n[A]\n| C |\n[B]\nmeter: 5/4\n| C |\n",
+    bars: "C:2400 | C:2400",
+    sections: ["A: body, C, 5/4 (2+3)", "B: body, C, 5/4"],
+    print: "key: C\nmeter: 5/4 (2+3)\n\n[A]\n| C |\n\n[B]\nmeter: 5/4\n| C |\n",
+  },
+  {
+    name: "a repeated section keeps its grouping with its meter",
+    text: "key: C\n[A]\n| C |\n[B]\nmeter: 7/8 (3+2+2)\n| G |\n[A]\n[B]\n",
+    bars: "C:1920 | G:1680 | C:1920 | G:1680",
+    places: ["A in C 4/4", "B in C 7/8 (3+2+2)", "A in C 4/4", "B in C 7/8 (3+2+2)"],
   },
   {
     name: "a section's grouping that is not one is an error on its line, and the section is in its meter alone",
