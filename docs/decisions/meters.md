@@ -1037,3 +1037,13 @@ The design's section 5: three comes off the fit a seat at a time, each with a pa
 - **Nothing kept moves**: every golden byte for byte, every scorecard "no movement" (no baseline holds reggae in three).
 
 The page is `out/three-drums/` (`scripts/three-drums.ts`): reggae's waltz on the fit and made, on three takes (one held hot), the band and then drums and bass.
+
+## his ear on reggae's drop in three (2026-11-28, #2342)
+
+On `out/three-drums/` (reggae's waltz on the fit and made: the three-chord song read into 3/4, the folk waltz played as reggae, and the three-chord song held hot; the band, then drums and bass). He asked first whether any reggae song is in 3/4 to go by. None was found that can be vouched for: the one drop is written in 4/4, the few claims of a reggae song in three are a forum's word, and a waltz's own lessons put the snare on 3 or on 2 and 3. So there is no record to follow and it is his call. His words:
+
+> let's keep it on the 2
+
+- **Reggae's drop in a bar of three is on beat 2**, as built: the kick and the cross-stick quiet and at the working level, the kick and the snare hot. Beat 3, and 2 and 3 both (the plural reading of ST-reggae-04), are not built.
+- **He chose where the drop goes; he did not say more of the drums in three**, and the other eight styles' drums there are the fit's, which he has heard. The ear case is a choice and names no style, as the made-meter cases before it: no baseline holds reggae in three.
+- **The drums are off the fit in three, and the next seat is the bass**, whose reggae part in three still plays loudest on the One the drums leave empty (read at the drums' review).
