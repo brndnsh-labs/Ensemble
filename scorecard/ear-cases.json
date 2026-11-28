@@ -895,6 +895,32 @@
       "seat": "band",
       "styles": ["jazz"],
       "heard": "out/blue-in-green/: standard-blue-in-green as jazz at 66, the band alone on seed 1 (three passes) and with the alto on seeds 1 and 2 (four). Rendered from the branch that merged as b1bdfbec."
+    },
+    {
+      "id": "made-meters-band-pass",
+      "date": "2026-11-28",
+      "words": "the band is sounding good!",
+      "source": "docs/decisions/meters.md: his ear on the built band in 5/4 and 7/8 (2026-11-28, #2339)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "8f6ab62e",
+      "doubt": "He did not say which of the eighteen clips he played or on what. No style is named because no scorecard measures a made meter: what he passed is the band in 5/4 and 7/8, which no baseline holds, so this pass vouches for no measure. He listened after the merge, to the band as it merged.",
+      "seat": "band",
+      "styles": [],
+      "heard": "out/made-meters/: the built band in 5/4 and 7/8 on seed 1, the first pass and two bars of the second. Blues in 5/4 (3+2) and rock in 7/8 (2+2+3) beside the prototype's row D, each as the band, drums and bass, and with the soloist; disco and neo-soul in 5/4, acoustic in 7/8 (3+2+2), country in 7/8 (2+3+2), jazz in 5/4. Rendered from the branch that merged as 19cbc73d."
+    },
+    {
+      "id": "made-meters-soloist-thinner",
+      "date": "2026-11-28",
+      "words": "might need a little more for the soloist - i agree with the measurement that it's a bit thinner",
+      "source": "docs/decisions/meters.md: his ear on the built band in 5/4 and 7/8 (2026-11-28, #2339)",
+      "kind": "not-right",
+      "medium": "notes",
+      "recorded": "8f6ab62e",
+      "doubt": "'Might': a lean, not a refusal. He named neither meter; the measurement he agrees with is the page's, the soloist's bars of one note in 7/8 against the same takes in 4/4, which shows it in 7/8 and not in 5/4. No style is named because no scorecard measures a made meter. Not answered yet: #2346.",
+      "seat": "soloist",
+      "styles": [],
+      "heard": "out/made-meters/: the built band in 5/4 and 7/8 on seed 1, the first pass and two bars of the second. Blues in 5/4 (3+2) and rock in 7/8 (2+2+3) beside the prototype's row D, each as the band, drums and bass, and with the soloist; disco and neo-soul in 5/4, acoustic in 7/8 (3+2+2), country in 7/8 (2+3+2), jazz in 5/4. Rendered from the branch that merged as 19cbc73d."
     }
   ],
   "leftOut": [
