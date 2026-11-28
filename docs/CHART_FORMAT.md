@@ -43,20 +43,27 @@ A chart is a header followed by one or more sections.
 | `title` | free text | `Untitled` |
 | `key` | root plus optional `m` for minor: `C`, `Bb`, `F#m` | see below |
 | `tempo` | pulses per minute, integer: see below | from the style |
-| `meter` | `n/d`, with `d` one of 2, 4, 8 | `4/4` |
+| `meter` | `n/d`, with `d` one of 2, 4, 8; then, if wanted, how the bar groups: `7/8 (3+2+2)` | `4/4` |
 | `style` | a style pack id | chosen in the app |
 
 - Unknown fields are preserved and ignored, with an info diagnostic.
 - A line in the header that is neither `name: value` nor chords (a title typed without `title:`, `tempo 120` without its colon) is an error on that line. The header continues after it.
 - **Key.** Required if the chart uses numerals (an error on each numeral otherwise). If absent in a chart of absolute chords, the parser warns and uses the root of the first chord as the tonic, major unless that chord has a minor third. Endings and numeral display depend on the key, so charts should state it.
 - Only major and minor keys in version 1. No modes.
-- **Tempo.** The figure counts the pulse the meter is felt in, as a metronome mark does.
-  - In 3/8, 6/8, 9/8 and 12/8, where the eighths go in threes, the pulse is the dotted quarter. `meter: 12/8` with `tempo: 60` is 60 dotted quarters a minute: four to the bar, a bar every four seconds.
-  - In every meter over 4 (3/4, 4/4, 5/4, 6/4) it is the quarter note. `meter: 6/4` with `tempo: 138` is 138 quarter notes a minute, six to the bar.
-  - In the other meters over 8 (5/8, 7/8) the pulses are uneven, two eighths or three, and the figure counts the quarter note, the short pulse: 7/8 at 120 is 4/4 at 120 with an eighth missing.
-  - In a meter over 2 (2/2, 3/2) it counts the quarter note too. The band plays a bar of 2/2 as four quarter notes.
+- **Tempo.** The figure counts the pulse the meter is felt in, as a metronome mark does. Which pulse is said by the bar's shape.
+  - Where every pulse of the bar is three eighths (3/8, 6/8, 9/8 and 12/8, grouped the usual way), it is the dotted quarter. `meter: 12/8` with `tempo: 60` is 60 dotted quarters a minute: four to the bar, a bar every four seconds.
+  - Everywhere else it is the quarter note.
+    - In every meter over 4 (3/4, 4/4, 5/4, 6/4): `meter: 6/4` with `tempo: 138` is 138 quarter notes a minute, six to the bar.
+    - In a meter over 8 whose pulses are uneven, two eighths or three (5/8, 7/8, `9/8 (2+2+2+3)`), where the quarter is the short pulse: 7/8 at 120 is 4/4 at 120 with an eighth missing. And in one grouped all in twos, `6/8 (2+2+2)`, which is three quarter notes.
+    - In a meter over 2 (2/2, 3/2). The band plays a bar of 2/2 as four quarter notes.
   - A chart has one tempo. It counts the pulse of the header's meter; a section in another meter keeps the eighth note at the same speed.
 - **Meter.** Six can be written two ways, and they are different music. `6/8` is two slow beats to the bar, three eighths in each. `6/4` is six beats to the bar, a waltz twice. Write the one that is counted, and the tempo counts the same thing.
+- **Grouping.** A meter may say how its bar groups, in brackets after it, as a part prints it: `meter: 5/4 (2+3)`, `meter: 7/8 (3+2+2)`. On the header, or on a section (3.2).
+  - Over 4 the numbers are beats, two to four in a group: `5/4 (2+3)`, `7/4 (3+4)`, `6/4 (4+2)`. Over 8 they are eighths, two or three in a pulse: `7/8 (3+2+2)`, `8/8 (3+3+2)`. They add up to the meter's top figure. A meter over 2 takes no grouping.
+  - Left out, the bar groups the usual way. Over 4: 5/4 is 3+2, 7/4 is 4+3, a bar of six beats or more that halves is two halves (6/4 is 3+3, 8/4 is 4+4), and any other is one group. Over 8: threes where the top figure divides by three (6/8, 9/8, 12/8), and otherwise twos, the odd eighth joining the last (5/8 is 2+3, 7/8 is 2+2+3).
+  - A grouping that says the usual way is the meter alone: `5/4 (3+2)` is `5/4`, and is printed so. Spaces inside the brackets do not matter and are not printed.
+  - Brackets that hold anything else are an error on that line, and the meter is read without them.
+  - The grouping says where the bar's weight falls. It does not change how a bar is written: the slot counts (4.1) are the meter's.
 
 ### 3.2 Sections
 
@@ -69,7 +76,7 @@ A section starts with a label in square brackets on its own line, followed by it
 
 - Labels are free text: `[A]`, `[Verse 1]`, `[Bridge]`.
 - A chart with bars and no section header has one implicit section labeled `A`. In a chart that does have headers, bars before the first one form a section with no label.
-- **Overrides.** Header-style lines directly after a section label apply to that section only. Allowed: `key`, `meter`.
+- **Overrides.** Header-style lines directly after a section label apply to that section only. Allowed: `key`, `meter`. A section's `meter` may say a grouping, of the chart's meter or of another.
 
   ```
   [Bridge]
@@ -266,6 +273,7 @@ The parser never throws on user input. It returns a chart and a list of diagnost
 | Unknown or duplicate section label | Error on the header line. The section is skipped (unknown) or kept as first defined (duplicate). |
 | Unclosed repeat | Error. The repeat closes at the end of the section. |
 | Missing key | Warning. Fallback as described in 3.1. |
+| A meter's grouping that is not one | Error on the line. The meter is read without it, and the line is printed as typed. |
 | A stray line in the header | Error on the line. The header continues. |
 | Nothing between two spaced bar lines | Warning. No bar is made. |
 | `xN` away from `:|`, or on a repeat with numbered endings | Error. It occupies no bar. |

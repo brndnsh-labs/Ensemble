@@ -23,7 +23,7 @@ import {
   METER_MEASURES,
   meterName,
   parse,
-  parseMeterChoice,
+  parseMeter,
   regressions,
   render,
   scorecard,
@@ -86,7 +86,7 @@ export const scoreCommand: Command = {
     if (values.style && !styleById(values.style)) {
       throw new UsageError(`no style "${values.style}" (styles: ${styleIds().join(", ")})`);
     }
-    const meter = values.meter === undefined ? undefined : parseMeterChoice(values.meter);
+    const meter = values.meter === undefined ? undefined : parseMeter(values.meter);
     if (meter === null) throw new UsageError(`--meter: "${values.meter}" is not a meter`);
     if (meter && (values.check || values.update || values.baseline))
       throw new UsageError(

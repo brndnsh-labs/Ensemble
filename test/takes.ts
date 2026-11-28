@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import type { NoteEvent, Seat, StylePack, Take, TakeOptions } from "@ensemble/engine";
-import { fits, isCompound, parse, parseMeterChoice, render, tempoRange } from "@ensemble/engine";
+import { fits, isCompound, parse, parseMeter, render, tempoRange } from "@ensemble/engine";
 import { STYLES as SHIPPING, styleById } from "@ensemble/styles";
 
 /**
@@ -261,7 +261,7 @@ const REMETERED_KINDS: readonly TakeOptions[] = FULL
 const REMETERED_SPECS: readonly JamSpec[] = STYLES.flatMap((style) =>
   REMETERED.flatMap(({ file, meter: name }) => {
     const chart = LIBRARY.find((one) => one.file === file);
-    const meter = parseMeterChoice(name);
+    const meter = parseMeter(name);
     if (!chart || !meter) throw new Error(`REMETERED: no ${file}, or no meter ${name}`);
     // A chart written for another style at this style's usual tempo in the meter played, as the
     // app plays it; in its own, the chart's tempo counted in the new pulse.
@@ -301,7 +301,7 @@ export function madeTakes(style: StylePack): Jam[] {
       ]
     : [{ mode: "jam", passes: 3, solo: true, seed: 1 }];
   return MADE_SHAPES.flatMap((name) => {
-    const meter = parseMeterChoice(name);
+    const meter = parseMeter(name);
     if (!meter) throw new Error(`MADE_SHAPES: no meter ${name}`);
     const chart = ownCharts(style).find(
       (one) => one.meter === "4/4" && fits(parse(one.text).chart, meter).ok,

@@ -1,6 +1,6 @@
 // The values of header fields: keys, meters, tempos, and section labels.
 
-import { grouped } from "../perform/meter.ts";
+import { grouped, meterName } from "../perform/meter.ts";
 import type { Key, Letter } from "../theory/pitch.ts";
 import { plainSigns } from "./symbol.ts";
 import type { Meter, SectionRole } from "./types.ts";
@@ -21,29 +21,26 @@ export function parseKey(text: string): Key | null {
   };
 }
 
-/** `n/d` with `d` one of 2, 4, 8 and `n` from 1 to 32. Null otherwise. */
+/**
+ * A meter as a `meter:` line says it: `n/d` with `d` one of 2, 4, 8 and `n` from 1 to 32, and
+ * after it, where the bar is not grouped the usual way, how it groups: `5/4 (2+3)`,
+ * `7/8 (3+2+2)`. A grouping that is the meter's usual one is the meter alone. Null where the
+ * meter or the grouping is not one (`grouped`).
+ */
 export function parseMeter(text: string): Meter | null {
-  const match = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(text.trim());
+  const match = /^(\d{1,2})\s*\/\s*(\d{1,2})\s*(?:\(\s*(\d(?:\s*\+\s*\d)*)\s*\))?$/.exec(
+    text.trim(),
+  );
   if (!match) return null;
   const beats = Number(match[1]);
   const unit = Number(match[2]);
   if (beats < 1 || beats > 32 || (unit !== 2 && unit !== 4 && unit !== 8)) return null;
-  return { beats, unit };
+  const meter: Meter = { beats, unit };
+  return match[3] === undefined ? meter : grouped(meter, match[3].split("+").map(Number));
 }
 
-/**
- * A meter as a player asks for it, which may say how the bar groups: `5/4 (2+3)`,
- * `7/8 (3+2+2)`. The chart format's own `meter:` line is `parseMeter`. Null where the meter or
- * the grouping is not one (`grouped`); a grouping that is the meter's usual one is the meter alone.
- */
-export function parseMeterChoice(text: string): Meter | null {
-  const match = /^([^(]+?)\s*(?:\(\s*(\d(?:\s*\+\s*\d)*)\s*\))?$/.exec(text.trim());
-  const meter = match ? parseMeter(match[1]!) : null;
-  if (!match || !meter) return null;
-  return match[2] === undefined ? meter : grouped(meter, match[2].split("+").map(Number));
-}
-
-export const meterToString = (meter: Meter): string => `${meter.beats}/${meter.unit}`;
+/** A meter as it is written: its numbers, and its grouping where that is not the usual one. */
+export const meterToString = (meter: Meter): string => meterName(meter);
 
 /** Beats per minute: a whole number from 1 to 999. Null otherwise. */
 export function parseTempo(text: string): number | null {

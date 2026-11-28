@@ -8,7 +8,7 @@ import {
   meterName,
   parse,
   parseKey,
-  parseMeterChoice,
+  parseMeter,
   recipeText,
   render,
   SOLO_INSTRUMENTS,
@@ -99,7 +99,7 @@ export function takeOf(
   // Another meter, with its grouping if it says one, which the chart must fit: refused with the
   // reason it does not.
   // The chart's own meter is no option at all: the take is the one it always was, and says so.
-  const asked = values.meter === undefined ? undefined : parseMeterChoice(values.meter);
+  const asked = values.meter === undefined ? undefined : parseMeter(values.meter);
   if (values.meter !== undefined && !asked)
     throw new UsageError(
       `--meter: "${values.meter}" is not a meter (try 12/8, 3/4 or "7/8 (3+2+2)")`,

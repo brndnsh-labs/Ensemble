@@ -267,7 +267,8 @@ export function parse(text: string): { chart: Chart; diagnostics: Diagnostic[] }
     }
     if (name === "meter") {
       meter = readMeter(value, range);
-      if (meter) canonical = meterToString(meter);
+      // A meter line with something wrong in it is printed as it was typed.
+      if (meter && parseMeter(value)) canonical = meterToString(meter);
     }
     if (name === "tempo") {
       tempo = parseTempo(value);
@@ -295,13 +296,42 @@ export function parse(text: string): { chart: Chart; diagnostics: Diagnostic[] }
 
   function readMeter(value: string, range: SourceRange): Meter | null {
     const read = parseMeter(value);
-    if (!read)
+    if (read) return read;
+    // A meter with a grouping it cannot have is still that meter, grouped the usual way.
+    const open = value.indexOf("(");
+    const plain = open < 0 ? null : parseMeter(value.slice(0, open));
+    if (plain) {
+      // A sound grouping with something written after it is that grouping.
+      const close = value.indexOf(")");
+      const closed = close < 0 ? null : parseMeter(value.slice(0, close + 1));
+      if (closed) {
+        say(
+          "error",
+          range,
+          `\`meter: ${value}\` has something after its grouping. Write the meter and its grouping alone, like \`${meterToString(closed)}\`. Until then this is read as that.`,
+        );
+        return closed;
+      }
+      const name = meterToString(plain);
+      const rule =
+        plain.unit === 2
+          ? "A meter over 2 takes no grouping"
+          : plain.beats < 2
+            ? "A bar of one beat takes no grouping"
+            : `Write groups that add up to ${plain.beats}, each ${plain.unit === 8 ? "2 or 3" : "2, 3 or 4"}, as in \`${plain.unit === 8 ? "7/8 (3+2+2)" : "5/4 (2+3)"}\``;
       say(
         "error",
         range,
-        `\`meter: ${value}\` is not a meter. Write beats over 2, 4, or 8, like \`3/4\` or \`12/8\`. Until then this is read in 4/4.`,
+        `\`meter: ${value}\` is not a grouping of ${name}. ${rule}. Until then this is read as ${name} alone.`,
       );
-    return read;
+      return plain;
+    }
+    say(
+      "error",
+      range,
+      `\`meter: ${value}\` is not a meter. Write beats over 2, 4, or 8, like \`3/4\` or \`12/8\`. Until then this is read in 4/4.`,
+    );
+    return null;
   }
 
   /** A field under a section label, before its bars: `key` and `meter` apply to the section. */
@@ -331,7 +361,7 @@ export function parse(text: string): { chart: Chart; diagnostics: Diagnostic[] }
       if (draft.key) canonical = keyToString(draft.key);
     } else {
       draft.meter = readMeter(value, range);
-      if (draft.meter) canonical = meterToString(draft.meter);
+      if (draft.meter && parseMeter(value)) canonical = meterToString(draft.meter);
     }
     const node: ChartField = { kind: "field", name, value: canonical, range };
     if (name === "meter") draft.meterLine = node;
