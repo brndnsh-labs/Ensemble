@@ -77,16 +77,32 @@ export interface Cut {
   readonly marks: readonly number[];
 }
 
-/**
- * The meters whose missing parts are not derived yet: the band plays its fit in them, as it has
- * been heard to (the design's section 5: three, then 6/4 and the dotted bars, a seat at a time).
- * 4/4 is the style itself.
- */
-const FITTED: ReadonlySet<string> = new Set(["4/4", "3/4", "6/8", "12/8", "6/4"]);
+/** A seat of the band, as its part for a meter is asked for. */
+export type MadeSeat = "drums" | "bass" | "chords" | "solo";
 
-/** Whether a seat that has written nothing for a meter plays a part derived for it. */
-export function derives(meter: Meter): boolean {
-  return !FITTED.has(meterName(meter));
+const EVERY = ["4/4", "3/4", "6/8", "12/8", "6/4"] as const;
+
+/**
+ * The meters in which a seat with nothing written is not given a made part yet: it plays its
+ * fit there, as it has been heard to. They come off a seat at a time, each heard (the design's
+ * section 5: three, then 6/4 and the dotted bars). The drums play their made part in three
+ * (#2342). 4/4 is the style itself.
+ */
+const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
+  drums: new Set(EVERY.filter((name) => name !== "3/4")),
+  bass: new Set(EVERY),
+  chords: new Set(EVERY),
+  solo: new Set(EVERY),
+};
+
+/**
+ * Whether a seat that has written nothing for a meter plays a part made for it; with no seat
+ * named, whether every seat does.
+ */
+export function derives(meter: Meter, seat?: MadeSeat): boolean {
+  const name = meterName(meter);
+  const seats = seat ? [seat] : (Object.keys(FITTED) as MadeSeat[]);
+  return seats.every((one) => !FITTED[one].has(name));
 }
 
 /** The cut for a meter. `twelve`: the seat has a part written for 12/8. */
@@ -151,6 +167,7 @@ function cutOf(meter: Meter, twelve: boolean): Cut {
  * still fits or nothing could be derived.
  */
 export function partIn<Seat extends object, Part>(
+  which: MadeSeat,
   seat: Seat,
   meters: Readonly<Partial<Record<MeterName, Part>>> | undefined,
   meter: Meter,
@@ -158,7 +175,7 @@ export function partIn<Seat extends object, Part>(
 ): Part | undefined {
   const name = meterName(meter);
   const written = meters?.[name];
-  if (written || !derives(meter)) return written;
+  if (written || !derives(meter, which)) return written;
   let kept = DERIVED.get(seat) as Map<MeterName, Part | null> | undefined;
   if (!kept) {
     kept = new Map();
@@ -192,6 +209,8 @@ export interface CutLine {
   readonly from: readonly number[];
   /** The line was moved whole to the refuge pulse, since the bar takes none of the beats it played in. */
   readonly moved: boolean;
+  /** The bar takes none of the beats the line played in, moved or not. */
+  readonly left: boolean;
 }
 
 /** One pulse made from one written beat: the symbols, and where in the beat each came from (-1: put in). */
@@ -235,19 +254,22 @@ function make(
  * pulse that takes each of its beats.
  *
  * `written` is the bar's symbols, a sixteenth each, as long as the source's bar (`cut.cell * 4`).
+ * `stays`: a line the bar takes nothing of is left silent and not moved.
  */
 export function cutLine(
   written: readonly string[],
   cut: Cut,
   symbols: Symbols,
-  options: { readonly turn?: boolean } = {},
+  options: { readonly turn?: boolean; readonly stays?: boolean } = {},
 ): CutLine {
   const beats = [0, 1, 2, 3].map((beat) => written.slice(beat * cut.cell, (beat + 1) * cut.cell));
   const struck = (beat: number) => beats[beat]!.some(symbols.strike);
   // Nothing is lost whole: a line that plays only in beats the bar does not take plays the
   // first of them on the refuge pulse.
   const played = [0, 1, 2, 3].filter(struck);
-  const lost = played.length > 0 && played.every((beat) => cut.untaken.includes(beat));
+  const left = played.length > 0 && played.every((beat) => cut.untaken.includes(beat));
+  // `stays`: the line is one choice of several its seat has for the bar, and is not moved.
+  const lost = left && options.stays !== true;
 
   // The note sounding at the end of each written beat: the sixteenth it was struck on, or -1.
   const soundingAfter: number[] = [];
@@ -306,7 +328,7 @@ export function cutLine(
       from.push(source);
     });
   });
-  return { line, from, moved: lost };
+  return { line, from, moved: lost, left };
 }
 
 /** A new bar's symbols as a grid, a pulse to a group. */

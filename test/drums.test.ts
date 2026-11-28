@@ -302,14 +302,38 @@ test("disco: in six and twelve the hat is the triplet: from the working level up
 
 // ── reggae ──────────────────────────────────────────────────────────────────
 
-/** Reggae where it plays its own parts, and in six and twelve held at each level on its own charts. */
+/**
+ * Reggae where it plays its own parts, in six and twelve held at each level on its own charts,
+ * and in three, where its drums are made from its 4/4 part (#2342).
+ */
 const reggae = STYLES.find((style) => style.id === "reggae");
 const reggaePlayed = (): Jam[] => [
   ...takes(itsOwn("reggae")),
+  ...takes((jam) => jam.style.id === "reggae" && jam.chart.meter === "3/4"),
+  ...reggaeInThree(),
   ...(reggae
     ? [...heldTakes(reggae, "6/8", false, true), ...heldTakes(reggae, "12/8", false, true)]
     : []),
 ];
+
+/**
+ * Reggae's one-four read into three and held quiet and hot: a jam's arc keeps reggae at its
+ * working level, and the drop is written another way at each of the three (#2342).
+ */
+function reggaeInThree(): Jam[] {
+  const chart = LIBRARY.find((one) => one.file === "reggae-one-four-g.chart");
+  if (!reggae || !chart) return [];
+  const meter = parseMeter("3/4")!;
+  return [0.3, 0.85].flatMap((energy) =>
+    (FULL ? [1, 2] : [1]).map((seed) =>
+      takeOf({
+        style: reggae,
+        chart: { ...chart, meter: "3/4" },
+        options: { mode: "jam", passes: 2, energy, seed, meter },
+      }),
+    ),
+  );
+}
 
 /**
  * Where the drop lands (ST-reggae-04): the bar's second strong pulse (beat 3 of four, pulse 3
@@ -318,19 +342,21 @@ const reggaePlayed = (): Jam[] => [
 const dropOf = (bar: PlanBar) => strongPulses(bar.meter)[1] ?? pulseStarts(bar.meter)[1]!;
 
 test(
-  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
+  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six, the second beat in three) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
   only("reggae"),
   () => {
     let bars = 0;
     let hot = 0;
     let compound = 0;
+    let three = 0;
     for (const { chart, options, take } of reggaePlayed()) {
       for (const { bar, kit, energy } of kitBars(take)) {
         // The last bar is the stop: the drop's own pair moved onto the One.
         if (bar.ending) continue;
-        const where = `${chart.file} ${JSON.stringify(options)} bar ${bar.index}`;
+        const where = `${chart.file} in ${chart.meter} ${JSON.stringify(options)} bar ${bar.index}`;
         bars++;
         if (isCompound(bar.meter)) compound++;
+        if (chart.meter === "3/4") three++;
         const drop = dropOf(bar) / STEP;
         const high = tierOf(energy) === "high";
         assert.ok(strikes(kit, "kick", drop), `${where}: no kick on the drop`);
@@ -349,6 +375,7 @@ test(
     assert.ok(bars > enough(2000) && hot > enough(200), `only ${bars} bars, ${hot} of them hot`);
     if (reggae && ownCharts(reggae).some((chart) => isCompound(parse(chart.text).chart.meter)))
       assert.ok(compound > 100, `only ${compound} bars of six and twelve`);
+    if (reggae) assert.ok(three > enough(60), `only ${three} bars of three`);
   },
 );
 
@@ -402,7 +429,7 @@ test(
 );
 
 test(
-  "jazz: once the band has opened up the ride is on every pulse, through the fills too, unless a crash takes the One or the stick goes round the toms; the hat foot closes on the pulse after each strong one (2 and 4 in four and in twelve; in 6/4, 2 and 5; in six-eight the second pulse; in a waltz, 3/4, on 2 and 3, the variant a source names, since the drums in three are the fit and not written) and on no other; the snare stays off the One and off the foot's pulses",
+  "jazz: once the band has opened up the ride is on every pulse, through the fills too, unless a crash takes the One or the stick goes round the toms; the hat foot closes on the pulse after each strong one (2 and 4 in four and in twelve; in 6/4, 2 and 5; in six-eight the second pulse; in a waltz, 3/4, on 2 and 3, the variant a source names, since the drums in three are made from the 4/4 part and not written) and on no other; the snare stays off the One and off the foot's pulses",
   only("jazz"),
   () => {
     let bars = 0;
@@ -857,7 +884,11 @@ test("a button ending is the whole band's: where the bass plays the short last h
 
 // ── a fitted meter ──────────────────────────────────────────────────────────
 
-/** A take in a meter its style's drummer has no part written for, and the band makes none for: the bar is fitted from 4/4's. */
+/**
+ * A take in a meter its style's drummer has no part written for, and the band makes none for:
+ * the bar is fitted from 4/4's. Three is among them still (`FITTED` in `takes.ts`): its drums
+ * are made, and are held to what the fit was held to.
+ */
 const fitted = (jam: Pick<Jam, "style" | "chart">) =>
   jam.chart.meter !== "4/4" &&
   !made(jam) &&

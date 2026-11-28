@@ -83,7 +83,10 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
 /**
  * The meters a seat with nothing written still fits its 4/4 bar to, as the band has been heard
  * in them. In every other meter a seat that has written nothing plays a part made from the one
- * it wrote (docs/decisions/meters.md, "every style in every meter").
+ * it wrote (docs/decisions/meters.md, "every style in every meter"). They come off the fit a
+ * seat at a time: in three the drums' part is made (#2342), and is the fit's stroke for stroke
+ * in every style but reggae, which has its drop again; so what is asked of a fitted bar of
+ * drums is still asked of a bar of three.
  */
 const FITTED: readonly string[] = ["3/4", "6/8", "12/8", "6/4"];
 
