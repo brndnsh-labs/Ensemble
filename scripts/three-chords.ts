@@ -235,7 +235,8 @@ moves in any style, and no seat but the chords moves in three.</p>
 neo-soul wrote its three, since the cut left its Rhodes with bars of nothing struck.</p>
 <ul>
 <li><b>Neo-soul</b>, the fault you named on the fit (a block chord on every beat of three):
-one chord laid in and held, never struck on every beat.</li>
+one chord laid in and held, never struck on every beat. Like the blues it is busier by the
+beat than in four (0.75 strikes a beat at the working level against 0.57).</li>
 <li><b>Acoustic</b>, in its own meter: the guitar is finger-picked in eighths when quiet and
 in some sections at the working level, where it strummed every beat; hot it strums 1, 2-and,
 3-and. Its three strum lines come out one pattern in three, and two of its picked patterns
@@ -243,12 +244,13 @@ another, so it has three working figures where four has six. Its scorecard moved
 measures, all inside tolerance and inside what you have passed.</li>
 <li><b>The blues</b>: a pad and a re-strike quiet, stabs on 2 and 3 at the working level, the
 pump on every beat hot. The same strikes as a bar of four in a shorter bar, so it is busier
-by the beat: under a hot soloist 1.99 strikes a bar here against 2.07 in four (0.66 a beat
+by the beat: under a hot soloist 2.01 strikes a bar here against 2.07 in four (0.67 a beat
 against 0.52).</li>
 <li><b>Funk</b>: its lines with their scratches. The cut leaves out four's third beat, the
 scratchiest, so the scratches are 31% of its strokes at the working level against 40% in
-four (its notes ask 30% to 80%), and the chord sits closer over the bass a little more often
-(5% of strikes against 3%).</li>
+four (its notes ask 30% to 80%), and the chord sits within a fourth over the bass a little
+more often (5% of strikes against 3%; the measure asks 5% at most, and 2 takes of 6 are over
+it).</li>
 <li><b>Rock</b>: one held chord quiet, a chord a beat at the working level (as before),
 eighths hot. <b>Disco</b>: the chop on every "and". <b>Reggae</b>: the chop on 2 and 3, as
 before, below the hot level; hot, every eighth but the One.</li>
