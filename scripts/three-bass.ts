@@ -241,7 +241,7 @@ their note on the drop, on beat 2 where you kept it, with the One left open as i
 <p>Two of these were faults you named on the fit: the blues' bass in three repeated, and
 neo-soul's struck every beat. How often a bar of bass is the bar at its place a pass before,
 over each style's own charts read into 3/4 (the fit, then now, then the same charts in 4/4):
-blues 80%, 47%, 43%; funk 75%, 70%, 70%; rock 69%, 62%, 57%; disco 92%, 71%, 69%; neo-soul
+blues 80%, 46%, 43%; funk 75%, 70%, 70%; rock 69%, 62%, 57%; disco 92%, 71%, 69%; neo-soul
 89%, 70%, 72%; reggae 96%, 80%, 81%. The drums are as they were; the chords and the soloist
 play the parts they did.</p>
 <p><b>What this page asks you:</b></p>

@@ -702,7 +702,7 @@ test(
 );
 
 test(
-  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, in three as in four; in three no beat of a bar repeats the pitch of the beat before it (only a lope strikes a pitch twice, BA-31); and in four at least one chorus ends by walking into the top",
+  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, in three as in four; in three no beat of a bar repeats the pitch of the beat before it (only a lope strikes a pitch twice, BA-31, and a slash chord's pedal, which this chart has none of); and in four at least one chorus ends by walking into the top",
   only("blues"),
   () => {
     const twelve = LIBRARY.find((chart) => chart.file === "blues-12-bar-a.chart")!;

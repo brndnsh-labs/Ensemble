@@ -268,9 +268,10 @@ const boxInSix = inTwos(box);
 // The blues as a waltz. Quiet there is no room for a two-feel: one root a bar,
 // and beat 3 a lead-in when the coin says so. Above that it is the box still, a
 // tone a beat, three to the bar: each bar of a shape is its first three tones
-// (R 3 5, then b7 6 5; the rocking figure R 5 6, then b7 5 6), so the line moves
+// (R 3 5, then b7 6 5; the rocking figure R 5 6, then b7 5 6; the two that pass
+// through the #4 are said by hand, below), so the line moves
 // by the steps it was written in and no beat repeats the one before (BA-31: only
-// a lope strikes a pitch twice). Written, not made: the box cut by the beat loses
+// a lope strikes a pitch twice; a slash chord's pedal stands on its note, as in four). Written, not made: the box cut by the beat loses
 // its third tone, and the rocking figure's 5, 6, 5 comes out the 5 twice. The
 // bar-long walks are four notes and are not played in three.
 
@@ -285,12 +286,23 @@ const threes = (bars: LineShape["bars"]): LineShape["bars"] =>
         ? [bar[0]!, bar[1]!, bar[3]!]
         : bar.slice(0, 3);
   });
+/**
+ * The two shapes that pass through the #4, said in three by hand: up through it into the
+ * 5th across the barline, and down by the scale. With a bar's first three tones the #4 came
+ * down on beat 2 and a lead-in on 3 took the 4th it resolves to, so it was left by leap.
+ */
+const THROUGH_THE_FOURTH: LineShape["bars"] = [
+  ["R", "4", "#4"],
+  ["5", "4", "3"],
+];
+const passes = (bars: LineShape["bars"]) => bars.some((bar) => bar.includes("#4"));
+const inThree = (bars: LineShape["bars"]) => (passes(bars) ? THROUGH_THE_FOURTH : threes(bars));
 const inThrees = (tones: Line["tones"]): Line["tones"] =>
   tones.map((set) => ({
     ...set,
-    bars: threes(set.bars),
+    bars: inThree(set.bars),
     ...(set.others
-      ? { others: set.others.map((other) => ({ ...other, bars: threes(other.bars) })) }
+      ? { others: set.others.map((other) => ({ ...other, bars: inThree(other.bars) })) }
       : {}),
   }));
 

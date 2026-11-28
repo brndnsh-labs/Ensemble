@@ -107,8 +107,9 @@ const THREE_LINES = [
   { name: "lazy re-strike", grid: "R--- --.R ..7-", weights: [0, 3, 2] },
   // The hammer-on to the 2nd, the root again on the "and" of 2, the fifth on the "e" of 3.
   { name: "hammer-on", grid: "R--2 -.R- .5-.", weights: [0, 1, 3] },
-  // A dead note into the backbeat, the root late after it, the seventh on the "e" of 3.
-  { name: "dead-note chatter", grid: "R-.m ..R- .7-.", weights: [0, 0, 2] },
+  // A dead note into the backbeat, the root late after it and held into the seventh on the
+  // "e" of 3, which rings to the barline: no more of the bar is rest than four's has (BA-67).
+  { name: "dead-note chatter", grid: "R-.m ..R- -7--", weights: [0, 0, 2] },
 ] as const;
 
 const line = (tier: 0 | 1 | 2, list: Written = LINES): Line => ({

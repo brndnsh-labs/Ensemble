@@ -63,7 +63,8 @@ const RIFFS_IN_SIX = [
 /**
  * Three is the One, the drop on the second beat (where the drummer's is) and a beat that
  * leads on, and its riffs are written for it with four's ideas and weights, from four's
- * first, third and fourth beats, so the note four plays on the drop is on the drop still.
+ * first, third and fourth beats (the third into the drop from its second), so the note four
+ * plays on the drop is on the drop still.
  * Up to the octave on the drop and down the arpeggio; the One, a breath, and the answer from
  * the drop, its fifth held over beat 3 for the hole four's has on 2 (cut straight, this one
  * struck all three beats); a third into the drop; the heavy root on the One and on the drop,
