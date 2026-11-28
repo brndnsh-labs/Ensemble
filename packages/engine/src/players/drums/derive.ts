@@ -83,22 +83,30 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
     grooves[tier] = [];
     for (const layer of source.grooves[tier]) {
       if (layer.when?.meters && !layer.when.meters.includes(cut.name)) continue;
-      // Nothing a layer plays is lost whole: a choice the bar takes nothing of plays on the
-      // refuge pulse where the layer has no other (reggae's drop). Where the layer has choices
-      // the bar does take, that one rests, as on the fit: a comping stroke is not owed a place,
-      // and moved it lands where the style keeps the snare off (jazz's hat foot in a waltz).
-      const leftOut = (option: GrooveOption): boolean =>
-        Object.values(option.lines).every((text) => cutLine(cellsOf(text), cut, DRUMS).left);
-      const choices = layer.options.filter((option) => option.weight > 0);
-      // Not in a bar whose shape is told (5/4, 7/8): there a choice left out plays on the
-      // refuge, as the band was heard and passed (2026-11-28), in three takes of rock's and
-      // six of jazz's in every 134.
-      const stays = !cut.tells && choices.some((option) => !leftOut(option));
+      // Nothing a layer always plays is lost whole. A piece the bar takes nothing of, in
+      // every choice the layer has, plays on the refuge pulse: reggae's drop, written on the
+      // beat a bar of three leaves out, at every level. A piece the layer plays in a beat the
+      // bar takes in one choice, or leaves out of another altogether, rests in the choice the
+      // bar takes nothing of, as on the fit: a comping stroke or a turn's kick is not owed a
+      // place, and moved it lands where the style keeps the snare off (jazz's hat foot in a
+      // waltz).
+      const weighted = layer.options.filter((option) => option.weight > 0);
+      const choices = weighted.length > 0 ? weighted : layer.options;
+      const leftOut = (option: GrooveOption, voice: string): boolean => {
+        const text = (option.lines as Record<string, string | undefined>)[voice];
+        return text !== undefined && cutLine(cellsOf(text), cut, DRUMS).left;
+      };
+      const owed = (voice: string): boolean => choices.every((option) => leftOut(option, voice));
       const options = layer.options.map((option): GrooveOption => {
         const lines: Record<string, string> = {};
         for (const [voice, text] of Object.entries(option.lines)) {
           const line = [
-            ...cutLine(cellsOf(text), cut, DRUMS, { turn: layer.audible === true, stays }).line,
+            ...cutLine(cellsOf(text), cut, DRUMS, {
+              turn: layer.audible === true,
+              // Not in a bar whose shape is told (5/4, 7/8): there every piece left out plays
+              // on the refuge, as the band was heard and passed (2026-11-28).
+              stays: !cut.tells && !owed(voice),
+            }).line,
           ];
           // One backbeat a group: in the middle pulse of a group of three the drums keep time
           // (the cymbal, the shaker) and play neither the kick nor the backbeat.

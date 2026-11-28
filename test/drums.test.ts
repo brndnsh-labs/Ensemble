@@ -310,10 +310,30 @@ const reggae = STYLES.find((style) => style.id === "reggae");
 const reggaePlayed = (): Jam[] => [
   ...takes(itsOwn("reggae")),
   ...takes((jam) => jam.style.id === "reggae" && jam.chart.meter === "3/4"),
+  ...reggaeInThree(),
   ...(reggae
     ? [...heldTakes(reggae, "6/8", false, true), ...heldTakes(reggae, "12/8", false, true)]
     : []),
 ];
+
+/**
+ * Reggae's one-four read into three and held quiet and hot: a jam's arc keeps reggae at its
+ * working level, and the drop is written another way at each of the three (#2342).
+ */
+function reggaeInThree(): Jam[] {
+  const chart = LIBRARY.find((one) => one.file === "reggae-one-four-g.chart");
+  if (!reggae || !chart) return [];
+  const meter = parseMeter("3/4")!;
+  return [0.3, 0.85].flatMap((energy) =>
+    (FULL ? [1, 2] : [1]).map((seed) =>
+      takeOf({
+        style: reggae,
+        chart: { ...chart, meter: "3/4" },
+        options: { mode: "jam", passes: 2, energy, seed, meter },
+      }),
+    ),
+  );
+}
 
 /**
  * Where the drop lands (ST-reggae-04): the bar's second strong pulse (beat 3 of four, pulse 3
@@ -322,7 +342,7 @@ const reggaePlayed = (): Jam[] => [
 const dropOf = (bar: PlanBar) => strongPulses(bar.meter)[1] ?? pulseStarts(bar.meter)[1]!;
 
 test(
-  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six, the second beat in three) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
+  "reggae: the one drop: in every bar the kick lands on the drop (beat 3 in four, the third pulse in twelve, the second in six, the second beat in three, where hot the snare has it alone) with the cross-stick, or with the snare when the band is hot; below the hot level nothing kicks the One but an arrival crash, and hot the kick is back on it",
   only("reggae"),
   () => {
     let bars = 0;
@@ -339,7 +359,10 @@ test(
         if (chart.meter === "3/4") three++;
         const drop = dropOf(bar) / STEP;
         const high = tierOf(energy) === "high";
-        assert.ok(strikes(kit, "kick", drop), `${where}: no kick on the drop`);
+        // Hot in three the snare has the drop alone: the kick's stroke there is written on
+        // the beat three leaves out beside its stroke on the One, which it keeps.
+        const kicked = !(high && chart.meter === "3/4");
+        if (kicked) assert.ok(strikes(kit, "kick", drop), `${where}: no kick on the drop`);
         assert.ok(
           strikes(kit, high ? "snare" : "crossStick", drop),
           `${where}: no ${high ? "snare" : "cross-stick"} on the drop`,
@@ -355,7 +378,7 @@ test(
     assert.ok(bars > enough(2000) && hot > enough(200), `only ${bars} bars, ${hot} of them hot`);
     if (reggae && ownCharts(reggae).some((chart) => isCompound(parse(chart.text).chart.meter)))
       assert.ok(compound > 100, `only ${compound} bars of six and twelve`);
-    if (reggae) assert.ok(three > enough(30), `only ${three} bars of three`);
+    if (reggae) assert.ok(three > enough(60), `only ${three} bars of three`);
   },
 );
 

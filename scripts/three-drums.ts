@@ -42,6 +42,8 @@ interface Take {
   readonly id: string;
   readonly chart: string;
   readonly heading: string;
+  /** The level the band is held at, where it is not left to the jam's arc. */
+  readonly energy?: number;
 }
 
 const TAKES: readonly Take[] = [
@@ -54,6 +56,12 @@ const TAKES: readonly Take[] = [
     id: "folk-waltz",
     chart: "library/acoustic-waltz-c.chart",
     heading: "The folk waltz, a chart written in 3/4, played as reggae",
+  },
+  {
+    id: "three-chord-hot",
+    chart: "library/reggae-three-chord-d.chart",
+    heading: "The three-chord song in 3/4 again, held hot: the snare has the drop",
+    energy: 0.85,
   },
 ];
 
@@ -72,7 +80,11 @@ const OPTIONS: TakeOptions = { mode: "jam", passes: 2, seed: 1 };
 function played(take: Take) {
   const text = readFileSync(take.chart, "utf8");
   if (!fits(parse(text).chart, THREE).ok) throw new Error(`${take.chart} does not read in 3/4`);
-  return render(text, style, { ...OPTIONS, meter: THREE });
+  return render(text, style, {
+    ...OPTIONS,
+    meter: THREE,
+    ...(take.energy === undefined ? {} : { energy: take.energy }),
+  });
 }
 
 function measured(take: Take): Read {
@@ -83,12 +95,13 @@ function measured(take: Take): Read {
     if (bar.kind !== "music" || bar.ending || bar.seats.drums === null) continue;
     bars++;
     const drop = bar.start + PPQ;
-    if (drums.some((note) => note.tick === drop && "voice" in note && note.voice === "kick"))
-      dropped++;
+    const on = (voice: string) =>
+      drums.some((note) => note.tick === drop && "voice" in note && note.voice === voice);
+    if (on("kick") || on("snare")) dropped++;
   }
   const strikes = METER_MEASURES.find((measure) => measure.id === "drums.strikes-a-pulse")!;
   return {
-    "bars with a kick on beat 2": `${dropped} of ${bars}`,
+    "bars with the drop on beat 2 (a kick, or hot the snare)": `${dropped} of ${bars}`,
     "drums.strikes-a-pulse": strikes.of(one, style)?.value.toFixed(2) ?? "not measured",
   };
 }
@@ -129,6 +142,7 @@ for (const take of TAKES) {
       seed: "1",
       passes: "2",
       meter: "3/4",
+      ...(take.energy === undefined ? {} : { energy: String(take.energy) }),
       ...(who === "rhythm" ? { only: "drums,bass" } : {}),
     });
     mp3(path, seconds, file);
@@ -199,19 +213,22 @@ its style's 4/4 one, where it played that part fitted to the bar.</p>
 seeds and four passes each, the made drums are the fit's stroke for stroke in blues, funk,
 jazz, rock, disco, neo-soul, acoustic and country: 8,192 bars, none different. The jazz
 waltz you passed (<code>jazz-waltz-f.mid</code>) is the same file, byte for byte.</p>
-<p><b>Reggae changes, in nearly every bar</b> (1,012 of 1,024). Its one drop is written on
-beat 3 of four, the beat a bar of three leaves out, so on the fit the kick and the
-cross-stick were gone and only the hat was left. The made part loses nothing whole: the drop
-plays on beat 2, the second beat, which is where reggae's own rule puts it in a bar with one
-strong beat (it is the second pulse in 6/8). The bass, the chords and the soloist are as they
-were.</p>
+<p><b>Reggae changes, in nearly every bar</b>, at every level. Its one drop is written on
+beat 3 of four, the beat a bar of three leaves out, so on the fit it was gone: quiet and at
+the working level only the hat was left, and hot the kick on the One with no snare. The made
+part loses nothing whole: the drop plays on beat 2, the second beat, which is where reggae's
+own rule puts it in a bar with one strong beat (it is the second pulse in 6/8). Quiet and at
+the working level that is the kick and the cross-stick. Hot it is the snare alone, with the
+kick on the One: the kick's own stroke on the drop goes with the beat three leaves out. The
+bass, the chords and the soloist are as they were.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
-<li>Reggae in three with its drop on beat 2: is that the waltz it should play? (The other
-place it could go is beat 3.)</li>
+<li>Reggae in three with its drop on beat 2: is that the waltz it should play? The notes
+name two other ways: on beat 3, or on both 2 and 3.</li>
+<li>Hot, is the snare on 2 with the kick on the One enough of a drop?</li>
 </ol>
 <h2>The takes</h2>
-<p>Two takes, each the first pass and two bars of the second, seed 1: the band, then drums
+<p>Three takes, each the first pass and two bars of the second, seed 1: the band, then drums
 and bass alone, on the fit and made.</p>
 ${rows.join("\n")}
 `;
