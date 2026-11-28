@@ -205,8 +205,10 @@ export function metersFor(
  */
 export function meterLabel(meter: Meter, listed: readonly Meter[]): string {
   const ways = listed.filter((one) => one.beats === meter.beats && one.unit === meter.unit);
-  return ways.length > 1
-    ? `${meter.beats}/${meter.unit} (${meterGroups(meter).join("+")})`
+  const groups = meterGroups(meter);
+  // A bar that is one group has no grouping to say: 4/4 beside a chart's own 4/4 (2+2).
+  return ways.length > 1 && groups.length > 1
+    ? `${meter.beats}/${meter.unit} (${groups.join("+")})`
     : meterName(meter);
 }
 

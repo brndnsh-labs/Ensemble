@@ -506,7 +506,7 @@ export function PlayView(props: Props) {
               <li>
                 <label className="menu-pick">
                   <span>Meter</span>
-                  <small>{meterName(meter)}</small>
+                  <small>{meterLabel(meter, listed)}</small>
                   <select
                     value={meterName(meter)}
                     onChange={(e) => {
