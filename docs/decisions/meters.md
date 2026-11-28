@@ -1069,3 +1069,13 @@ The second seat. In three the bass no longer plays its plain bar, a note a beat 
 - **Left as they are**: the chords and the soloist in three, still on their fit (the next two seats); `otherMeters`, still the floor where no part is written or made.
 
 The page is `out/three-bass/` (`scripts/three-bass.ts`): six takes, one a style, the band on the plain bar and now, and drums and bass alone for the blues, neo-soul and reggae. Eighteen clips.
+
+## his ear on the bass in three (2026-11-28, #2342)
+
+On `out/three-bass/` (six takes, one a style: the blues, neo-soul, reggae, funk, rock and disco in 3/4, the plain bar beside the bass as merged in #2352; drums and bass alone for the first three), his words:
+
+> bass sounds good on the audition server, nice job
+
+- **The bass in three is passed as built**: funk, rock and disco on the part made from their 4/4 line; the blues, reggae and neo-soul on the three they wrote. He named no style apart and answered neither question apart (whether any of the six is wrong; whether rock's and disco's eighths are too busy for a waltz), so both stand as built.
+- **The ear case names no style**, as the made-meter cases before it: no baseline holds these six in three.
+- **Two seats of four are heard.** Next is the chords, in every style but jazz and country.
