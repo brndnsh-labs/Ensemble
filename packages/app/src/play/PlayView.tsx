@@ -36,7 +36,15 @@ import type { KeptTake } from "../takes.ts";
 import { followTake, keepTake, keptTakes, takeName } from "../takes.ts";
 import { midiOf } from "./band.ts";
 import type { Call, JamSetup } from "./jam.ts";
-import { chartOf, meterOf, metersFor, SEAT_ORDER, takeOptions, tempoFor } from "./jam.ts";
+import {
+  chartOf,
+  meterLabel,
+  meterOf,
+  metersFor,
+  SEAT_ORDER,
+  takeOptions,
+  tempoFor,
+} from "./jam.ts";
 import type { Rig } from "./rig.ts";
 import { Sheet } from "./Sheet.tsx";
 import type { Seated } from "./Stage.tsx";
@@ -341,6 +349,7 @@ export function PlayView(props: Props) {
 
   const writtenKey = entry.chart.key;
   const meters = useMemo(() => metersFor(entry.chart, style), [entry.chart, style]);
+  const listed = [...meters.own, ...meters.others];
   const keyShown = keyToString(chart.key);
   const length = lengthWords(song, settings.minutes);
 
@@ -497,7 +506,7 @@ export function PlayView(props: Props) {
               <li>
                 <label className="menu-pick">
                   <span>Meter</span>
-                  <small>{meterName(meter)}</small>
+                  <small>{meterLabel(meter, listed)}</small>
                   <select
                     value={meterName(meter)}
                     onChange={(e) => {
@@ -517,13 +526,13 @@ export function PlayView(props: Props) {
                   >
                     {meters.own.map((one) => (
                       <option key={meterName(one)} value={meterName(one)}>
-                        {meterName(one)}
+                        {meterLabel(one, listed)}
                       </option>
                     ))}
                     {meters.own.length > 0 && meters.others.length > 0 && <hr />}
                     {meters.others.map((one) => (
                       <option key={meterName(one)} value={meterName(one)}>
-                        {meterName(one)}
+                        {meterLabel(one, listed)}
                       </option>
                     ))}
                   </select>

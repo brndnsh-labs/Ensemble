@@ -20,8 +20,10 @@ import type { Meter, SourceRange } from "./types.ts";
 import { barTicks, PPQ } from "./types.ts";
 
 /**
- * The meters a player is offered for a chart: those a style has parts written for. The engine
- * plays a chart in any meter it fits (`fits`); this is what is listed (#2298, #2338).
+ * The meters a player is offered for a chart: those a style has parts written for, and those
+ * the band makes its part in and he has passed by ear (5/4 and 7/8, #2339), each of those in
+ * the groupings a player would ask for, the usual one first. The engine plays a chart in any
+ * meter it fits (`fits`); this is what is listed (#2298, #2338, #2340).
  */
 export const BAND_METERS: readonly Meter[] = [
   { beats: 4, unit: 4 },
@@ -29,6 +31,11 @@ export const BAND_METERS: readonly Meter[] = [
   { beats: 6, unit: 8 },
   { beats: 12, unit: 8 },
   { beats: 6, unit: 4 },
+  { beats: 5, unit: 4 },
+  { beats: 5, unit: 4, groups: [2, 3] },
+  { beats: 7, unit: 8 },
+  { beats: 7, unit: 8, groups: [3, 2, 2] },
+  { beats: 7, unit: 8, groups: [2, 3, 2] },
 ];
 
 /** One meter and one shape: 5/4 and 5/4 (2+3) are two, and 5/4 and 5/4 (3+2) are one. */

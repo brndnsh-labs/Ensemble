@@ -78,6 +78,18 @@ export function pulseGroups(meter: Meter): readonly number[] {
 }
 
 /**
+ * How a meter's bar groups, as a chart writes it in brackets: over 8 its pulses in eighths
+ * (7/8 is 2, 2, 3), over 4 its groups in beats (5/4 is 3, 2); the meter's own where it says
+ * one, else the usual.
+ */
+export function meterGroups(meter: Meter): readonly number[] {
+  if (meter.groups) return meter.groups;
+  return meter.unit === 8
+    ? pulseTicks(meter).map((ticks) => (ticks === PPQ ? 2 : 3))
+    : pulseGroups(meter);
+}
+
+/**
  * A meter with its grouping left off where it says the usual one, so the two are one meter.
  * Null where the grouping is not one the meter can have: over 4, groups of two to four beats;
  * over 8, pulses of two or three eighths; adding up to the meter's beats.
@@ -87,8 +99,7 @@ export function grouped(meter: Meter, groups: readonly number[]): Meter | null {
   const plain: Meter = { beats, unit };
   if (unit === 2 || groups.reduce((sum, n) => sum + n, 0) !== beats) return null;
   if (groups.some((n) => n < 2 || n > (unit === 8 ? 3 : 4))) return null;
-  const usual =
-    unit === 8 ? pulseTicks(plain).map((ticks) => (ticks === PPQ ? 2 : 3)) : pulseGroups(plain);
+  const usual = meterGroups(plain);
   const same = usual.length === groups.length && usual.every((n, i) => n === groups[i]);
   return same ? plain : { beats, unit, groups: [...groups] };
 }

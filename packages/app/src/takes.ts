@@ -4,7 +4,7 @@
 // was heard.
 
 import type { Chart, Plan, StylePack, TakeRecipe } from "@ensemble/engine";
-import { plan, RECIPE_VERSION } from "@ensemble/engine";
+import { grouped, plan, RECIPE_VERSION } from "@ensemble/engine";
 import { styleById } from "@ensemble/styles";
 import { findChart, ownCharts } from "./charts.ts";
 import type { LibraryChart } from "./library.ts";
@@ -52,8 +52,9 @@ const isKept = (item: unknown): item is KeptTake => {
 
 /**
  * A kept take as it is played: one whose `options.meter` is not a meter (`{ beats, unit }`, a
- * whole number of beats over 2, 4 or 8) is played in its chart's own, as a take kept before a
- * meter could be chosen is. What is stored is left as it is.
+ * whole number of beats over 2, 4 or 8, and with `groups` only a grouping that meter can
+ * have) is played in its chart's own, as a take kept before a meter could be chosen is. What
+ * is stored is left as it is.
  */
 function readable(take: KeptTake): KeptTake {
   const meter: unknown = take.recipe.options.meter;
@@ -62,7 +63,13 @@ function readable(take: KeptTake): KeptTake {
     isObject(meter) &&
     Number.isInteger(meter.beats) &&
     (meter.beats as number) >= 1 &&
-    (meter.unit === 2 || meter.unit === 4 || meter.unit === 8);
+    (meter.beats as number) <= 32 &&
+    (meter.unit === 2 || meter.unit === 4 || meter.unit === 8) &&
+    (meter.groups === undefined ||
+      (Array.isArray(meter.groups) &&
+        meter.groups.every((n) => Number.isInteger(n)) &&
+        grouped({ beats: meter.beats as number, unit: meter.unit }, meter.groups as number[]) !==
+          null));
   if (sound) return take;
   const { meter: _, ...options } = take.recipe.options;
   return { ...take, recipe: { ...take.recipe, options } };

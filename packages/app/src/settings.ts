@@ -11,7 +11,7 @@ export interface ChartChoices {
   readonly key?: string;
   readonly tempo?: number;
   /**
-   * The meter it is played in, as a chart writes it (`12/8`), where it is not the chart's own.
+   * The meter it is played in, as a chart writes it (`12/8`, `7/8 (3+2+2)`), where it is not the chart's own.
    * One the chart no longer fits (it was edited) is passed over: the chart plays in its own.
    */
   readonly meter?: string;
