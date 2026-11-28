@@ -917,10 +917,33 @@
       "kind": "not-right",
       "medium": "notes",
       "recorded": "8f6ab62e",
-      "doubt": "'Might': a lean, not a refusal. He named neither meter; the measurement he agrees with is the page's, the soloist's bars of one note in 7/8 against the same takes in 4/4, which shows it in 7/8 and not in 5/4. No style is named because no scorecard measures a made meter. Not answered yet: #2346.",
+      "doubt": "'Might': a lean, not a refusal. He named neither meter; the measurement he agrees with is the page's, the soloist's bars of one note in 7/8 against the same takes in 4/4, which shows it in 7/8 and not in 5/4. No style is named because no scorecard measures a made meter.",
       "seat": "soloist",
       "styles": [],
-      "heard": "out/made-meters/: the built band in 5/4 and 7/8 on seed 1, the first pass and two bars of the second. Blues in 5/4 (3+2) and rock in 7/8 (2+2+3) beside the prototype's row D, each as the band, drums and bass, and with the soloist; disco and neo-soul in 5/4, acoustic in 7/8 (3+2+2), country in 7/8 (2+3+2), jazz in 5/4. Rendered from the branch that merged as 19cbc73d."
+      "heard": "out/made-meters/: the built band in 5/4 and 7/8 on seed 1, the first pass and two bars of the second. Blues in 5/4 (3+2) and rock in 7/8 (2+2+3) beside the prototype's row D, each as the band, drums and bass, and with the soloist; disco and neo-soul in 5/4, acoustic in 7/8 (3+2+2), country in 7/8 (2+3+2), jazz in 5/4. Rendered from the branch that merged as 19cbc73d.",
+      "answered": {
+        "section": "the soloist keeps its pace in a made meter (2026-11-28, #2346)",
+        "note": "The made part scaled a level's notes a bar by the bar's length and the soloist's critic scaled it again; now it is asked once. A pickup too long for the bar keeps its end where it was left out.",
+        "commit": "ae98d050",
+        "logged": [
+          "notes a second in 7/8 over 48 takes (before -> after, 4/4): funk 1.71 -> 1.84 (1.93); country 1.91 -> 2.05 (2.07); blues 1.88 -> 2.13 (1.92); rock 1.98 -> 2.28 (1.98)",
+          "bars of one note in 7/8: funk 20% -> 14% (14%); country 20% -> 14% (11%); blues 26% -> 21% (22%); rock 19% -> 18% (13%)"
+        ],
+        "property": "the soloist has as much to play in a meter no style has written as where its style wrote"
+      }
+    },
+    {
+      "id": "made-meters-soloist-pace-pass",
+      "date": "2026-11-28",
+      "words": "nice work, that's definitely better",
+      "source": "docs/decisions/meters.md: his ear on the soloist's pace in 5/4 and 7/8 (2026-11-28, #2346)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "a747c1de",
+      "doubt": "He did not say which of the eleven clips he played or on what, and answered neither of the page's questions apart: whether 7/8 is enough or too much, and whether 5/4, asked for less, is still enough. No style is named because no scorecard measures a made meter, so this pass vouches for no measure. He listened after the merge, to the soloist as it merged.",
+      "seat": "soloist",
+      "styles": [],
+      "heard": "out/soloist-pace/: the soloist from the top, before and after, the first pass and two bars of the second. Rock and funk in 7/8 (2+2+3), acoustic in 7/8 (3+2+2, a take that did not change), country in 7/8 (2+3+2), country in 5/4 on seed 30 (picked for its bars of one note) and jazz in 5/4; the rest on seed 1. Rendered from the branch that merged as ae98d050."
     }
   ],
   "leftOut": [
