@@ -944,6 +944,19 @@
       "seat": "soloist",
       "styles": [],
       "heard": "out/soloist-pace/: the soloist from the top, before and after, the first pass and two bars of the second. Rock and funk in 7/8 (2+2+3), acoustic in 7/8 (3+2+2, a take that did not change), country in 7/8 (2+3+2), country in 5/4 on seed 30 (picked for its bars of one note) and jazz in 5/4; the rest on seed 1. Rendered from the branch that merged as ae98d050."
+    },
+    {
+      "id": "three-drums-reggae-drop-on-two",
+      "date": "2026-11-28",
+      "words": "let's keep it on the 2",
+      "source": "docs/decisions/meters.md: his ear on reggae's drop in three (2026-11-28, #2342)",
+      "kind": "chose",
+      "medium": "notes",
+      "recorded": "087bbb76",
+      "doubt": "He did not say which of the twelve clips he played or on what; he asked for the page to be served so he could listen, then asked whether any reggae song is in 3/4, and answered once told none could be found. The choice is between beat 2 as built and two ways that were described and not rendered (beat 3, and 2 and 3 both), so he heard only the one he kept. No style is named because no baseline holds reggae in three.",
+      "seat": "drums",
+      "styles": [],
+      "heard": "out/three-drums/: reggae in 3/4 on seed 1, the first pass and two bars of the second, on the fit and made: the three-chord song read into 3/4, the folk waltz played as reggae, and the three-chord song held hot (0.85); each as the band and as drums and bass. Rendered from the branch that merged as 5c120d43."
     }
   ],
   "leftOut": [
