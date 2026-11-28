@@ -984,3 +984,13 @@ Calls made at the build:
 
 **Tests.** Three properties, each failing on the fit before the build (the hat's lope in 7/8, no part made, a count-in of even sticks): the steady eighth; a fill, a turn and a pickup from a pulse; the shape told (one backbeat a group, the bass louder on the marks, a kick on 1 where the style's time has one, a count-in leaning on the marks). They are asked of each style in the five shapes, on the first of its own 4/4 charts that reads in the shape, a jam of three passes with the soloist (`madeTakes`). The check of every style's data now asks the same of its made part in the five shapes, and that all four seats have one. Two more takes a style in `REMETERED` (5/4, 7/8). The push suite: about 205 of 220 CPU seconds on this machine, from 196 (three runs: 203, 207, 207).
 
+
+## his ear on the built band in 5/4 and 7/8 (2026-11-28, #2339)
+
+On `out/made-meters/` (the built band beside the prototype's row D, and five styles no page had), his words:
+
+> the band is sounding good! might need a little more for the soloist - i agree with the measurement that it's a bit thinner
+
+- **The band in a made meter is passed**, and with it 5/4 and 7/8 may be listed in the picker, an entry a grouping (#2340, by #2298's rule). He did not say which clips he played. Nothing he said was about the three things read and left for him (a bass note between the marks at a mark's level, neo-soul's 5/4 with only the snare saying three and two, reggae's fifth on the long beat of 7/8): they stand as built, unanswered and not refused.
+- **The soloist wants a little more**: #2346, a finding, which is a property or a measure first and then the soloist's made rhythm. The measurement he agrees with is the page's: the share of the soloist's bars that are one note and no more, in 7/8 against the same takes in 4/4 (funk 20% and 14%, rock 19% and 13%, blues 26% and 22%). He did not say 7/8 or 5/4; the measure shows it in 7/8 only.
+- **The ear cases name no style.** No scorecard holds a measure of a made meter (`METER_MEASURES` are read by `ensemble score --meter` and not kept), so his pass vouches for no baseline and the finding takes none back: both cases are recorded with no styles.
