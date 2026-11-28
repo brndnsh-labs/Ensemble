@@ -171,6 +171,26 @@ const inTwo = (grid: string): Line => ({
   velocity: { arrival: 96, strong: 86, weak: 86, restrike: 70, approach: 84 },
 });
 
+// ── in three ────────────────────────────────────────────────────────────────
+// The waltz. Quiet, the bass is in one: the bass note on 1, held, and beat 3 an
+// approach when the lead-in's coin says so (ST-jazz-66; the two-feel is four's,
+// ST-jazz-07). Once the band opens up it walks, a note a beat. Written, not
+// made: four's two-feel cut to three would play its fifth on 3 in every bar.
+
+const walkingInThree: Line = {
+  ...walking,
+  figures: { hold: "song", options: [{ weight: 1, grid: "x--- x--- x---" }] },
+};
+
+const inOne: Line = {
+  tones: [{ bars: [["R"]] }],
+  figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- ----" }] },
+  otherMeters: "downbeat",
+  ceiling: 45,
+  length: { note: 0.92, long: 0.92, short: 0.4 },
+  velocity: { arrival: 96, strong: 86, weak: 86, restrike: 70, approach: 84 },
+};
+
 export const jazzBass: BassStyle = {
   // E1 up to A2 for a root, home on D2: each root goes nearest the line, pulled 35% of the
   // way back home (ST-jazz-18). The notes let a root sit as high as E3; a line that started
@@ -191,7 +211,7 @@ export const jazzBass: BassStyle = {
     low: {
       tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
       figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- x--- ----" }] },
-      // The two-feel is 4/4 only (ST-jazz-07): in three, one root a bar.
+      // The two-feel is 4/4 only (ST-jazz-07): where no part can be made, one root a bar.
       otherMeters: "downbeat",
       // A2: a fifth that would sit above it is played under the root.
       ceiling: 45,
@@ -203,6 +223,7 @@ export const jazzBass: BassStyle = {
   },
 
   meters: {
+    "3/4": { low: inOne, mid: walkingInThree, high: walkingInThree },
     "6/4": {
       // Quiet, and under the head: in two, a dotted half on each strong beat, the bass note
       // and its fifth. Beat 6 becomes an approach when the lead-in's coin says so.
