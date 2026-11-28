@@ -13,6 +13,7 @@ import {
   DEAD_VOICE,
   isCompound,
   PPQ,
+  parseMeter,
   pitchClass,
   pulseStarts,
   render,
@@ -24,6 +25,7 @@ import { barAt, barsOnChord, bluesWritten, harmonyOf } from "./reading.ts";
 import {
   COUNTRY_WALTZ,
   enough,
+  heldInThree,
   heldTakes,
   homeTakes,
   LIBRARY,
@@ -700,33 +702,48 @@ test(
 );
 
 test(
-  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, and at least one chorus ends by walking into the top",
+  "blues: the bass does not play one line all night: in a jam of five choruses at the working level it plays more than one two-bar shape in bars 3 and 4, in three as in four, and in four at least one chorus ends by walking into the top",
   only("blues"),
   () => {
     const twelve = LIBRARY.find((chart) => chart.file === "blues-12-bar-a.chart")!;
     let varied = 0;
+    let variedInThree = 0;
     let walked = 0;
     const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+    const three = parseMeter("3/4")!;
+    /** The two-bar shapes a take plays in bars 3 and 4 of the form: the second box on the I,
+     * where an answer may be played (the first box is always the section's own line). */
+    const shapesOf = (take: Take): Set<string> => {
+      const bass = notesOf(take, "bass");
+      const shapes = new Set<string>();
+      for (const bar of take.plan.bars) {
+        if (bar.kind !== "music" || bar.ending || bar.barInSection !== 2) continue;
+        const notes = bass.filter(
+          (note) => note.tick >= bar.start && note.tick < bar.start + 2 * bar.ticks,
+        );
+        if (notes.length === 0) continue;
+        shapes.add(
+          notes.map((note) => `${note.tick - bar.start}:${note.pitch - notes[0]!.pitch}`).join(" "),
+        );
+      }
+      return shapes;
+    };
     for (const style of STYLES.filter((candidate) => candidate.id === "blues")) {
       for (const seed of seeds) {
         const take = render(twelve.text, style, { mode: "jam", passes: 5, seed, energy: 0.55 });
+        const waltzed = render(twelve.text, style, {
+          mode: "jam",
+          passes: 5,
+          seed,
+          energy: 0.55,
+          meter: three,
+        });
+        if (shapesOf(waltzed).size > 1) variedInThree++;
         const bass = notesOf(take, "bass");
-        const shapes = new Set<string>();
+        const shapes = shapesOf(take);
         let walks = 0;
         for (const bar of take.plan.bars) {
           if (bar.kind !== "music" || bar.ending) continue;
-          const notes = bass.filter(
-            (note) => note.tick >= bar.start && note.tick < bar.start + 2 * bar.ticks,
-          );
-          // Bars 3 and 4 of the form: the second box on the I, where an answer may be played
-          // (the first box is always the section's own line).
-          if (bar.barInSection === 2 && notes.length > 0) {
-            shapes.add(
-              notes
-                .map((note) => `${note.tick - bar.start}:${note.pitch - notes[0]!.pitch}`)
-                .join(" "),
-            );
-          }
           // The last bar of the form, going round again: four quarters by step into the top.
           const next = take.plan.bars[bar.index + 1];
           if (next?.kind === "music" && next.barInSection === 0 && !next.ending) {
@@ -746,6 +763,10 @@ test(
     assert.ok(
       varied >= seeds.length / 2,
       `more than one shape on the I in only ${varied} of ${seeds.length} takes`,
+    );
+    assert.ok(
+      variedInThree >= seeds.length / 2,
+      `in three, more than one shape on the I in only ${variedInThree} of ${seeds.length} takes`,
     );
     assert.ok(
       walked >= seeds.length / 2,
@@ -1077,36 +1098,40 @@ test(
 // ── neo-soul ────────────────────────────────────────────────────────────────
 
 test(
-  "neo-soul: in six and twelve the bass plays its line, not the pulse: in a bar of one chord it is struck on the One, it plays a note of its own between the pulses (on an eighth: a late note, a re-strike or a pickup), and it never strikes every pulse, so the kick has room",
+  "neo-soul: in six, twelve and three the bass plays its line, not the pulse: in a bar of one chord it is struck on the One, it plays a note of its own between the pulses (in six and twelve on an eighth: a late note, a re-strike or a pickup), and it never strikes every pulse, so the kick has room",
   only("neosoul"),
   () => {
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;
     const compound = (jam: { chart: { meter: string } }) =>
       jam.chart.meter === "12/8" || jam.chart.meter === "6/8";
     const played = [
-      ...takes((jam) => jam.style.id === "neosoul" && compound(jam)),
+      ...takes((jam) => jam.style.id === "neosoul" && (compound(jam) || jam.chart.meter === "3/4")),
       ...heldTakes(neosoul, "12/8"),
       ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
     ];
     let bars = 0;
+    let three = 0;
     for (const { chart, options, take } of played) {
       const bass = notesOf(take, "bass");
       for (const bar of take.plan.bars) {
         if (bar.kind !== "music" || bar.seats.bass === null || bar.ending) continue;
         if (bar.spans.length !== 1 || bar.spans[0]!.chord === null) continue;
-        bars++;
+        if (inThree(bar)) three++;
+        else bars++;
         const where = `${chart.file} ${JSON.stringify(options)} bar ${bar.index}`;
         const end = bar.start + bar.ticks;
-        // In sixteenths: a pulse is six, its eighths at 0, 2 and 4 into it.
+        // In sixteenths: a dotted pulse is six, its eighths at 0, 2 and 4 into it; a beat of
+        // three is four.
         const steps = new Set(
           bass
             .filter((note) => note.tick >= bar.start && note.tick < end)
             .map((note) => (note.tick - bar.start) / (PPQ / 4)),
         );
-        const pulses = Array.from({ length: Math.round(bar.ticks / (PPQ * 1.5)) }, (_, i) => i * 6);
+        const pulses = pulseStarts(bar.meter).map((tick) => tick / (PPQ / 4));
         assert.ok(steps.has(0), `${where}: nothing on the One`);
         assert.ok(
-          [...steps].some((step) => step % 2 === 0 && step % 6 !== 0),
+          [...steps].some((step) => !pulses.includes(step) && (inThree(bar) || step % 2 === 0)),
           `${where}: only the pulses (${[...steps].join(" ")})`,
         );
         assert.ok(
@@ -1117,6 +1142,7 @@ test(
     }
     if (LIBRARY.some((chart) => compound({ chart })))
       assert.ok(bars > 200, `only ${bars} bars of six and twelve`);
+    assert.ok(three > enough(60), `only ${three} bars of three`);
   },
 );
 
@@ -1437,7 +1463,7 @@ test(
 // ── a reggae riff in six and twelve ─────────────────────────────────────────
 
 test(
-  "reggae: in six and twelve the bass plays the section's riff, with holes in it, and not the pulses: every note starts on an eighth; from the working level up every bar of one chord has a note between the pulses; and in twelve no bar of one chord strikes all four pulses, but where the drummer's kick takes the One and the bass goes with it (ST-reggae-12, ST-reggae-13; a change is stated where it lands, ST-reggae-14)",
+  "reggae: in six, twelve and three the bass plays the section's riff, with holes in it, and not the pulses: in six and twelve every note starts on an eighth; from the working level up every bar of one chord has a note between the pulses; and in twelve and in three no bar of one chord strikes every pulse, but where the drummer's kick takes the One and the bass goes with it (ST-reggae-12, ST-reggae-13; a change is stated where it lands, ST-reggae-14)",
   only("reggae"),
   () => {
     const reggae = STYLES.find((style) => style.id === "reggae")!;
@@ -1445,11 +1471,14 @@ test(
       ...takes((jam) => jam.style.id === "reggae" && written(jam)),
       ...heldTakes(reggae, "6/8", false, true),
       ...heldTakes(reggae, "12/8", false, true),
+      ...takes((jam) => jam.style.id === "reggae" && jam.chart.meter === "3/4"),
+      ...heldInThree(reggae, "reggae-one-four-g.chart"),
     ];
     let working = 0;
     let twelve = 0;
+    let three = 0;
     for (const { chart, options, take } of played) {
-      if (chart.meter !== "6/8" && chart.meter !== "12/8") continue;
+      if (chart.meter !== "6/8" && chart.meter !== "12/8" && chart.meter !== "3/4") continue;
       const bass = notesOf(take, "bass");
       const kicks = new Set(
         notesOf(take, "drums")
@@ -1458,12 +1487,14 @@ test(
       );
       for (const bar of take.plan.bars) {
         if (bar.kind !== "music" || bar.ending || bar.seats.bass === null) continue;
-        if (!isCompound(bar.meter)) continue;
+        if (!isCompound(bar.meter) && !inThree(bar)) continue;
         const where = `${chart.file} ${JSON.stringify(options)} bar ${bar.index}`;
         const ticks = bass
           .filter((note) => note.tick >= bar.start && note.tick < bar.start + bar.ticks)
           .map((note) => note.tick - bar.start);
-        for (const tick of ticks) assert.equal(tick % (PPQ / 2), 0, `${where}: a note at ${tick}`);
+        if (isCompound(bar.meter))
+          for (const tick of ticks)
+            assert.equal(tick % (PPQ / 2), 0, `${where}: a note at ${tick}`);
         const pulses = pulseStarts(bar.meter);
         const oneChord = bar.spans.length === 1 && bar.spans[0]!.chord !== null;
         if (oneChord && tierOf(bar.seats.bass) !== "low") {
@@ -1473,8 +1504,9 @@ test(
             `${where}: only the pulses (${ticks})`,
           );
         }
-        if (oneChord && pulses.length === 4 && !kicks.has(bar.start)) {
-          twelve++;
+        if (oneChord && (pulses.length === 4 || inThree(bar)) && !kicks.has(bar.start)) {
+          if (inThree(bar)) three++;
+          else twelve++;
           assert.ok(
             pulses.some((tick) => !ticks.includes(tick)),
             `${where}: every pulse struck (${ticks})`,
@@ -1484,5 +1516,6 @@ test(
     }
     if (ownCharts(reggae).some((chart) => chart.meter === "6/8" || chart.meter === "12/8"))
       assert.ok(working > 200 && twelve > 200, `only ${working} working bars, ${twelve} of twelve`);
+    assert.ok(three > enough(60), `only ${three} bars of three`);
   },
 );
