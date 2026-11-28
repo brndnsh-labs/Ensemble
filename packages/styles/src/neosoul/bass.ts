@@ -89,8 +89,31 @@ const SIX_LINES = [
   { name: "dead-note chatter", grid: "R-..m. ..R-7-", weights: [0, 0, 2] },
 ] as const;
 
+// ── in three ────────────────────────────────────────────────────────────────
+// A bar of three beats on the sixteenth grid. The lines of four with the third
+// beat's room taken out, the One and the late notes kept: no line strikes every
+// beat, so the kick has room here too. The first four are four's first, second
+// and fourth beats. The chatter is written again: cut that way its second dead
+// note fell on beat 3 and the line struck all three beats, so the root comes
+// late after the backbeat, as six's does.
+
+/** Five lines for a bar of three, with their weights low, mid, high (ST-neosoul-13). */
+const THREE_LINES = [
+  // A long root and a fifth on the "and" of 3.
+  { name: "long root", grid: "R--- ---- ..5-", weights: [3, 1, 0] },
+  // A half note, a breath, the seventh on the "e" of 3.
+  { name: "half note and a breath", grid: "R--- ---- .7-.", weights: [2, 3, 1] },
+  // The lazy re-strike on the "a" of 2, the seventh on the "and" of 3.
+  { name: "lazy re-strike", grid: "R--- --.R ..7-", weights: [0, 3, 2] },
+  // The hammer-on to the 2nd, the root again on the "and" of 2, the fifth on the "e" of 3.
+  { name: "hammer-on", grid: "R--2 -.R- .5-.", weights: [0, 1, 3] },
+  // A dead note into the backbeat, the root late after it and held into the seventh on the
+  // "e" of 3, which rings to the barline: no more of the bar is rest than four's has (BA-67).
+  { name: "dead-note chatter", grid: "R-.m ..R- -7--", weights: [0, 0, 2] },
+] as const;
+
 const line = (tier: 0 | 1 | 2, list: Written = LINES): Line => ({
-  // In any other meter, the root on each pulse with the fifth leading on (ST-neosoul-05).
+  // In a meter with no part written or made, the root on each pulse with the fifth leading on (ST-neosoul-05).
   tones: [{ bars: [["R", "5"]] }],
   figures: lines(tier, list),
   otherMeters: "pulses",
@@ -148,8 +171,9 @@ export const neosoulBass: BassStyle = {
     pull: 1,
   },
   lines: { low: line(0), mid: line(1), high: line(2) },
-  // The soul ballad in twelve and in six, written above.
+  // The soul ballad in twelve and in six, and the bar of three, written above.
   meters: {
+    "3/4": { low: line(0, THREE_LINES), mid: line(1, THREE_LINES), high: line(2, THREE_LINES) },
     "12/8": { low: line(0, TWELVE_LINES), mid: line(1, TWELVE_LINES), high: line(2, TWELVE_LINES) },
     "6/8": { low: line(0, SIX_LINES), mid: line(1, SIX_LINES), high: line(2, SIX_LINES) },
   },

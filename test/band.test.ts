@@ -71,9 +71,10 @@ import {
   takes,
 } from "./takes.ts";
 
-test("every style that ships is sound data, and so is the part made for each seat in a meter it has not written: in 5/4 and 7/8, in each of their groupings, every style has a part for all four seats and each is what a written one must be", () => {
+test("every style that ships is sound data, and so is the part made for each seat in a meter it has not written: in 5/4 and 7/8, in each of their groupings, every style has a part for all four seats and each is what a written one must be; and in three, where a seat's part is made, it is too", () => {
   for (const style of STYLES) {
     assert.deepEqual(validateStyle(style), [], style.id);
+    assert.deepEqual(validateStyle(styleIn(style, parseMeter("3/4")!)), [], `${style.id} in 3/4`);
     for (const shape of MADE_SHAPES) {
       const made = styleIn(style, parseMeter(shape)!);
       for (const seat of ["drums", "bass", "chords", "solo"] as const)

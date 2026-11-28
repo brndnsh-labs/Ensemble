@@ -25,6 +25,7 @@ import { barAt, POCKET } from "./reading.ts";
 import {
   enough,
   FULL,
+  heldInThree,
   heldTakes,
   type Jam,
   LIBRARY,
@@ -320,20 +321,7 @@ const reggaePlayed = (): Jam[] => [
  * Reggae's one-four read into three and held quiet and hot: a jam's arc keeps reggae at its
  * working level, and the drop is written another way at each of the three (#2342).
  */
-function reggaeInThree(): Jam[] {
-  const chart = LIBRARY.find((one) => one.file === "reggae-one-four-g.chart");
-  if (!reggae || !chart) return [];
-  const meter = parseMeter("3/4")!;
-  return [0.3, 0.85].flatMap((energy) =>
-    (FULL ? [1, 2] : [1]).map((seed) =>
-      takeOf({
-        style: reggae,
-        chart: { ...chart, meter: "3/4" },
-        options: { mode: "jam", passes: 2, energy, seed, meter },
-      }),
-    ),
-  );
-}
+const reggaeInThree = (): Jam[] => (reggae ? heldInThree(reggae, "reggae-one-four-g.chart") : []);
 
 /**
  * Where the drop lands (ST-reggae-04): the bar's second strong pulse (beat 3 of four, pulse 3

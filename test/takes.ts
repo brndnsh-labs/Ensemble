@@ -86,7 +86,9 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
  * it wrote (docs/decisions/meters.md, "every style in every meter"). They come off the fit a
  * seat at a time: in three the drums' part is made (#2342), and is the fit's stroke for stroke
  * in every style but reggae, which has its drop again; so what is asked of a fitted bar of
- * drums is still asked of a bar of three.
+ * drums is still asked of a bar of three. The bass's is made there too, in the styles that
+ * have not written their three (funk, rock and disco; the other six have); the chords and the
+ * soloist still fit.
  */
 const FITTED: readonly string[] = ["3/4", "6/8", "12/8", "6/4"];
 
@@ -318,6 +320,28 @@ export function madeTakes(style: StylePack): Jam[] {
 
 /** A held take's seeds: one on a push, two on the full run. Every style that writes a meter holds every chart in it at three levels, and that had become the push suite's last second. */
 const HELD_SEEDS: readonly number[] = FULL ? [1, 2] : [1];
+
+/**
+ * A style's chart read into three and held quiet and hot: a jam's arc keeps most styles at the
+ * working level, and a part is written another way at each of the three (#2342). The chart
+ * named, else the first of the style's own in 4/4 that reads in three.
+ */
+export function heldInThree(style: StylePack, file?: string): Jam[] {
+  const meter = parseMeter("3/4")!;
+  const chart = file
+    ? LIBRARY.find((one) => one.file === file)
+    : ownCharts(style).find((one) => one.meter === "4/4" && fits(parse(one.text).chart, meter).ok);
+  if (!chart) return [];
+  return [0.3, 0.85].flatMap((energy) =>
+    HELD_SEEDS.map((seed) =>
+      render1({
+        style,
+        chart: { ...chart, meter: "3/4" },
+        options: { mode: "jam", passes: 2, energy, seed, meter },
+      }),
+    ),
+  );
+}
 
 /**
  * A style held at each of its three levels on every library chart in a meter, as a short jam

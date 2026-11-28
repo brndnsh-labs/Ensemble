@@ -30,7 +30,7 @@ const HOT: Figure[] = [
 ];
 
 const pump = (options: Figure[], gap: number): Line => ({
-  // In any other meter, a root on every pulse (ST-disco-03).
+  // In a meter with no part written or made, a root on every pulse (ST-disco-03).
   tones: [{ bars: [["R"]] }],
   figures: { hold: "section", options },
   otherMeters: "pulses",

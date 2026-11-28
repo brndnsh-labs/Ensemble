@@ -1,0 +1,259 @@
+// The page for an ear on the bass in three (#2342, the second seat): six styles' bass on
+// the fit (its plain bar: a note a beat, or one a bar) and as it plays now: funk, rock and
+// disco the part made from their 4/4 line; the blues, neo-soul and reggae the three they
+// wrote. Jazz and acoustic wrote theirs to be the notes they were, and country had, so
+// there is nothing of those three to hear.
+//
+//   node scripts/three-bass.ts before   with the bass in three still on the fit (3/4 in the
+//                                        bass's list in `style/cut.ts`): the "before" clips
+//                                        and what was measured, kept in before.json
+//   node scripts/three-bass.ts [text=1] with the made part: the "after" clips and the page
+//
+// `text=1` writes the page without rendering audio (clips already there are kept).
+// Each clip is the top of one take through the real sampler and mixer. Beside each, of
+// the very take the clip is cut from: how many of its bars of bass are the bar at that
+// place a pass before, and the bass's strikes a pulse, each beside the same chart in 4/4.
+
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { TakeOptions } from "../packages/engine/src/index.ts";
+import {
+  fits,
+  METER_MEASURES,
+  parse,
+  parseMeter,
+  render,
+  secondsAt,
+  toMidi,
+} from "../packages/engine/src/index.ts";
+import { STYLES } from "../packages/styles/src/index.ts";
+import { renderAudio } from "./render-audio.ts";
+
+const out = "out/three-bass";
+mkdirSync(out, { recursive: true });
+const before = process.argv.includes("before");
+const textOnly = process.argv.includes("text=1");
+const phase = before ? "before" : "after";
+const THREE = parseMeter("3/4")!;
+const styleOf = (id: string) => STYLES.find((one) => one.id === id)!;
+
+interface Take {
+  readonly id: string;
+  readonly chart: string;
+  readonly heading: string;
+  /** Drums and bass alone too. */
+  readonly rhythm?: boolean;
+}
+
+/** A take a style, its id the style's. */
+const TAKES: readonly Take[] = [
+  {
+    id: "blues",
+    chart: "library/blues-12-bar-a.chart",
+    heading: "The blues: the twelve-bar read into 3/4",
+    rhythm: true,
+  },
+  {
+    id: "neosoul",
+    chart: "library/neosoul-four-chord-d.chart",
+    heading: "Neo-soul: its four-chord song read into 3/4",
+    rhythm: true,
+  },
+  {
+    id: "reggae",
+    chart: "library/reggae-three-chord-d.chart",
+    heading: "Reggae: the three-chord song read into 3/4, over the drop you kept on 2",
+    rhythm: true,
+  },
+  {
+    id: "funk",
+    chart: "library/funk-one-chord-e.chart",
+    heading: "Funk: its one-chord vamp read into 3/4",
+  },
+  {
+    id: "rock",
+    chart: "library/rock-three-chord-e.chart",
+    heading: "Rock: the three-chord song read into 3/4",
+  },
+  {
+    id: "disco",
+    chart: "library/disco-four-chord-c.chart",
+    heading: "Disco: its four-chord song read into 3/4",
+  },
+];
+
+const CLIPS = [
+  ["band", "The band"],
+  ["rhythm", "Drums and bass"],
+] as const;
+
+const MEASURES = ["bass.bar-of-a-pass-before", "bass.strikes-a-pulse"] as const;
+
+type Read = Record<string, string>;
+interface Kept {
+  readonly [id: string]: { readonly midi: string; readonly take: Read };
+}
+
+const OPTIONS: TakeOptions = { mode: "jam", passes: 2, seed: 1 };
+
+/** The take in three, or as its chart writes it (4/4) with `written`. */
+function played(take: Take, written = false) {
+  const text = readFileSync(take.chart, "utf8");
+  if (!fits(parse(text).chart, THREE).ok) throw new Error(`${take.chart} does not read in 3/4`);
+  return render(text, styleOf(take.id), { ...OPTIONS, ...(written ? {} : { meter: THREE }) });
+}
+
+function measured(take: Take, written = false): Read {
+  const one = played(take, written);
+  const read: Read = {};
+  for (const id of MEASURES) {
+    const value = METER_MEASURES.find((measure) => measure.id === id)!.of(one, styleOf(take.id));
+    read[id] =
+      value === null || value === undefined
+        ? "not measured"
+        : id.endsWith("before")
+          ? `${Math.round(value.value * 100)}%`
+          : value.value.toFixed(2);
+  }
+  return read;
+}
+
+function mp3(wav: string, seconds: number, name: string): void {
+  execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-y",
+    "-i",
+    wav,
+    "-t",
+    String(seconds),
+    "-af",
+    `afade=t=out:st=${Math.max(0, seconds - 1)}:d=1`,
+    "-codec:a",
+    "libmp3lame",
+    "-q:a",
+    "3",
+    `${out}/${name}.mp3`,
+  ]);
+}
+
+const kept: Record<string, Kept[string]> = {};
+for (const take of TAKES) {
+  const one = played(take);
+  // The clip: the first pass and two bars of the second, 45 seconds at most.
+  const music = one.plan.bars.filter((bar) => bar.kind === "music");
+  const pass = music.filter((bar) => bar.pass === music[0]!.pass).length;
+  const stop = music[Math.min(music.length - 1, pass + 2)]!;
+  const seconds = Math.min(45, secondsAt(one.plan, stop.start));
+  for (const [who] of CLIPS) {
+    if (textOnly || (who === "rhythm" && !take.rhythm)) continue;
+    const file = `${take.id}-${who}-${phase}`;
+    const { path } = await renderAudio(`three-bass-${file}`, {
+      chartAt: `/${take.chart}`,
+      style: take.id,
+      seed: "1",
+      passes: "2",
+      meter: "3/4",
+      ...(who === "rhythm" ? { only: "drums,bass" } : {}),
+    });
+    mp3(path, seconds, file);
+    console.log(`${file}.mp3 (${seconds.toFixed(0)} s)`);
+  }
+  kept[take.id] = {
+    midi: createHash("sha256")
+      .update(toMidi(one.plan, one.events, styleOf(take.id)))
+      .digest("hex"),
+    take: measured(take),
+  };
+}
+
+if (before) {
+  writeFileSync(`${out}/before.json`, `${JSON.stringify(kept, null, 2)}\n`);
+  console.log(`${out}/before.json`);
+  process.exit(0);
+}
+
+if (!existsSync(`${out}/before.json`))
+  throw new Error(`${out}/before.json is not there: run "before" with the bass on the fit`);
+const was = JSON.parse(readFileSync(`${out}/before.json`, "utf8")) as Kept;
+
+const audio = (file: string, says: string) => {
+  const missing = existsSync(`${out}/${file}.mp3`) ? "" : " <small>(not rendered)</small>";
+  return `<td><small>${says}</small>${missing}<br><audio controls preload="none" src="${file}.mp3"></audio></td>`;
+};
+
+const rows: string[] = [];
+for (const take of TAKES) {
+  const [then, now] = [was[take.id]!, kept[take.id]!];
+  const one = played(take);
+  const four = measured(take, true);
+  const lines = Object.keys(now.take)
+    .map(
+      (id) => `${id}: ${then.take[id]} on the fit, <b>${now.take[id]}</b> now; ${four[id]} in 4/4`,
+    )
+    .join("<br>");
+  rows.push(
+    `<h3>${take.heading} <small>(${styleOf(take.id).name}, 3/4, ${one.plan.tempo} bpm, seed 1)</small></h3>`,
+    then.midi === now.midi ? "<p><b>This take did not change.</b></p>" : "",
+    ...CLIPS.filter(([who]) => who === "band" || take.rhythm).map(
+      ([who, says]) =>
+        `<table><tr>${audio(`${take.id}-${who}-before`, `${says}, on the fit`)}${audio(`${take.id}-${who}-after`, `${says}, now`)}${who === "band" ? `<td class="m">${lines}</td>` : "<td></td>"}</tr></table>`,
+    ),
+  );
+}
+
+const page = `<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bass in three</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 1rem auto; padding: 0 1rem; max-width: 72rem; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 0.75rem; }
+  td, th { padding: 0.4rem 0.5rem; border-bottom: 1px solid #ccc; text-align: left; vertical-align: top; width: 33%; }
+  td.m { font-size: 0.85rem; }
+  audio { width: 15rem; max-width: 100%; }
+  small { font-weight: normal; color: #666; }
+  h2 { margin-top: 2.5rem; border-top: 2px solid #333; padding-top: 0.75rem; }
+  h3 { margin-top: 1.75rem; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #111; color: #ddd; } small { color: #999; }
+    td, th { border-color: #444; } h2 { border-color: #aaa; }
+  }
+</style>
+<h1>The bass in three</h1>
+<p>For issue #2342, the second seat of four: in 3/4 the bassist plays its style's own line,
+where it played a note on every beat or one a bar.</p>
+<p><b>Three styles of nine do not change.</b> Jazz and acoustic now say their waltz in their
+own data (one note a bar when quiet, the walk above it in jazz; one boom a bar in acoustic),
+which is what they played already, and country had written its own. Over every chart that
+reads in 3/4, at every level, not one bar of theirs differs in any seat. The jazz waltz you
+passed (<code>jazz-waltz-f.mid</code>) is the same file, and no scorecard moved.</p>
+<p><b>Six change: blues, funk, rock, disco, neo-soul and reggae.</b></p>
+<ul>
+<li><b>Funk, rock and disco</b> play their 4/4 line cut to the bar: funk its riff, rock and
+disco eighths where they played quarters.</li>
+<li><b>The blues, neo-soul and reggae</b> wrote their three, since the cut was wrong for
+each. The blues is one root a bar when quiet and its box above that, three tones to the bar.
+Neo-soul is its held root and late notes, never a note on every beat. Reggae's riffs put
+their note on the drop, on beat 2 where you kept it, with the One left open as in four.</li>
+</ul>
+<p>Two of these were faults you named on the fit: the blues' bass in three repeated, and
+neo-soul's struck every beat. How often a bar of bass is the bar at its place a pass before,
+over each style's own charts read into 3/4 (the fit, then now, then the same charts in 4/4):
+blues 80%, 46%, 43%; funk 75%, 70%, 70%; rock 69%, 62%, 57%; disco 92%, 71%, 69%; neo-soul
+89%, 70%, 72%; reggae 96%, 80%, 81%. The drums are as they were; the chords and the soloist
+play the parts they did.</p>
+<p><b>What this page asks you:</b></p>
+<ol>
+<li>Is each style's bass in three its own now, and is any of the six wrong?</li>
+<li>Rock and disco play eighths where they played quarters: is that too busy for a waltz?</li>
+</ol>
+<h2>The takes</h2>
+<p>Six takes, one a style, each the first pass and two bars of the second (45 seconds at
+most), seed 1, at the level the jam itself takes: the band on the fit and now, and for the
+blues, neo-soul and reggae the drums and bass alone as well.</p>
+${rows.join("\n")}
+`;
+writeFileSync(`${out}/index.html`, page);
+console.log(`${out}/index.html`);

@@ -136,6 +136,21 @@ const bassInTwelve: BassStyle["lines"] = {
   ),
 };
 
+// ── in three ────────────────────────────────────────────────────────────────
+// The folk waltz: one boom a bar. The root on the first beat, held, at every
+// level: the fifth is for a strong pulse, and a bar of three has only its first
+// (ST-acoustic-04). Beat 3 is the step into a new root when the lead-in says so.
+// Written, not made: four's root and fifth cut to three would play the fifth on
+// 3 in every bar.
+
+const WALTZ = ["root", 1, "R--- ---- ----"] as const;
+
+const bassInThree: BassStyle["lines"] = {
+  low: line(0.95, figures(WALTZ)),
+  mid: line(0.88, figures(WALTZ)),
+  high: line(0.8, figures(WALTZ)),
+};
+
 export const acousticBass: BassStyle = {
   // An upright in its bottom octave and a half: every root nearest a home drawn for the section
   // between A1 and D2, so a fifth usually has room under it.
@@ -156,8 +171,8 @@ export const acousticBass: BassStyle = {
       figures(["four", 2, "R--- R--- 5--- 5---"], ["pickup and fifths", 1, "R--- --R- 5--- 5---"]),
     ),
   },
-  // Six-eight and twelve-eight, written above.
-  meters: { "6/8": bassInSix, "12/8": bassInTwelve },
+  // Three, six-eight and twelve-eight, written above.
+  meters: { "3/4": bassInThree, "6/8": bassInSix, "12/8": bassInTwelve },
   leadIn,
   // The soft ending: 80% of 96 (ST-acoustic-35).
   ending: { velocity: 96 },
