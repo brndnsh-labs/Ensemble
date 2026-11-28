@@ -42,7 +42,7 @@ const cellsOf = (text: string): string[] => [...text.replace(/\s+/g, "")];
  * made from what it wrote; nothing in a meter the band still plays its plain bar in.
  */
 export function bassLinesIn(bass: BassStyle, meter: Meter): PerTier<BassLine> | undefined {
-  return partIn(bass, bass.meters, meter, (cut) => derived(bass, cut));
+  return partIn("bass", bass, bass.meters, meter, (cut) => derived(bass, cut));
 }
 
 /** A figure's `x`s by the sixteenth each is on, and its place in the sequence. */

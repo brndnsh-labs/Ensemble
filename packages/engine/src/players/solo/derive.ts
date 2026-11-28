@@ -28,7 +28,7 @@ const SYMBOLS: Symbols = {
  * made from what it wrote; nothing in a meter the line still takes the front of a 4/4 rhythm in.
  */
 export function soloTimeIn(solo: SoloStyle, meter: Meter): SoloTime | undefined {
-  return partIn(solo, solo.meters, meter, (cut) => derived(solo, cut));
+  return partIn("solo", solo, solo.meters, meter, (cut) => derived(solo, cut));
 }
 
 function derived(solo: SoloStyle, cut: Cut): SoloTime {

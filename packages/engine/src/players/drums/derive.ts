@@ -67,7 +67,7 @@ const COUNT_IN = { one: 1.2, mark: 1, between: 0.5 } as const;
  * made from what it wrote; nothing in a meter the band still fits its 4/4 bar to.
  */
 export function drumTimeIn(drums: DrumStyle, meter: Meter): DrumTime | undefined {
-  return partIn(drums, drums.meters, meter, (cut) => derived(drums, cut));
+  return partIn("drums", drums, drums.meters, meter, (cut) => derived(drums, cut));
 }
 
 function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
@@ -83,11 +83,22 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
     grooves[tier] = [];
     for (const layer of source.grooves[tier]) {
       if (layer.when?.meters && !layer.when.meters.includes(cut.name)) continue;
+      // Nothing a layer plays is lost whole: a choice the bar takes nothing of plays on the
+      // refuge pulse where the layer has no other (reggae's drop). Where the layer has choices
+      // the bar does take, that one rests, as on the fit: a comping stroke is not owed a place,
+      // and moved it lands where the style keeps the snare off (jazz's hat foot in a waltz).
+      const leftOut = (option: GrooveOption): boolean =>
+        Object.values(option.lines).every((text) => cutLine(cellsOf(text), cut, DRUMS).left);
+      const choices = layer.options.filter((option) => option.weight > 0);
+      // Not in a bar whose shape is told (5/4, 7/8): there a choice left out plays on the
+      // refuge, as the band was heard and passed (2026-11-28), in three takes of rock's and
+      // six of jazz's in every 134.
+      const stays = !cut.tells && choices.some((option) => !leftOut(option));
       const options = layer.options.map((option): GrooveOption => {
         const lines: Record<string, string> = {};
         for (const [voice, text] of Object.entries(option.lines)) {
           const line = [
-            ...cutLine(cellsOf(text), cut, DRUMS, { turn: layer.audible === true }).line,
+            ...cutLine(cellsOf(text), cut, DRUMS, { turn: layer.audible === true, stays }).line,
           ];
           // One backbeat a group: in the middle pulse of a group of three the drums keep time
           // (the cymbal, the shaker) and play neither the kick nor the backbeat.

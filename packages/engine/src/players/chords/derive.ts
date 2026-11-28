@@ -129,7 +129,7 @@ function cutGridOf(grid: string, cut: Cut, symbols: HandSymbols, figure?: string
  * or where the style has no book to make one from.
  */
 export function rhythmBookIn(chords: ChordStyle, meter: Meter): RhythmBook | undefined {
-  return partIn(chords, chords.meters, meter, (cut) => derived(chords, cut));
+  return partIn("chords", chords, chords.meters, meter, (cut) => derived(chords, cut));
 }
 
 function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
