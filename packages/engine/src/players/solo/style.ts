@@ -33,7 +33,22 @@ export interface Shape {
 /** How busy the soloist is. A style lists its levels from sparsest to busiest. */
 export interface Density {
   readonly name: string;
-  /** Notes a bar over the whole phrase, rests included: what this level adds up to. */
+  /**
+   * Notes a bar over the whole phrase, rests included: what this level adds up to.
+   *
+   * It has two readers, and they read it in two units (#2347; left so on purpose):
+   * - the critic's "off-the-density" (`critique.ts`) takes it as for a bar of four and asks
+   *   a bar of another length for as many as its length makes it;
+   * - `outgrown.thin` (below; funk's alone) sets it beside the notes an idea played in a bar
+   *   as the bar is.
+   * The styles write their six and twelve both ways as well: the blues and rock give every
+   * meter the 4/4 figure; funk writes each by the bar as it is, and jazz, disco, neo-soul
+   * and acoustic each their own way. So a written six or twelve is asked for a pace that
+   * depends on how its style wrote the figure, and each is the band as it has been heard.
+   * A part made for a meter (`derive.ts`) carries the 4/4 figure and is scaled once.
+   * The direction, a style at a time when its six or twelve is next heard: by the bar as it
+   * is, for both readers.
+   */
   readonly notesPerBar: number;
   /** How far a phrase at this level travels, in semitones (SO-12). */
   readonly span: number;
@@ -288,7 +303,9 @@ export interface SoloStyle {
       /**
        * Or when the idea as it was last played has fewer than this share of
        * the notes a bar the arc now asks for, wherever it was stated: an idea
-       * carried from phrase to phrase keeps the pace it was born at.
+       * carried from phrase to phrase keeps the pace it was born at. The level's figure is
+       * read here as for the bar as it is, not for a bar of four as the critic reads it
+       * (`Density.notesPerBar`).
        */
       readonly thin?: number;
       readonly ways: readonly Way[];
