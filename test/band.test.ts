@@ -2011,6 +2011,30 @@ test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth:
   assert.ok(figures > 30 * STYLES.length, `only ${figures} fills, turns and pickups`);
 });
 
+test("the soloist keeps its pace in a meter no style has written: a level asks for as many notes in a bar of four there as where the style wrote it (a level's notes a bar are for a bar of four, and a bar of another length is asked for as many as its length makes it), so a bar of 7/8 is not asked for less than seven eighths of a bar of 4/4, nor a bar of 5/4 for more than five quarters of one", () => {
+  let levels = 0;
+  for (const style of STYLES) {
+    for (const shape of MADE_SHAPES) {
+      const made = (
+        styleIn(style, parseMeterChoice(shape)!).solo.meters as Record<
+          string,
+          { levels: readonly { name: string; notesPerBar: number }[] }
+        >
+      )[shape]!;
+      style.solo.levels.forEach((level, at) => {
+        levels++;
+        const asked = made.levels[at]!.notesPerBar;
+        assert.equal(
+          asked,
+          level.notesPerBar,
+          `${style.id} in ${shape}, ${level.name}: asked for ${asked} notes in a bar of four, and ${level.notesPerBar} in 4/4`,
+        );
+      });
+    }
+  }
+  assert.ok(levels >= 15 * STYLES.length, `only ${levels} levels`);
+});
+
 test("in a bar whose shape has to be told (more than one group, or pulses of two lengths) the band says it the same way in every bar. One backbeat a group: in the middle pulse of a group of three the drummer keeps the time going (the cymbal, the shaker) and plays nothing else, and the chord hand, with the band to itself, strikes nothing new there but a chord that arrives, or the one coming an eighth before it. The bass marks the shape: wherever it strikes both on the bar's marks (the first pulse of each group; every pulse where they are of two lengths) and between them, before the bar's last pulse, its notes on the marks are the louder. The downbeat is kept: a kick on 1 of every bar of time, in every style whose own time has a kick there at that level, and a count-in that leans on the marks, its stick on 1 the loudest and a pulse between two marks softer than any mark", () => {
   let [middles, hands, marks, ones, counts] = [0, 0, 0, 0, 0];
   for (const style of STYLES) {

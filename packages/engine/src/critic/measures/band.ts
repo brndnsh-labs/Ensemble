@@ -302,6 +302,22 @@ const soloInAMeter: readonly Measure[] = [
     },
   },
   {
+    id: "solo.notes-a-second",
+    seat: "solo",
+    says: "How many notes the soloist strikes in a second of its lead, rests and all: beside the same charts in four at the same tempo, whether the line keeps its pace in a bar of another length. A shorter bar holds fewer notes at the same pace, so the counts by the bar do not say.",
+    unit: "per second",
+    of(take) {
+      const notes = notesOf(take, "solo");
+      let [struck, seconds] = [0, 0];
+      for (const bar of musicBars(take)) {
+        if (bar.solo === null) continue;
+        struck += notesIn(notes, bar).length;
+        seconds += (bar.ticks / PPQ) * (60 / bar.quarters);
+      }
+      return seconds === 0 ? null : { value: struck / seconds, cases: Math.round(seconds) };
+    },
+  },
+  {
     id: "solo.bars-of-one-note",
     seat: "solo",
     says: "How many of the bars the soloist plays in have one note and no more: a long note now and then ends a phrase, and bar after bar of them is a line that has lost its rhythm.",
@@ -317,7 +333,7 @@ const soloInAMeter: readonly Measure[] = [
 /**
  * What is read of a seat in a meter beside the same charts in four (`ensemble score --meter`):
  * the two faults a made-up bar has, the same bar every time round and a strike on every pulse,
- * and of the soloist how thin its line is.
+ * and of the soloist how thin its line is: its notes a second, and its bars of one note.
  * Reported there and nowhere else: no scorecard keeps them, and nothing is accepted in a meter
  * a style has not written until it has been heard (#2244).
  */
