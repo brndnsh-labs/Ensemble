@@ -199,7 +199,7 @@ export function metersFor(
 
 /** A meter as a line of facts says it: nothing for 4/4, else ", 12/8". It is what the tempo counts. */
 export const meterWords = (meter: Meter): string =>
-  meter.beats === 4 && meter.unit === 4 ? "" : `, ${meterName(meter)}`;
+  meterName(meter) === "4/4" ? "" : `, ${meterName(meter)}`;
 
 /** The meter a chart is played in: the one chosen for it, where the chart still fits that, else its own. */
 export function meterOf(chart: Chart, chosen: unknown): Meter {

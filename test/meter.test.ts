@@ -16,7 +16,7 @@ import {
   meterName,
   onPulse,
   parse,
-  parseMeterChoice,
+  parseMeter,
   plan,
   pulseGroups,
   pulseStarts,
@@ -115,7 +115,7 @@ const MUST: readonly { readonly name: string; readonly meter: string; readonly f
 const READ_IN: readonly Meter[] = [
   ...BAND_METERS,
   ...["5/4", "5/4 (2+3)", "7/4", "7/8", "7/8 (3+2+2)", "7/8 (2+3+2)", "3/2", "3/8"].map(
-    (name) => parseMeterChoice(name)!,
+    (name) => parseMeter(name)!,
   ),
 ];
 
@@ -220,13 +220,13 @@ test("a chart read in another meter keeps its chords in order, bar for bar; each
   assert.ok(read > 5_000 && moved > 100, `only ${read} bars read, ${moved} of them moved`);
   const two = parse("title: X\nkey: C\n\n| C F | G |\n").chart;
   for (const [name, quarters] of CHANGES) {
-    const bar = expand(remeter(two, parseMeterChoice(name)!)).song[0]!;
+    const bar = expand(remeter(two, parseMeter(name)!)).song[0]!;
     assert.equal(bar.spans[1]!.start, quarters * 480, `a bar of two chords in ${name}`);
   }
   for (const must of MUST) {
     const source = PARSED.find((one) => one.name === must.name);
     assert.ok(source, must.name);
-    const fit = fits(source.chart, parseMeterChoice(must.meter)!);
+    const fit = fits(source.chart, parseMeter(must.meter)!);
     assert.equal(
       fit.ok,
       must.fits,
@@ -237,16 +237,16 @@ test("a chart read in another meter keeps its chords in order, bar for bar; each
 
 test("a chart that does not fit a meter is refused, by `fits` and by a plan and a take alike, with the same reason naming a bar or a section; one that fits is planned in it; a grouping that is not one of its meter's is no meter, and the meter's usual grouping is the meter itself", () => {
   for (const not of ["5/4 (4+2)", "5/4 (5)", "7/8 (4+3)", "7/8 (2+2+2+1)", "4/4 (2+2", "3/2 (3+3)"])
-    assert.equal(parseMeterChoice(not), null, `${not} is not a grouping of its meter`);
+    assert.equal(parseMeter(not), null, `${not} is not a grouping of its meter`);
   for (const [said, meter, groups] of [
     ["5/4 (3+2)", "5/4", [3, 2]],
     ["7/4 (4+3)", "7/4", [4, 3]],
     ["7/8 (2+2+3)", "7/8", [2, 2, 3]],
     ["12/8 (3+3+3+3)", "12/8", [3, 3, 3, 3]],
   ] as const) {
-    assert.deepEqual(parseMeterChoice(said), parseMeterChoice(meter), `${said} is ${meter}`);
+    assert.deepEqual(parseMeter(said), parseMeter(meter), `${said} is ${meter}`);
     // A meter that states its usual grouping is filed under the meter's own name.
-    assert.equal(meterName({ ...parseMeterChoice(meter)!, groups }), meter, said);
+    assert.equal(meterName({ ...parseMeter(meter)!, groups }), meter, said);
   }
   const refusedFor = new Set<string>();
   for (const { name, text, chart } of PARSED) {

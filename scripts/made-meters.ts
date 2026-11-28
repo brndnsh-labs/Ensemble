@@ -16,7 +16,7 @@ import type { TakeOptions } from "../packages/engine/src/index.ts";
 import {
   METER_MEASURES,
   meterName,
-  parseMeterChoice,
+  parseMeter,
   render,
   secondsAt,
 } from "../packages/engine/src/index.ts";
@@ -142,7 +142,7 @@ function measured(take: Take): string {
   const style = STYLES.find((one) => one.id === take.style)!;
   const text = readFileSync(take.chart, "utf8");
   const options: TakeOptions = { mode: "jam", passes: 4, solo: true, seed: 1, countIn: false };
-  const there = render(text, style, { ...options, meter: parseMeterChoice(take.meter)! });
+  const there = render(text, style, { ...options, meter: parseMeter(take.meter)! });
   const own = render(text, style, options);
   const f = (value: number | undefined, unit: string) =>
     value === undefined
@@ -188,7 +188,7 @@ for (const group of TAKES) {
   for (const take of group.takes) {
     const style = STYLES.find((one) => one.id === take.style)!;
     const text = readFileSync(take.chart, "utf8");
-    const meter = parseMeterChoice(take.meter)!;
+    const meter = parseMeter(take.meter)!;
     // The clip: the first pass and two bars of the second.
     const played = render(text, style, { mode: "jam", passes: 2, seed: 1, meter });
     const music = played.plan.bars.filter((bar) => bar.kind === "music");

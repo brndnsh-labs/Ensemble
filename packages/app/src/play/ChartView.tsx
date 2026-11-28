@@ -3,7 +3,7 @@
 // moving up a line at a time with the band.
 
 import type { Chart } from "@ensemble/engine";
-import { keyToString } from "@ensemble/engine";
+import { keyToString, meterName } from "@ensemble/engine";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Reading } from "./ChordSymbol.tsx";
@@ -316,11 +316,7 @@ export function ChartView({ chart, reading, playhead, focus, edit }: Props) {
                   section.label && <span className="mark">{section.label}</span>
                 )}
                 {section.key && <span className="aside">in {keyToString(section.key)}</span>}
-                {section.meter && (
-                  <span className="aside">
-                    {section.meter.beats}/{section.meter.unit}
-                  </span>
-                )}
+                {section.meter && <span className="aside">{meterName(section.meter)}</span>}
                 {edit?.section === section.index && edit.sectionSlot}
               </header>
             )}

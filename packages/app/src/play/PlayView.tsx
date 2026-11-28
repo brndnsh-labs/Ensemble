@@ -356,8 +356,8 @@ export function PlayView(props: Props) {
     );
 
   // A chart counted in anything but four says so: it is what the tempo counts. The meter played.
-  const { beats, unit } = meter;
-  const meterShown = beats === 4 && unit === 4 ? "" : `${beats}/${unit}`;
+  // With its grouping where that is not the usual one: 7/8 (3+2+2).
+  const meterShown = meterName(meter) === "4/4" ? "" : meterName(meter);
 
   // The soloist is in the line only when it is not playing as the style has it, as the meter is
   // only when it is not four: what the line says is what Play would start, or what is playing.

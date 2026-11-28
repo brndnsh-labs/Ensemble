@@ -28,7 +28,7 @@ import {
   onPulse,
   PPQ,
   parse,
-  parseMeterChoice,
+  parseMeter,
   pitchClass,
   plan,
   pulseStarts,
@@ -75,7 +75,7 @@ test("every style that ships is sound data, and so is the part made for each sea
   for (const style of STYLES) {
     assert.deepEqual(validateStyle(style), [], style.id);
     for (const shape of MADE_SHAPES) {
-      const made = styleIn(style, parseMeterChoice(shape)!);
+      const made = styleIn(style, parseMeter(shape)!);
       for (const seat of ["drums", "bass", "chords", "solo"] as const)
         assert.ok(
           (made[seat].meters as Record<string, unknown> | undefined)?.[shape],
@@ -1960,7 +1960,7 @@ test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth:
   let figures = 0;
   for (const style of STYLES) {
     for (const shape of MADE_SHAPES) {
-      const meter = parseMeterChoice(shape)!;
+      const meter = parseMeter(shape)!;
       const made = styleIn(style, meter);
       const where = `${style.id} in ${shape}`;
       const pulses = pulseTicks(meter).map((ticks) => ticks / STEP);
@@ -2016,7 +2016,7 @@ test("the soloist has as much to play in a meter no style has written as where i
   for (const style of STYLES) {
     for (const shape of MADE_SHAPES) {
       const made = (
-        styleIn(style, parseMeterChoice(shape)!).solo.meters as Record<
+        styleIn(style, parseMeter(shape)!).solo.meters as Record<
           string,
           {
             levels: readonly { name: string; notesPerBar: number }[];

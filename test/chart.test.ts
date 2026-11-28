@@ -14,6 +14,7 @@ import {
   createRng,
   expand,
   keyToString,
+  meterName,
   parse,
   parseKey,
   print,
@@ -75,7 +76,7 @@ function checkRow(row: Row): void {
       title: chart.title,
       key: keyToString(chart.key),
       tempo: chart.tempo,
-      meter: `${chart.meter.beats}/${chart.meter.unit}`,
+      meter: meterName(chart.meter),
       style: chart.styleId,
     };
     assert.deepEqual({ ...actual, ...row.header }, actual, "header");
@@ -83,8 +84,7 @@ function checkRow(row: Row): void {
   if (row.places)
     assert.deepEqual(
       expanded.song.map(
-        (bar) =>
-          `${bar.sectionLabel} in ${keyToString(bar.key)} ${bar.meter.beats}/${bar.meter.unit}`,
+        (bar) => `${bar.sectionLabel} in ${keyToString(bar.key)} ${meterName(bar.meter)}`,
       ),
       row.places,
       "where each bar is played",
@@ -92,7 +92,7 @@ function checkRow(row: Row): void {
   if (row.sections)
     assert.deepEqual(
       chart.sections.map(
-        (s) => `${s.label}: ${s.role}, ${keyToString(s.key)}, ${s.meter.beats}/${s.meter.unit}`,
+        (s) => `${s.label}: ${s.role}, ${keyToString(s.key)}, ${meterName(s.meter)}`,
       ),
       row.sections,
       "sections",

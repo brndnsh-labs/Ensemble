@@ -4,7 +4,7 @@
 // the page in the order the band plays it.
 
 import type { Chart, ChartChord, Key, Meter, PlanBar, SectionRole } from "@ensemble/engine";
-import { expand, flow } from "@ensemble/engine";
+import { expand, flow, sameMeter } from "@ensemble/engine";
 
 export interface PageChord {
   /** Null is "no chord". */
@@ -107,10 +107,7 @@ export function pageOf(chart: Chart, widen = 1): PageSection[] {
       label: section.label,
       role: section.role,
       key: sameKey(section.key, chart.key) ? null : section.key,
-      meter:
-        section.meter.beats === chart.meter.beats && section.meter.unit === chart.meter.unit
-          ? null
-          : section.meter,
+      meter: sameMeter(section.meter, chart.meter) ? null : section.meter,
       lines,
     });
   });

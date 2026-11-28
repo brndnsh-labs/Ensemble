@@ -19,7 +19,7 @@ import type { TakeOptions } from "../packages/engine/src/index.ts";
 import {
   METER_MEASURES,
   meterName,
-  parseMeterChoice,
+  parseMeter,
   render,
   secondsAt,
   toMidi,
@@ -109,7 +109,7 @@ function played(take: Take, inMeter: boolean) {
   return render(text, styleOf(take), {
     ...OPTIONS,
     seed: take.seed ?? 1,
-    ...(inMeter ? { meter: parseMeterChoice(take.meter)! } : {}),
+    ...(inMeter ? { meter: parseMeter(take.meter)! } : {}),
   });
 }
 
@@ -238,7 +238,7 @@ for (const take of TAKES) {
   ).join("<br>");
   const one = played(take, true);
   rows.push(
-    `<h3>${take.heading} <small>(${style.name}, ${meterName(parseMeterChoice(take.meter)!)}, ${one.plan.tempo} bpm, seed ${take.seed ?? 1})</small></h3>`,
+    `<h3>${take.heading} <small>(${style.name}, ${meterName(parseMeter(take.meter)!)}, ${one.plan.tempo} bpm, seed ${take.seed ?? 1})</small></h3>`,
     ...(take.says ? [`<p>${take.says}</p>`] : []),
     same
       ? `<p><b>This take did not change</b>: the same MIDI file before and after, byte for byte. One clip.</p><table><tr>${audio(take, "after", "Before and after")}<td class="m">${lines}</td></tr></table>`
