@@ -4,9 +4,10 @@
 //
 // Each level's rhythms are cut by the beat; the endings and the bar the top
 // note is held in come to rest from the top; the pickups are counted back from
-// the barline in whole pulses. Each is asked what `validate.ts` asks of a
-// written one, and one that fails is left out; a list left empty keeps the
-// written one, whose front the line then takes.
+// the barline in whole pulses, one too long for the bar by its end. Each is
+// asked what `validate.ts` asks of a written one, and one that fails is left
+// out; a list left empty keeps the written one, whose front the line then
+// takes. How many notes a level asks for is left as written (#2346).
 
 import type { Meter } from "../../chart/types.ts";
 import { cells } from "../../perform/grid.ts";
@@ -45,11 +46,11 @@ function derived(solo: SoloStyle, cut: Cut): SoloTime {
     const kept = level.cells
       .map((cell) => cutLine(cells(cell), cut, SYMBOLS).line.join(""))
       .filter((made) => rhythmProblems(made, level.name, cut.steps).length === 0);
-    return {
-      ...level,
-      notesPerBar: level.notesPerBar * cut.scale,
-      cells: kept.length > 0 ? [...new Set(kept)] : level.cells,
-    };
+    // The level's notes a bar stay as written: they are for a bar of four in every meter, and
+    // the soloist's critic asks a bar of another length for as many as its length makes it
+    // ("off-the-density"). Scaled here as well, a bar of 7/8 was asked for 77% of a bar of
+    // four's and not seven eighths, and the line was thin (#2346).
+    return { ...level, cells: kept.length > 0 ? [...new Set(kept)] : level.cells };
   });
 
   /** An ending, or the top note's bar, come to rest from the top; null where it does not fit the bar. */
@@ -62,14 +63,25 @@ function derived(solo: SoloStyle, cut: Cut): SoloTime {
   const endings = [...new Set(written.endings.map(rest).filter((cell) => cell !== null))];
   const peak = rest(written.peak);
 
-  // Pickups: so many pulses before the barline, each made as its pulse is.
+  // Pickups: so many pulses before the barline, each made as its pulse is. One too long for
+  // the bar (more than half of it, or more beats than it has pulses) keeps its end, a beat
+  // less at a time: what leads into the barline is the last of it, and a line with no pickup
+  // to draw comes in cold after a bar of one long note (#2346).
   const pickups: Pickup[] = [];
   for (const figure of written.pickups) {
-    const laid = cutTail(cells(figure.cell), cut, SYMBOLS);
-    if (!laid) continue;
-    const made = laid.line.join("");
-    if (pickupProblems(made, "pickup", cut.steps, pulses).length === 0)
-      pickups.push({ ...figure, cell: made });
+    const symbols = cells(figure.cell);
+    for (let beats = Math.ceil(symbols.length / cut.cell); beats > 0; beats--) {
+      const end = symbols.slice(Math.max(0, symbols.length - beats * cut.cell));
+      if (!end.some(SYMBOLS.strike)) break;
+      // The end of a figure does not open on a hold of the note cut off before it.
+      const open = end.findIndex((symbol) => !SYMBOLS.hold(symbol));
+      const laid = cutTail(end.fill(SYMBOLS.rest, 0, open), cut, SYMBOLS);
+      const made = laid?.line.join("");
+      if (made !== undefined && pickupProblems(made, "pickup", cut.steps, pulses).length === 0) {
+        pickups.push({ ...figure, cell: made });
+        break;
+      }
+    }
   }
 
   return {
