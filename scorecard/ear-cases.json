@@ -957,6 +957,19 @@
       "seat": "drums",
       "styles": [],
       "heard": "out/three-drums/: reggae in 3/4 on seed 1, the first pass and two bars of the second, on the fit and made: the three-chord song read into 3/4, the folk waltz played as reggae, and the three-chord song held hot (0.85); each as the band and as drums and bass. Rendered from the branch that merged as 5c120d43."
+    },
+    {
+      "id": "three-bass-pass",
+      "date": "2026-11-28",
+      "words": "bass sounds good on the audition server, nice job",
+      "source": "docs/decisions/meters.md: his ear on the bass in three (2026-11-28, #2342)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "5356a1f6",
+      "doubt": "He did not say which of the eighteen clips he played or on what, named no style apart, and answered neither of the page's questions apart: whether any of the six is wrong, and whether rock's and disco's eighths are too busy for a waltz. No style is named because no baseline holds blues, funk, rock, disco, neo-soul or reggae in three, so this pass vouches for no measure. He listened after the merge, to the bass as it merged.",
+      "seat": "bass",
+      "styles": [],
+      "heard": "out/three-bass/: six takes in 3/4 on seed 1, one a style, the first pass and two bars of the second (45 seconds at most): the blues' twelve-bar, neo-soul's four-chord song, reggae's three-chord song, funk's one-chord vamp, rock's three-chord song and disco's four-chord song, each as the band on the plain bar and as merged, and the first three as drums and bass alone. Rendered from the branch that merged as 0cf5856b."
     }
   ],
   "leftOut": [
