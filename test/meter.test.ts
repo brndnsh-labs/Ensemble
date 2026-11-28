@@ -108,15 +108,13 @@ const MUST: readonly { readonly name: string; readonly meter: string; readonly f
 ];
 
 /**
- * The meters a chart is read in: the five the band has parts for, and meters it has none for,
- * in each grouping a player may ask for (#2338). A bar's shape is its pulses in groups. 3/2
+ * The meters a chart is read in: the band's, 5/4 and 7/8 in each grouping a player is offered
+ * (#2340), and meters it has no parts for (#2338). A bar's shape is its pulses in groups. 3/2
  * halves and takes no two slots; a bar of 3/8 is one pulse, and has nowhere to change.
  */
 const READ_IN: readonly Meter[] = [
   ...BAND_METERS,
-  ...["5/4", "5/4 (2+3)", "7/4", "7/8", "7/8 (3+2+2)", "7/8 (2+3+2)", "3/2", "3/8"].map(
-    (name) => parseMeter(name)!,
-  ),
+  ...["7/4", "3/2", "3/8"].map((name) => parseMeter(name)!),
 ];
 
 /**

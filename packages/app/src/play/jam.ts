@@ -19,6 +19,7 @@ import {
   chartIn,
   chordText,
   fits,
+  meterGroups,
   meterName,
   parse,
   parseMeter,
@@ -195,6 +196,18 @@ export function metersFor(
     fitting.filter((meter) => meterName(meter) === name),
   );
   return { own, others: fitting.filter((meter) => !own.includes(meter)) };
+}
+
+/**
+ * A meter as the list of meters names it: with its grouping, the usual one too, where the list
+ * offers the meter grouped more than one way ("5/4 (3+2)" beside "5/4 (2+3)"), so neither has
+ * to be known to be the usual one. Everywhere else a meter is its name.
+ */
+export function meterLabel(meter: Meter, listed: readonly Meter[]): string {
+  const ways = listed.filter((one) => one.beats === meter.beats && one.unit === meter.unit);
+  return ways.length > 1
+    ? `${meter.beats}/${meter.unit} (${meterGroups(meter).join("+")})`
+    : meterName(meter);
 }
 
 /** A meter as a line of facts says it: nothing for 4/4, else ", 12/8". It is what the tempo counts. */
