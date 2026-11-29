@@ -559,10 +559,10 @@ export interface Listening {
    */
   readonly closes?: string;
   /**
-   * A strike laid out under the line lets the strike before it ring on to where
-   * it was written to: an instrument that sustains leans back instead of going
-   * silent (CH-69, the Rhodes). Left out, a strike laid out is a rest, and a
-   * stab stays a stab.
+   * A strike laid out under the line lets the strike before it, of the same
+   * chord in the same bar, ring on to where the one left out was written to: an
+   * instrument that sustains leans back instead of going silent (CH-69, the
+   * Rhodes). Left out, a strike laid out is a rest, and a stab stays a stab.
    */
   readonly ringsOn?: boolean;
 }

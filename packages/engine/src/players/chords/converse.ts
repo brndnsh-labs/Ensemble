@@ -4,8 +4,8 @@
 //
 // - laid out: what would come down under a sounding note of the line is left
 //   out, except a chord's first strike in a bar and a push, so every chord is
-//   still struck and the time is still kept (CH-34, CH-69); on a Rhodes the
-//   strike before rings on through it;
+//   still struck and the time is still kept (CH-34, CH-69); where the
+//   style's hand rings on, the strike before sounds on through it;
 // - laid out and answering: the same, and in the soloist's breaths the hand
 //   speaks: what the figure already plays there a little harder, and one stab
 //   in a breath the figure leaves empty (CH-71);
