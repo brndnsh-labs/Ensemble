@@ -893,6 +893,32 @@ test(
 );
 
 test(
+  "neo-soul: the Rhodes does not jump ahead to the chord coming: in any meter, soloist or not, nothing it strikes before a change is still sounding once the new chord has arrived",
+  only("neosoul"),
+  () => {
+    let changes = 0;
+    for (const { chart, options, take } of takes((jam) => jam.style.id === "neosoul")) {
+      const strikes = strikesOf(take);
+      for (const arrival of harmonyOf(take)) {
+        if (!arrival.chord || !arrival.changed) continue;
+        const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
+        if (landing?.kind !== "music" || landing.seats.chords === null) continue;
+        changes++;
+        const early = strikes.find(
+          (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
+        );
+        assert.equal(
+          early,
+          undefined,
+          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks early and held over`,
+        );
+      }
+    }
+    assert.ok(changes > enough(3000), `only ${changes} changes`);
+  },
+);
+
+test(
   'disco: in six and twelve the guitar\'s chop is on the "and": in every bar it comps, soloist or not, a chord sounds on the last eighth of each backbeat pulse (2 and 4 in twelve, the second pulse in six), and the hand touches the strings on nothing between the eighths; quiet, only on the pulses and their last eighths; from the working level up on every eighth, a chop or a scratch (the One may be left to a chord leant into, still ringing)',
   only("disco"),
   () => {
