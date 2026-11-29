@@ -158,10 +158,13 @@ const rhythm: RhythmBook = {
 // "a" of 2 with a lean on the "and" of 3 after it; the "and" of 2 and the "e" of
 // 3), which no working figure of four, six or twelve does. Brandon heard it as
 // "a little sloppy" and not "locked in" (#2342). Now a chord and one lazy
-// re-strike a bar, a quarter note or more apart: the One and the "and" of 2; the
-// "e" of 1 leaving the One to the bass, and the "and" of 2; the One held two
-// beats and laid in late after 3. No working figure writes the "and" of 3; the
-// quiet and the hot ones that do leave it out before a change at the barline.
+// re-strike a bar, a quarter note or more apart, as four's three figures lay
+// them: the One and the "a" of 2 dragging into 3 (ST-neosoul-22; where the
+// kick's pickup and the bass's lazy re-strike fall); the "e" of 1 leaving the
+// One to the bass, and the "and" of 2; the One held two beats and laid in late
+// after 3. The "a" of 2 crowded only the lean over the barline, which is gone.
+// No working figure writes the "and" of 3; the quiet and the hot ones that do
+// leave it out before a change at the barline.
 
 const rhythmInThree: RhythmBook = {
   ...rhythm,
@@ -179,7 +182,7 @@ const rhythmInThree: RhythmBook = {
     mid: {
       ...rhythm.tiers.mid,
       figures: [
-        { name: "the and of 2", weight: 3, grid: "x--- -.o- ----" },
+        { name: "the a of 2", weight: 3, grid: "x--- --.o ----" },
         { name: "the e of 1, the and of 2", weight: 2, grid: ".o-- -.o- ----" },
         { name: "held, the e of 3", weight: 2, grid: "x--- ---- .o--" },
       ],
