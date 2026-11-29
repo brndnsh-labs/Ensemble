@@ -935,7 +935,7 @@ test(
 );
 
 test(
-  "neo-soul: a chord that arrives inside a bar lands on its beat: in any meter, soloist or not, the Rhodes strikes it within a sixteenth of where it arrives, each note once, and does not strike it again inside three sixteenths; and away from a soloist the chord before it is not silent for a beat or more before it",
+  "neo-soul: a chord that arrives inside a bar lands on its beat: in any meter, soloist or not, the Rhodes strikes it within a sixteenth of where it arrives, each note once, and does not strike it again inside three sixteenths; and away from a soloist the chord before it is held, not stabbed: it sounds for at least half the time it is written",
   only("neosoul"),
   () => {
     let changes = 0;
@@ -976,12 +976,15 @@ test(
         );
         if (landing.solo !== null) return;
         const before = harmony[i - 1];
-        const last = strikes.findLast((strike) => strike.tick < arrival.tick);
-        if (!before?.chord || !last || last.tick < before.tick) return;
+        if (!before?.chord) return;
+        const held = strikes
+          .filter((strike) => strike.tick >= before.tick && strike.tick < arrival.tick)
+          .reduce((sum, strike) => sum + Math.min(strike.ends, arrival.tick) - strike.tick, 0);
+        if (held === 0) return;
         alone++;
         assert.ok(
-          arrival.tick - last.ends < PPQ,
-          `${where}, ${arrival.tick - last.ends} ticks of silence before it`,
+          held >= 0.5 * (arrival.tick - before.tick),
+          `${where}, the chord before it sounds for ${held} ticks of ${arrival.tick - before.tick}`,
         );
       });
     }

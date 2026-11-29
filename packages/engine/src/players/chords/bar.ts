@@ -6,6 +6,8 @@
 // - the eighth before a change belongs to the chord coming. A strike there
 //   plays the new chord and ties over (a push), or, in a style that pushes, it
 //   is not played: the outgoing chord is never stabbed there (CH-40, KF-B-27);
+//   or, in a style that lands a chord inside the bar on its beat, it is played
+//   where the chord arrives;
 // - a pushed chord is not struck again on the beat, and rings as long as the
 //   strike it stands in for (SU-B-01);
 // - a groove (the boogie pump) is the exception: it hammers through, and
@@ -19,6 +21,7 @@
 import { PPQ } from "../../chart/types.ts";
 import { STEP } from "../../perform/grid.ts";
 import type { Arrival } from "../../perform/harmony.ts";
+import { pulseTicks } from "../../perform/meter.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import type { Tier } from "../../style/types.ts";
 import type { FigureStroke } from "./figure.ts";
@@ -81,6 +84,16 @@ export function landing(
   return Math.min(length, room);
 }
 
+/** The length of the pulse a tick of the bar falls in. */
+function pulseAt(bar: PlanBar, tick: number): number {
+  let start = bar.start;
+  for (const pulse of pulseTicks(bar.meter)) {
+    if (tick < start + pulse) return pulse;
+    start += pulse;
+  }
+  return PPQ;
+}
+
 /** The strikes of one bar, in no particular order. */
 export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSetting): Strike[] {
   const { bar, tier, figure, own, ahead } = setting;
@@ -129,14 +142,32 @@ export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSet
       stretch.arrival,
       touch(stroke),
     );
+  /**
+   * A chord laid in where it arrives, the hand coming down for it, ringing no further than
+   * `until`; a scratch sitting there gives way to it (CH-34).
+   */
+  const layIn = (stretch: Stretch, until = stretch.end, longer = 0) => {
+    const { level, steps, pluck, top } = vocabulary.arrival;
+    const stroke = { at: stretch.start, level, length: steps * STEP + longer };
+    const sitting = strikes.findIndex((other) => other.muted && other.tick === stroke.at);
+    if (sitting >= 0) strikes.splice(sitting, 1);
+    strike(
+      stroke.at,
+      Math.min(ring(stroke, stretch), until - stretch.start),
+      level,
+      stretch.arrival,
+      pluck ? { pluck } : { down: true, ...(top !== undefined ? { top } : {}) },
+    );
+  };
   // A pushed chord that rings over the change is left alone until it has rung.
   const tied = !figure.groove || figure.ties === true;
 
   // Whether a push has already landed on the chord in hand.
   let landed = setting.pushedInto;
   // A chord inside the bar is met on its beat (`midBar: "land"`): the strike the figure had in
-  // the eighth before it is brought to where the chord arrives.
-  const lands = chords.anticipation.midBar === "land";
+  // the eighth before it is brought to where the chord arrives. A groove is played as it is
+  // written: nothing takes a stroke out of it.
+  const lands = chords.anticipation.midBar === "land" && !figure.groove;
   let carried: FigureStroke | undefined;
   own.forEach((stretch, i) => {
     const brought = carried;
@@ -187,39 +218,57 @@ export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSet
       }
     }
     // A chord that arrives inside the bar and lands on its beat: struck where it arrives,
-    // not before and not after. The strike brought from the eighth before the change is
-    // played there and rings to where it was written to; with none, the figure's first
-    // strike on the chord is brought back to the beat where it would come more than a
-    // sixteenth and less than a quarter note late; and where it would come later still, or
-    // not at all, the chord is laid in as CH-34 lays one in, and rings to that strike.
+    // not before and not after. A strike the figure has within a sixteenth of the arrival
+    // is that strike, as written. Otherwise the strike brought from the eighth before the
+    // change is played there, and a strike within an eighth after it gives way, as one
+    // gives way before a push; with none brought, the figure's first strike on the chord
+    // is brought back to the beat where it would come inside that beat; and where it would
+    // come later still, or not at all, the chord is laid in (CH-34) and rings to that
+    // strike. A strike that lands a chord is on a beat, and has the arrival's level.
+    const sounding = (stroke: FigureStroke) => !stroke.muted && !stroke.pluck;
+    let laid: number | undefined;
     if (lands && stretch.start > bar.start) {
-      const first = body.find((stroke) => !stroke.muted && !stroke.pluck);
+      const first = body.find(sounding);
       const late = first ? first.at - stretch.start : Number.POSITIVE_INFINITY;
-      const meet = (stroke: FigureStroke, until: number) => {
+      const { level } = vocabulary.arrival;
+      // The landing rings to where the strikes it stands in for were written to.
+      const meet = (...stands: FigureStroke[]) => {
+        const after = body.find((other) => !other.muted && other.at > stretch.start);
+        const written = Math.max(...stands.map((stroke) => stroke.at + stroke.length));
         const length = Math.min(
-          Math.max(stroke.at + stroke.length - stretch.start, EIGHTH),
-          until - stretch.start,
+          Math.max(written - stretch.start, EIGHTH),
+          (after?.at ?? stretch.end) - stretch.start,
         );
-        play({ ...stroke, at: stretch.start, length }, stretch);
-        landed = true;
+        body = [{ ...stands[0]!, at: stretch.start, level, length }, ...body];
       };
-      if (brought) meet(brought, first?.at ?? stretch.end);
-      else if (first && late > STEP && late < 4 * STEP) {
+      if (late <= STEP) {
+        // The figure's own strike is the landing.
+      } else if (brought) {
+        const near = (stroke: FigureStroke) =>
+          sounding(stroke) && stroke.at - stretch.start <= EIGHTH;
+        const gives = body.filter(near);
+        body = body.filter((stroke) => !near(stroke));
+        meet(brought, ...gives);
+      } else if (first && late < pulseAt(bar, stretch.start)) {
         body = body.filter((stroke) => stroke !== first);
-        const after = body.find((stroke) => stroke.at > first.at && !stroke.muted);
-        meet(first, after?.at ?? stretch.end);
-      } else if (late >= 4 * STEP) {
-        const { level, steps } = vocabulary.arrival;
-        meet({ at: stretch.start, level, length: steps * STEP }, first?.at ?? stretch.end);
-      }
+        meet(first);
+      } else laid = first?.at ?? stretch.end;
     }
-    for (const stroke of body) play(stroke, stretch);
+    // The strike before a change the hand will meet on its beat goes with the chord coming,
+    // and the chord in hand is held as much longer as the new one waits: the breath
+    // between them stays as long as the figure wrote it.
+    const leaving = lands && change && next && !asWritten && !pushing ? leans.at(-1) : undefined;
+    const waits = leaving ? stretch.end - leaving.at : 0;
+    const last = leaving ? body.findLast(sounding) : undefined;
+    for (const stroke of body) {
+      play(stroke === last ? { ...stroke, length: stroke.length + waits } : stroke, stretch);
+    }
+    if (laid !== undefined) layIn(stretch, laid, last ? 0 : waits);
     // A pushed chord has been struck already, and is not struck again on the beat (CH-40).
     // A scratch is not a strike of the chord (CH-34).
-    let struck = landed || body.some((stroke) => !stroke.muted);
+    let struck = landed || laid !== undefined || body.some((stroke) => !stroke.muted);
     landed = false;
-    // The strike before a change the hand will meet on its beat goes with the chord coming.
-    if (lands && change && next && !asWritten && !pushing) carried = leans.at(-1);
+    carried = leaving;
 
     if (change && asWritten) {
       // The figure is played as written: the new chord early where the hand leans in (a
@@ -265,19 +314,7 @@ export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSet
     // A figure that is a bar of rest leaves a chord held over from the bar before alone:
     // it was struck there, and the bar is the bass's and the ride's (ST-jazz-28).
     const rests = setting.strokes.length === 0 && i === 0 && setting.heldOver;
-    if (!struck && !rests) {
-      const { level, steps, pluck, top } = vocabulary.arrival;
-      const stroke = { at: stretch.start, level, length: steps * STEP };
-      const sitting = strikes.findIndex((other) => other.muted && other.tick === stroke.at);
-      if (sitting >= 0) strikes.splice(sitting, 1);
-      strike(
-        stroke.at,
-        ring(stroke, stretch),
-        level,
-        stretch.arrival,
-        pluck ? { pluck } : { down: true, ...(top !== undefined ? { top } : {}) },
-      );
-    }
+    if (!struck && !rests) layIn(stretch);
   });
   return strikes;
 }

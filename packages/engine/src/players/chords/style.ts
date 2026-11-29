@@ -500,10 +500,14 @@ export interface Anticipation {
    * A change inside the bar. `tie`: a strike in the eighth before it plays the
    * new chord and ties over (CH-40). `wait`: the change waits for the beat, and
    * the figure strikes the new chord where it next strikes. `land`: the new
-   * chord is struck where it arrives, on its beat: the figure's strike in the
-   * eighth before it is played there, or its first strike on the chord brought
-   * back to the beat, or the chord laid in (a sixteenth late is left as written:
-   * the "e" that leaves the beat to the bass).
+   * chord is struck where it arrives, on its beat. A strike the figure has
+   * within a sixteenth of the arrival is the landing, as written (the "e" that
+   * leaves the beat to the bass). Otherwise the figure's strike in the eighth
+   * before the change is played on the beat, a strike within an eighth after it
+   * giving way, and the chord before is held that much longer; with no strike
+   * before, the figure's first strike inside the beat the chord arrives on is
+   * brought back to it; later than that, the chord is laid in (CH-34). The
+   * landing has the arrival's level. A groove is left as it is written.
    */
   readonly midBar: "tie" | "wait" | "land";
   /**
