@@ -2015,7 +2015,8 @@ test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth:
 test("the soloist has as much to play in a meter no style has written as where its style wrote. Its pace: a level asks for as many notes in a bar of four there (a level's notes a bar are for a bar of four, and a bar of another length is asked for as many as its length makes it), so a bar of 7/8 is not asked for less than seven eighths of a bar of 4/4, nor a bar of 5/4 for more than five quarters of one. Its pickups: every one the style wrote is there, one too long for the bar by its end and not left out, so a line in 7/8 does not come in cold where the same line in 4/4 is led into", () => {
   let [levels, pickups] = [0, 0];
   for (const style of STYLES) {
-    for (const shape of MADE_SHAPES) {
+    // Three too: the soloist's part there is made, or jazz's written (#2342).
+    for (const shape of [...MADE_SHAPES, "3/4"]) {
       const made = (
         styleIn(style, parseMeter(shape)!).solo.meters as Record<
           string,

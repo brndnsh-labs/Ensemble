@@ -233,8 +233,80 @@ const jazzSoloInSixEight: SoloTime = {
   peak: "x----- ----..",
 };
 
+// ── in three ─────────────────────────────────────────────────
+// A waltz. The part made from 4/4's rhythms takes beats 1, 2 and 4 of each, and in these
+// rhythms the motion is on beat 3: cut, three of the sparse and medium rhythms came out two
+// notes, and a third of the alto's bars in a waltz were two notes where a fifth were when
+// the line took the front of a 4/4 rhythm, which is the waltz he passed (#2342). So the
+// rhythms are written: each is the made one, or, where that left two notes, the first three
+// beats of its 4/4 rhythm, which end on beat 3. One two-note bar is left at the sparse level
+// (the late entry held to 3). The endings, the pickups and the top note's bar are as made:
+// each ending comes to rest from the top, and a pickup is one beat into the barline.
+const jazzSoloInThree: SoloTime = {
+  levels: [
+    {
+      name: "sparse",
+      notesPerBar: 2,
+      span: 6,
+      cells: [
+        "..x- x-x- ----",
+        "x-x- --x- ----",
+        ".... x-x- x---",
+        "x--- ..x- x---",
+        "..x- ---- x---",
+      ],
+      shapes: SPARSE_SHAPES,
+    },
+    {
+      name: "medium",
+      notesPerBar: 3.5,
+      span: 9,
+      cells: [
+        "x--- x-x- x---",
+        "..x- x-x- x-x-",
+        "x-x- x--- x-x-",
+        ".... x-x- x---",
+        "..x- --x- x---",
+      ],
+      shapes: MEDIUM_SHAPES,
+    },
+    {
+      name: "busy",
+      notesPerBar: 5.5,
+      span: 12,
+      cells: [
+        "x-x- x-x- x-x-",
+        "..x- x-x- x-x-",
+        "x-x- x-x- x---",
+        ".... x-x- x-x-",
+        "x-x- x--- x-x-",
+      ],
+      shapes: BUSY_SHAPES,
+    },
+  ],
+  endings: [
+    "x-x- x--- ----",
+    "..x- x-x- ----",
+    "x-x- --.. ....",
+    "x--- x--- ----",
+    "x--- ---- ....",
+  ],
+  pickups: [
+    { weight: 2, cell: "..x-" },
+    { weight: 1, cell: "x-x-" },
+    { weight: 1, cell: "x-x-", levels: ["medium", "busy"] },
+    { weight: 0.5, cell: "x-x-", levels: ["busy"] },
+  ],
+  peak: "x--- ---- ----",
+};
+
 export const jazzSolo: SoloStyle = {
-  meters: { "6/4": jazzSoloInSix, "12/8": jazzSoloInTwelve, "6/8": jazzSoloInSixEight },
+  meters: {
+    "3/4": jazzSoloInThree,
+    "6/4": jazzSoloInSix,
+    "12/8": jazzSoloInTwelve,
+    "6/8": jazzSoloInSixEight,
+  },
   instrument: "alto-sax",
   lift: 0,
 
