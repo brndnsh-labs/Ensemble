@@ -85,8 +85,8 @@ const EVERY = ["4/4", "3/4", "6/8", "12/8", "6/4"] as const;
 /**
  * The meters in which a seat with nothing written is not given a made part yet: it plays its
  * fit there, as it has been heard to. They come off a seat at a time, each heard (the design's
- * section 5: three, then 6/4 and the dotted bars). The drums, the bass and the chords play
- * their made part in three (#2342). 4/4 is the style itself.
+ * section 5: three, then 6/4 and the dotted bars). Every seat plays its made part in three
+ * (#2342). 4/4 is the style itself.
  */
 const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
   drums: new Set(EVERY.filter((name) => name !== "3/4")),

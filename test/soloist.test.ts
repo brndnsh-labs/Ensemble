@@ -2200,8 +2200,8 @@ test(
   only("jazz"),
   () => {
     let chromatic = 0;
-    // Where jazz has written its soloist (4/4, 6/4, 6/8, 12/8) and in three, where its line is
-    // a 4/4 rhythm cut to the bar. The meter the take is played in, the chart's own or another.
+    // Where jazz has written its soloist (4/4, 3/4, 6/4, 6/8, 12/8). The meter the take is
+    // played in, the chart's own or another.
     const own = (jam: Parameters<typeof written>[0]) =>
       written(jam) || !isCompound(parseMeter(jam.chart.meter)!);
     for (const { chart, options, take } of soloTakes().filter(own)) {
