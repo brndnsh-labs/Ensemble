@@ -931,6 +931,54 @@ test(
 );
 
 test(
+  "neo-soul: a chord that arrives inside a bar lands on its beat: in any meter, nothing the Rhodes struck before it is still sounding once it has arrived, and away from a soloist the Rhodes strikes it within a sixteenth of where it arrives",
+  only("neosoul"),
+  () => {
+    let changes = 0;
+    let alone = 0;
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
+      const strikes = strikesOf(take);
+      for (const arrival of harmonyOf(take)) {
+        if (!arrival.chord || !arrival.changed) continue;
+        const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
+        if (landing?.kind !== "music" || landing.ending || landing.seats.chords === null) continue;
+        if (arrival.tick === landing.start) continue;
+        changes++;
+        const where = `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}`;
+        const early = strikes.find(
+          (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
+        );
+        assert.equal(
+          early,
+          undefined,
+          `${where}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks early and held over`,
+        );
+        if (landing.solo !== null) continue;
+        alone++;
+        const first = strikes.find(
+          (strike) => strike.tick >= arrival.tick && strike.tick < arrival.tick + arrival.duration,
+        );
+        assert.ok(
+          first && first.tick - arrival.tick <= PPQ / 4,
+          `${where}, struck ${first ? first.tick - arrival.tick : "never"} ticks after it arrives`,
+        );
+      }
+    }
+    assert.ok(
+      changes > enough(900) && alone > enough(450),
+      `only ${changes} changes, ${alone} away from a soloist`,
+    );
+  },
+);
+
+test(
   'disco: in six and twelve the guitar\'s chop is on the "and": in every bar it comps, soloist or not, a chord sounds on the last eighth of each backbeat pulse (2 and 4 in twelve, the second pulse in six), and the hand touches the strings on nothing between the eighths; quiet, only on the pulses and their last eighths; from the working level up on every eighth, a chop or a scratch (the One may be left to a chord leant into, still ringing)',
   only("disco"),
   () => {
