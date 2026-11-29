@@ -149,14 +149,21 @@ const rhythm: RhythmBook = {
 };
 
 // ── in three ────────────────────────────────────────────────────────────────
-// A bar of three beats on the sixteenth grid: four's figures with the third
-// beat's room taken out, the chord still held for beats and never struck on
-// every one. They are four's first, second and fourth beats, a chord held on
-// where four holds it, but for one: "the e of 1, the and of 3, the and of 4" has
-// its middle strike on four's third beat, and cut by the beat it kept only two
-// that a chord leant into the bar and a change at the next barline both take
-// away, so the Rhodes was silent for a beat and more. Its middle strike is laid
-// on the "and" of 2.
+// A bar of three beats on the sixteenth grid, the chord held for beats and never
+// struck on every one. Quiet and hot are four's first, second and fourth beats,
+// a chord held on where four holds it. The working level is written for the bar:
+// four's working figures kept their strikes in a bar a beat shorter, so the
+// Rhodes struck a third more often by the beat, more than half its chords
+// sounded under a beat, and two figures struck twice three sixteenths apart (the
+// "a" of 2 with a lean on the "and" of 3 after it; the "and" of 2 and the "e" of
+// 3), which no working figure of four, six or twelve does. Brandon heard it as
+// "a little sloppy" and not "locked in" (#2342). Now a chord and one lazy
+// re-strike a bar, a quarter note or more apart: the One and the "and" of 2; the
+// "e" of 1 leaving the One to the bass, and the "and" of 2; the One held two
+// beats and laid in late after 3. The "and" of 3 is left to the lean (a chord
+// leant into the next bar is struck there whatever the figure), and each figure
+// has a strike a lean on either side of the bar leaves standing or a chord that
+// rings to it, so no bar is left empty.
 
 const rhythmInThree: RhythmBook = {
   ...rhythm,
@@ -174,11 +181,11 @@ const rhythmInThree: RhythmBook = {
     mid: {
       ...rhythm.tiers.mid,
       figures: [
-        { name: "the a of 2, the and of 3", weight: 3, grid: "x--- --.o --o-" },
-        { name: "the e of 1, the and of 2, the and of 3", weight: 2, grid: ".o-- -.o- --o-" },
-        { name: "the and of 2, the e of 3", weight: 2, grid: "x--. ..o- .o--" },
+        { name: "the and of 2", weight: 3, grid: "x--- -.o- ----" },
+        { name: "the e of 1, the and of 2", weight: 2, grid: ".o-- -.o- ----" },
+        { name: "held, the e of 3", weight: 2, grid: "x--- ---- .o--" },
       ],
-      busy: { from: 1.875, to: 2.25 },
+      busy: { from: 1.5, to: 2 },
     },
     high: {
       ...rhythm.tiers.high,
