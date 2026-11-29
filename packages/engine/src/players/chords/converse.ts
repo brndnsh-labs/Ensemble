@@ -4,7 +4,8 @@
 //
 // - laid out: what would come down under a sounding note of the line is left
 //   out, except a chord's first strike in a bar and a push, so every chord is
-//   still struck and the time is still kept (CH-34, CH-69);
+//   still struck and the time is still kept (CH-34, CH-69); where the
+//   style's hand rings on, the strike before sounds on through it;
 // - laid out and answering: the same, and in the soloist's breaths the hand
 //   speaks: what the figure already plays there a little harder, and one stab
 //   in a breath the figure leaves empty (CH-71);
@@ -96,17 +97,33 @@ export const inBreath = (breath: Breath, tick: number) => breath.from <= tick &&
  * note is left out, unless it is a push or the first strike of its chord in
  * its bar (CH-69). That floor of one strike per chord a bar is all this way
  * keeps; the critic keeps the time (CH-70), by what the energy asks and by
- * what a bar laid out below it costs (`thinned`).
+ * what a bar laid out below it costs (`thinned`). Where the style's hand rings
+ * on, the strike before one left out sounds to where that one was written to:
+ * the hand leans back, it does not go silent.
  */
-export function layOut(strikes: readonly Strike[], line: readonly LineNote[]): Strike[] {
+export function layOut(
+  strikes: readonly Strike[],
+  line: readonly LineNote[],
+  ringsOn = false,
+): Strike[] {
   const first = new Set<string>();
-  return strikes.filter((strike) => {
+  const kept: Strike[] = [];
+  for (const strike of strikes) {
     const chord = `${strike.bar} ${strike.arrival.index}`;
     const opens = !first.has(chord);
     first.add(chord);
     const push = strike.arrival.tick > strike.tick;
-    return opens || push || !underTheLine(strike, line);
-  });
+    if (opens || push || !underTheLine(strike, line)) {
+      kept.push(strike);
+      continue;
+    }
+    const before = kept.at(-1);
+    if (!ringsOn || !before || before.muted || strike.muted) continue;
+    if (before.bar !== strike.bar || before.arrival.index !== strike.arrival.index) continue;
+    const duration = Math.max(before.duration, strike.tick + strike.duration - before.tick);
+    kept[kept.length - 1] = { ...before, duration };
+  }
+  return kept;
 }
 
 /**
@@ -231,6 +248,7 @@ export function waysOf(
   const laid = layOut(
     [...written].sort((a, b) => a.tick - b.tick),
     hearing.line,
+    listening.ringsOn,
   );
   // The ways that talk before the one that only leans back, and the one with less under the
   // line first: where the critic cannot tell two apart, a tie goes to the earlier.

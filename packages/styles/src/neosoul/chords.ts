@@ -343,6 +343,8 @@ export const neosoulChords: ChordStyle = {
     lift: 6,
     busiest: "mid",
     closes: "closed",
+    // A strike laid out lets the chord before it ring on through it (CH-69, ST-neosoul-24).
+    ringsOn: true,
   },
   // The soft ending: struck on 1 at 72 and left to ring (ST-neosoul-40).
   ending: { velocity: 92, soft: 72, accent: 12 },
