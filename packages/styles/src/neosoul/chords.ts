@@ -324,13 +324,12 @@ export const neosoulChords: ChordStyle = {
   // heard as a wrong one, KF-B-27). The last band leant in at 10%, 25% and 35% of changes
   // (ST-neosoul-35): a straight eighth at this tempo, the new chord some 370 ms before the
   // bass and with no kick under it. Brandon heard it as "jumping ahead to the next chord too
-  // quickly", in three and in four, and chose no lean (#2342). Inside the bar a strike in
-  // the eighth before a change still plays the new chord and ties over it, held as written
-  // (ST-neosoul-36): a sixteenth ahead where the figure strikes the "a" (the "a" of 2 before
-  // a chord on 3) and an eighth where it strikes the "and". He has not heard that apart.
+  // quickly", in three and in four, and chose no lean (#2342). Inside the bar it is the same:
+  // the last band tied every strike in the eighth before a change over it (ST-neosoul-36),
+  // a sixteenth or a straight eighth ahead, and now the chord lands on its beat (#2356).
   anticipation: {
     barline: { low: 0, mid: 0, high: 0 },
-    midBar: "tie",
+    midBar: "land",
     otherwise: "rest",
     stroke: "o",
     held: true,

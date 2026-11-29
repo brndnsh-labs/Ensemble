@@ -893,10 +893,11 @@ test(
 );
 
 test(
-  "neo-soul: the Rhodes does not jump ahead over a barline: in any meter, soloist or not, where a new bar brings a new chord, nothing it struck before the barline is still sounding once the bar has begun",
+  "neo-soul: the Rhodes does not jump ahead: in any meter, soloist or not, where a new chord arrives, at a barline or inside a bar, nothing it struck before is still sounding once the chord has arrived",
   only("neosoul"),
   () => {
-    let changes = 0;
+    let barlines = 0;
+    let inside = 0;
     let inThree = 0;
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;
     const played = [
@@ -911,8 +912,8 @@ test(
         if (!arrival.chord || !arrival.changed) continue;
         const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
         if (landing?.kind !== "music" || landing.seats.chords === null) continue;
-        if (arrival.tick !== landing.start) continue;
-        changes++;
+        if (arrival.tick === landing.start) barlines++;
+        else inside++;
         if (landing.meter.beats === 3 && landing.meter.unit === 4) inThree++;
         const early = strikes.find(
           (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
@@ -920,13 +921,77 @@ test(
         assert.equal(
           early,
           undefined,
-          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks before the barline and held over it`,
+          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks early and held over`,
         );
       }
     }
-    assert.ok(changes > enough(3000), `only ${changes} changes`);
+    assert.ok(
+      barlines > enough(3000) && inside > enough(900),
+      `only ${barlines} changes at a barline and ${inside} inside a bar`,
+    );
     // Three is where he heard it first (#2342).
     assert.ok(inThree > enough(150), `only ${inThree} changes in three`);
+  },
+);
+
+test(
+  "neo-soul: a chord that arrives inside a bar lands on its beat: in any meter, soloist or not, the Rhodes strikes it within a sixteenth of where it arrives, each note once, and does not strike it again inside three sixteenths; and away from a soloist the chord before it is held, not stabbed: it sounds for at least half the time it is written",
+  only("neosoul"),
+  () => {
+    let changes = 0;
+    let alone = 0;
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
+      const strikes = strikesOf(take);
+      const harmony = harmonyOf(take);
+      harmony.forEach((arrival, i) => {
+        if (!arrival.chord || !arrival.changed) return;
+        const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
+        if (landing?.kind !== "music" || landing.ending || landing.seats.chords === null) return;
+        if (arrival.tick === landing.start) return;
+        changes++;
+        const where = `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}`;
+        const own = strikes.filter(
+          (strike) => strike.tick >= arrival.tick && strike.tick < arrival.tick + arrival.duration,
+        );
+        const [first, second] = own;
+        assert.ok(
+          first && first.tick - arrival.tick <= PPQ / 4,
+          `${where}, struck ${first ? first.tick - arrival.tick : "never"} ticks after it arrives`,
+        );
+        assert.equal(
+          new Set(first.pitches).size,
+          first.pitches.length,
+          `${where}, a note struck twice at once (${first.pitches.join(" ")})`,
+        );
+        assert.ok(
+          !second || second.tick - first.tick >= (3 * PPQ) / 4,
+          `${where}, struck again ${second ? second.tick - first.tick : 0} ticks on`,
+        );
+        if (landing.solo !== null) return;
+        const before = harmony[i - 1];
+        if (!before?.chord) return;
+        const held = strikes
+          .filter((strike) => strike.tick >= before.tick && strike.tick < arrival.tick)
+          .reduce((sum, strike) => sum + Math.min(strike.ends, arrival.tick) - strike.tick, 0);
+        if (held === 0) return;
+        alone++;
+        assert.ok(
+          held >= 0.5 * (arrival.tick - before.tick),
+          `${where}, the chord before it sounds for ${held} ticks of ${arrival.tick - before.tick}`,
+        );
+      });
+    }
+    assert.ok(
+      changes > enough(900) && alone > enough(450),
+      `only ${changes} changes, ${alone} away from a soloist`,
+    );
   },
 );
 
