@@ -92,7 +92,7 @@ const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
   drums: new Set(EVERY.filter((name) => name !== "3/4")),
   bass: new Set(EVERY.filter((name) => name !== "3/4")),
   chords: new Set(EVERY.filter((name) => name !== "3/4")),
-  solo: new Set(EVERY),
+  solo: new Set(EVERY.filter((name) => name !== "3/4")),
 };
 
 /**
