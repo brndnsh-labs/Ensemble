@@ -111,7 +111,8 @@ function cutBar(
       } else if (symbols.hold(symbol)) {
         if (!sounding) line[step] = symbols.rest;
       } else {
-        if (sounding) breath = step;
+        // Let go from a hold: a stab that has rung its length was not held, and is not now.
+        if (sounding && step > 0 && symbols.hold(line[step - 1]!)) breath = step;
         sounding = false;
       }
     });
