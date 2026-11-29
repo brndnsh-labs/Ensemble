@@ -854,6 +854,42 @@ test(
 );
 
 test(
+  "neo-soul: the Rhodes holds its chords, in three as in four, six and twelve: below the hot level, away from a soloist, in a bar of one chord, it is not struck twice inside a quarter note",
+  only("neosoul"),
+  () => {
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const QUARTER = PPQ;
+    const met = new Map<string, number>();
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
+      const byBar = strikesByBar(take);
+      for (const bar of take.plan.bars) {
+        if (bar.kind !== "music" || bar.ending || bar.seats.chords === null) continue;
+        if (bar.solo !== null || bar.spans.length !== 1 || bar.spans[0]!.chord === null) continue;
+        if (tierOf(bar.seats.chords) === "high") continue;
+        const meter = `${bar.meter.beats}/${bar.meter.unit}`;
+        met.set(meter, (met.get(meter) ?? 0) + 1);
+        const ticks = (byBar.get(bar.index) ?? []).map((strike) => strike.tick - bar.start);
+        ticks.forEach((tick, i) => {
+          const next = ticks[i + 1];
+          assert.ok(
+            next === undefined || next - tick >= QUARTER,
+            `${chart.file} ${JSON.stringify(options)} bar ${bar.index}: struck again ${(next! - tick) / (PPQ / 4)} sixteenths on (${ticks.map((one) => one / (PPQ / 4)).join(" ")})`,
+          );
+        });
+      }
+    }
+    for (const meter of ["4/4", "3/4"])
+      assert.ok((met.get(meter) ?? 0) > enough(60), `only ${met.get(meter) ?? 0} bars of ${meter}`);
+  },
+);
+
+test(
   'disco: in six and twelve the guitar\'s chop is on the "and": in every bar it comps, soloist or not, a chord sounds on the last eighth of each backbeat pulse (2 and 4 in twelve, the second pulse in six), and the hand touches the strings on nothing between the eighths; quiet, only on the pulses and their last eighths; from the working level up on every eighth, a chop or a scratch (the One may be left to a chord leant into, still ringing)',
   only("disco"),
   () => {
