@@ -1152,3 +1152,12 @@ Of #2359, told that it accepts neo-soul's scorecard again (`chords.held` 91% to 
 
 - **Merged as `fbf95b31`, the scorecard accepted with it.** He did not say whether he had played `out/neosoul-no-lean/` (under the guitar in four and in three, the ballad in twelve), so the page's first question is answered by the merge and not clip by clip.
 - **The page's second question he turned back**: "talk to me about the last bit with the re-strike. what's your musical intuition?" The answer given: the "a" of 2 for the main working figure in three, as in four (the notes' own place, ST-neosoul-22, with the kick's pickup and the bass's lazy re-strike; it was moved only because it crowded the lean, which is gone), and the "and" of 2 kept in the second figure. Its risk is a section whose kick has no pickup, the Rhodes alone on a swung sixteenth.
+
+## his ear on where neo-soul's Rhodes re-strikes in three (2026-11-29, #2342)
+
+On `out/three-neosoul-restrike/` (the four-chord song in 3/4 on seeds 1, 10 and 8: the kick's pickup, the bass's re-strike, and nothing under the "a" of 2; the main working figure's re-strike on the "and" of 2 as merged in #2359 beside the "a" of 2, no lean in either), his words:
+
+> i like both actually, but i trust your judgment if you think it's better to land on the "a"
+
+- **The "a" of 2 it is** (#2360, merged as `dd097739`): the main working figure in three is `x--- --.o ----`, as four's is; the "and" of 2 stays in the second figure. The call is the engineer's, on the notes (ST-neosoul-22) and on where the kick's pickup and the bass's lazy re-strike fall; he heard nothing wrong with either.
+- **Neo-soul's chords in three are heard**: with the other six styles ("others seem fine") the third seat of #2342 is done. The soloist in three is next.
