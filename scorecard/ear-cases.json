@@ -970,6 +970,32 @@
       "seat": "bass",
       "styles": [],
       "heard": "out/three-bass/: six takes in 3/4 on seed 1, one a style, the first pass and two bars of the second (45 seconds at most): the blues' twelve-bar, neo-soul's four-chord song, reggae's three-chord song, funk's one-chord vamp, rock's three-chord song and disco's four-chord song, each as the band on the plain bar and as merged, and the first three as drums and bass alone. Rendered from the branch that merged as 0cf5856b."
+    },
+    {
+      "id": "three-chords-neosoul-sloppy",
+      "date": "2026-11-29",
+      "words": "i think the chords sound a little sloppy and the timing doesn't seem like it's locked in with the other instruments",
+      "source": "docs/decisions/meters.md: his ear on the chords in three (2026-11-29, #2342)",
+      "kind": "not-right",
+      "medium": "notes",
+      "recorded": "48a38315",
+      "doubt": "He said it first of the page whole and, asked which styles, 'after listening more, neo-soul is the problem. others seem fine - we just need to focus on that one', so the words are kept against neo-soul alone. He named no clip and no level; the takes he heard sit at the working level. 'Timing' is his word: read after it, the notes are no later against the bass and the drums in three than in four, and what differs is how long the Rhodes holds a chord, which is this record's reading and not his. No style is named because no baseline holds neo-soul in three.",
+      "seat": "chords",
+      "styles": [],
+      "heard": "out/three-chords/: seven takes in 3/4 on seed 1, one a style, the first pass and two bars of the second (45 seconds at most): neo-soul's four-chord song, acoustic's folk waltz, the blues' twelve-bar, funk's one-chord vamp, rock's three-chord song, disco's four-chord song and reggae's three-chord song, each as the band on the plain rhythm and as merged, and the first three as chords and bass alone. Rendered from the branch that merged as ebe34792."
+    },
+    {
+      "id": "three-chords-six-fine",
+      "date": "2026-11-29",
+      "words": "neo-soul is the problem. others seem fine - we just need to focus on that one",
+      "source": "docs/decisions/meters.md: his ear on the chords in three (2026-11-29, #2342)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "48a38315",
+      "doubt": "'Seem fine': a lean said of six styles at once, the blues, funk, rock, disco, reggae and acoustic, after he had first heard the page whole as 'a little sloppy'. He named no clip and did not answer the page's second question apart (acoustic's waltz picked where it was strummed), so it stands as built. No style is named because no baseline holds the six in three but acoustic's, whose scorecard did not move outside tolerance, so this pass vouches for no measure.",
+      "seat": "chords",
+      "styles": [],
+      "heard": "out/three-chords/: seven takes in 3/4 on seed 1, one a style, the first pass and two bars of the second (45 seconds at most): neo-soul's four-chord song, acoustic's folk waltz, the blues' twelve-bar, funk's one-chord vamp, rock's three-chord song, disco's four-chord song and reggae's three-chord song, each as the band on the plain rhythm and as merged, and the first three as chords and bass alone. Rendered from the branch that merged as ebe34792."
     }
   ],
   "leftOut": [
