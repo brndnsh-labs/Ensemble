@@ -1115,3 +1115,19 @@ and, asked which styles, after listening more:
 - **The other six stand as built**: the blues, funk, rock, disco, reggae and acoustic on the book made from their 4/4 one. "Seem fine" is a lean and not a verdict clip by clip; acoustic's question (picked where it was strummed) he did not answer apart, so it stays picked.
 - **What the notes say of it, read after his words.** Nothing is late that is not late in four: over six seeds at three levels a strike of the Rhodes lands with the bass or the drums as often in three as in four, the same milliseconds behind them (its lean of 25 ms and the bass's of 32 are the style's, ST-neosoul-03), and it leans over the barline in the same bars. What differs is how the chords are held. At the working level, where a jam stays, in three against four over the style's charts: 0.76 strikes a beat against 0.58 (the figure the page gave as 0.75 against 0.57); 56% of its chords sound for less than a beat against 25%; 28% are struck again within a beat against 13%. Two of its three working figures strike twice three sixteenths apart inside the bar (the "a" of 2 and a lean on the "and" of 3; the "and" of 2 and the "e" of 3), where no working figure of four, six or twelve strikes twice inside a quarter note. Quiet and hot it reads as four does (hot 0.87 a beat against 0.91). The style's own word is that chords are "held for beats, not stabbed" (ST-neosoul-22), and the three written in #2355 kept four's strikes by the bar in a shorter one.
 - **Next**: the rule as a property, then the working figures of three written again to hold.
+
+## his ear on neo-soul's lean over the barline (2026-11-29, #2342)
+
+Two pages, neither merged. On `out/three-neosoul/` (the Rhodes in three as merged beside two rewrites of its working figures, and one clip with the Rhodes and the bass half as far behind the drums) he chose neither rewrite and said what he heard instead:
+
+> kinda sounds like the chords are jumping ahead to the next chord too quickly. does that make sense? it's somewhat noticeable in 4/4 as well - like the anticipation isn't actually working out.
+
+On `out/neosoul-lean/` (the same take in three and in 4/4: the lean an eighth early as it is, no lean, and the lean a sixteenth early, a prototype):
+
+> honestly, no lean sounds better, cleaner, and more musical
+
+- **Neo-soul's Rhodes does not lean over the barline**, in any meter: he heard it in three and in four, and the notes are the same in both. ST-neosoul-35 (10%, 25%, 35% of changes by level) was carried over from the last band and is left behind by his ear.
+- **What the notes said of the lean, read after his first words.** It puts the Rhodes on the new chord about 370 ms before the bass arrives (a straight eighth at 82 bpm, the Rhodes 25 ms behind and the bass 32), where the blues and jazz, which he heard as fine, lean about 175 ms ahead on a swung eighth at a quicker tempo. The kick is with the lean in none of them (the blues 60% at the working level, 91% hot), and the Rhodes does not strike again on the One. The style asked 25% at the working level and played 27% over 60 takes, with 11 takes of 60 at 40% or more; the take he heard leans into 9 changes of 17.
+- **The sixteenth lean is not built.** It read 170 ms ahead, as the blues does, and he preferred none.
+- **The first reading of "sloppy" was the figures** (the section above: strikes three sixteenths apart at the working level in three). That reading is kept as far as it goes, since the crowding was the "a" of 2 against the lean; it was not what he heard.
+- **The other styles keep their leans.** He named neo-soul alone.
