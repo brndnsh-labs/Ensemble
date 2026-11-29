@@ -893,6 +893,48 @@ test(
 );
 
 test(
+  "neo-soul: under a soloist the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in any meter, soloist or not, it is never silent for half the bar or more on end",
+  only("neosoul"),
+  () => {
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const met = new Map<string, number>();
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "4/4", true),
+      ...heldTakes(neosoul, "12/8", true),
+      ...heldTakes(neosoul, "6/8", true),
+      ...heldInThree(neosoul, undefined, true),
+    ];
+    for (const { chart, options, take } of played) {
+      const byBar = strikesByBar(take);
+      for (const bar of take.plan.bars) {
+        if (bar.kind !== "music" || bar.ending || bar.seats.chords === null) continue;
+        if (bar.spans.length !== 1 || bar.spans[0]!.chord === null) continue;
+        const strikes = byBar.get(bar.index) ?? [];
+        if (strikes.length === 0) continue;
+        const meter = `${bar.meter.beats}/${bar.meter.unit}`;
+        const kind = `${meter} ${bar.solo !== null ? "under a soloist" : "alone"}`;
+        met.set(kind, (met.get(kind) ?? 0) + 1);
+        strikes.forEach((strike, i) => {
+          const until = strikes[i + 1]?.tick ?? bar.start + bar.ticks;
+          assert.ok(
+            until - strike.ends < bar.ticks / 2,
+            `${chart.file} ${JSON.stringify(options)} bar ${bar.index}: silent for ${until - strike.ends} ticks of a bar of ${bar.ticks}`,
+          );
+        });
+      }
+    }
+    for (const [kind, floor] of [
+      ["4/4 under a soloist", 3000],
+      ["4/4 alone", 3000],
+      // Three under a soloist is where it went silent most (#2358).
+      ["3/4 under a soloist", 60],
+    ] as const)
+      assert.ok((met.get(kind) ?? 0) > enough(floor), `only ${met.get(kind) ?? 0} bars ${kind}`);
+  },
+);
+
+test(
   "neo-soul: the Rhodes does not jump ahead: in any meter, soloist or not, where a new chord arrives, at a barline or inside a bar, nothing it struck before is still sounding once the chord has arrived",
   only("neosoul"),
   () => {
