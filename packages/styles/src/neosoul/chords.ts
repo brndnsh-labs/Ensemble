@@ -160,10 +160,7 @@ const rhythm: RhythmBook = {
 // "a little sloppy" and not "locked in" (#2342). Now a chord and one lazy
 // re-strike a bar, a quarter note or more apart: the One and the "and" of 2; the
 // "e" of 1 leaving the One to the bass, and the "and" of 2; the One held two
-// beats and laid in late after 3. The "and" of 3 is left to the lean (a chord
-// leant into the next bar is struck there whatever the figure), and each figure
-// has a strike a lean on either side of the bar leaves standing or a chord that
-// rings to it, so no bar is left empty.
+// beats and laid in late after 3. Nothing is written on the "and" of 3.
 
 const rhythmInThree: RhythmBook = {
   ...rhythm,
@@ -318,11 +315,16 @@ export const neosoulChords: ChordStyle = {
   // A meter with no book written or made: the keyboard strikes each pulse and holds (ST-neosoul-05).
   plain: { length: 0.95, pulse: true, velocity: { beat: 72, offbeat: 80, restrike: 64 } },
   rhythm,
-  // Over the barline 10%, 25%, 35% (ST-neosoul-35); a strike in the eighth before a change
-  // inside the bar always plays the new chord and ties over it, held as written
-  // (ST-neosoul-36). Where the hand does not lean in, nothing is struck in that eighth.
+  // The Rhodes does not lean over a barline: a chord that arrives with a new bar is struck in
+  // it, and nothing is struck in the eighth before it (a stab of the outgoing chord there is
+  // heard as a wrong one, KF-B-27). The last band leant in at 10%, 25% and 35% of changes
+  // (ST-neosoul-35): a straight eighth at this tempo, the new chord some 370 ms before the
+  // bass and with no kick under it. Brandon heard it as "jumping ahead to the next chord too
+  // quickly", in three and in four, and chose no lean (#2342). Inside the bar a strike in
+  // the eighth before a change still plays the new chord and ties over it, held as written
+  // (ST-neosoul-36): the figures' own "a" of 2 before a chord on 3, a sixteenth ahead.
   anticipation: {
-    barline: { low: 0.1, mid: 0.25, high: 0.35 },
+    barline: { low: 0, mid: 0, high: 0 },
     midBar: "tie",
     otherwise: "rest",
     stroke: "o",

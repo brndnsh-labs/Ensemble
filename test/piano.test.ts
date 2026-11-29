@@ -893,7 +893,7 @@ test(
 );
 
 test(
-  "neo-soul: the Rhodes does not jump ahead to the chord coming: in any meter, soloist or not, nothing it strikes before a change is still sounding once the new chord has arrived",
+  "neo-soul: the Rhodes does not jump ahead over a barline: in any meter, soloist or not, where a new bar brings a new chord, nothing it struck before the barline is still sounding once the bar has begun",
   only("neosoul"),
   () => {
     let changes = 0;
@@ -903,6 +903,7 @@ test(
         if (!arrival.chord || !arrival.changed) continue;
         const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
         if (landing?.kind !== "music" || landing.seats.chords === null) continue;
+        if (arrival.tick !== landing.start) continue;
         changes++;
         const early = strikes.find(
           (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
@@ -910,7 +911,7 @@ test(
         assert.equal(
           early,
           undefined,
-          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks early and held over`,
+          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks before the barline and held over it`,
         );
       }
     }
