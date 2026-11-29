@@ -854,6 +854,83 @@ test(
 );
 
 test(
+  "neo-soul: the Rhodes holds its chords, in three as in four, six and twelve: below the hot level, away from a soloist, in a bar of one chord, it is not struck twice inside a quarter note",
+  only("neosoul"),
+  () => {
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const QUARTER = PPQ;
+    const met = new Map<string, number>();
+    let workingInThree = 0;
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
+      const byBar = strikesByBar(take);
+      for (const bar of take.plan.bars) {
+        if (bar.kind !== "music" || bar.ending || bar.seats.chords === null) continue;
+        if (bar.solo !== null || bar.spans.length !== 1 || bar.spans[0]!.chord === null) continue;
+        if (tierOf(bar.seats.chords) === "high") continue;
+        const meter = `${bar.meter.beats}/${bar.meter.unit}`;
+        met.set(meter, (met.get(meter) ?? 0) + 1);
+        if (meter === "3/4" && tierOf(bar.seats.chords) === "mid") workingInThree++;
+        const ticks = (byBar.get(bar.index) ?? []).map((strike) => strike.tick - bar.start);
+        ticks.forEach((tick, i) => {
+          const next = ticks[i + 1];
+          assert.ok(
+            next === undefined || next - tick >= QUARTER,
+            `${chart.file} ${JSON.stringify(options)} bar ${bar.index}: struck again ${(next! - tick) / (PPQ / 4)} sixteenths on (${ticks.map((one) => one / (PPQ / 4)).join(" ")})`,
+          );
+        });
+      }
+    }
+    assert.ok((met.get("4/4") ?? 0) > enough(600), `only ${met.get("4/4") ?? 0} bars of 4/4`);
+    // Three at the working level is where the rule was broken (#2342): quiet bars do not stand in for it.
+    assert.ok(workingInThree > enough(45), `only ${workingInThree} working bars of three`);
+  },
+);
+
+test(
+  "neo-soul: the Rhodes does not jump ahead over a barline: in any meter, soloist or not, where a new bar brings a new chord, nothing it struck before the barline is still sounding once the bar has begun",
+  only("neosoul"),
+  () => {
+    let changes = 0;
+    let inThree = 0;
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
+      const strikes = strikesOf(take);
+      for (const arrival of harmonyOf(take)) {
+        if (!arrival.chord || !arrival.changed) continue;
+        const landing = take.plan.bars.find((bar) => bar.index === arrival.bar);
+        if (landing?.kind !== "music" || landing.seats.chords === null) continue;
+        if (arrival.tick !== landing.start) continue;
+        changes++;
+        if (landing.meter.beats === 3 && landing.meter.unit === 4) inThree++;
+        const early = strikes.find(
+          (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
+        );
+        assert.equal(
+          early,
+          undefined,
+          `${chart.file} ${JSON.stringify(options)}: into ${arrival.chord.text} in bar ${landing.index}, a chord struck ${early ? arrival.tick - early.tick : 0} ticks before the barline and held over it`,
+        );
+      }
+    }
+    assert.ok(changes > enough(3000), `only ${changes} changes`);
+    // Three is where he heard it first (#2342).
+    assert.ok(inThree > enough(150), `only ${inThree} changes in three`);
+  },
+);
+
+test(
   'disco: in six and twelve the guitar\'s chop is on the "and": in every bar it comps, soloist or not, a chord sounds on the last eighth of each backbeat pulse (2 and 4 in twelve, the second pulse in six), and the hand touches the strings on nothing between the eighths; quiet, only on the pulses and their last eighths; from the working level up on every eighth, a chop or a scratch (the One may be left to a chord leant into, still ringing)',
   only("disco"),
   () => {

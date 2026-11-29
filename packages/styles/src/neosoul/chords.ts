@@ -149,14 +149,19 @@ const rhythm: RhythmBook = {
 };
 
 // ── in three ────────────────────────────────────────────────────────────────
-// A bar of three beats on the sixteenth grid: four's figures with the third
-// beat's room taken out, the chord still held for beats and never struck on
-// every one. They are four's first, second and fourth beats, a chord held on
-// where four holds it, but for one: "the e of 1, the and of 3, the and of 4" has
-// its middle strike on four's third beat, and cut by the beat it kept only two
-// that a chord leant into the bar and a change at the next barline both take
-// away, so the Rhodes was silent for a beat and more. Its middle strike is laid
-// on the "and" of 2.
+// A bar of three beats on the sixteenth grid, the chord held for beats and never
+// struck on every one. Quiet and hot are four's first, second and fourth beats,
+// a chord held on where four holds it. The working level is written for the bar:
+// four's working figures kept their strikes in a bar a beat shorter, so the
+// Rhodes struck a third more often by the beat, more than half its chords
+// sounded under a beat, and two figures struck twice three sixteenths apart (the
+// "a" of 2 with a lean on the "and" of 3 after it; the "and" of 2 and the "e" of
+// 3), which no working figure of four, six or twelve does. Brandon heard it as
+// "a little sloppy" and not "locked in" (#2342). Now a chord and one lazy
+// re-strike a bar, a quarter note or more apart: the One and the "and" of 2; the
+// "e" of 1 leaving the One to the bass, and the "and" of 2; the One held two
+// beats and laid in late after 3. No working figure writes the "and" of 3; the
+// quiet and the hot ones that do leave it out before a change at the barline.
 
 const rhythmInThree: RhythmBook = {
   ...rhythm,
@@ -174,11 +179,11 @@ const rhythmInThree: RhythmBook = {
     mid: {
       ...rhythm.tiers.mid,
       figures: [
-        { name: "the a of 2, the and of 3", weight: 3, grid: "x--- --.o --o-" },
-        { name: "the e of 1, the and of 2, the and of 3", weight: 2, grid: ".o-- -.o- --o-" },
-        { name: "the and of 2, the e of 3", weight: 2, grid: "x--. ..o- .o--" },
+        { name: "the and of 2", weight: 3, grid: "x--- -.o- ----" },
+        { name: "the e of 1, the and of 2", weight: 2, grid: ".o-- -.o- ----" },
+        { name: "held, the e of 3", weight: 2, grid: "x--- ---- .o--" },
       ],
-      busy: { from: 1.875, to: 2.25 },
+      busy: { from: 1.5, to: 2 },
     },
     high: {
       ...rhythm.tiers.high,
@@ -311,11 +316,17 @@ export const neosoulChords: ChordStyle = {
   // A meter with no book written or made: the keyboard strikes each pulse and holds (ST-neosoul-05).
   plain: { length: 0.95, pulse: true, velocity: { beat: 72, offbeat: 80, restrike: 64 } },
   rhythm,
-  // Over the barline 10%, 25%, 35% (ST-neosoul-35); a strike in the eighth before a change
-  // inside the bar always plays the new chord and ties over it, held as written
-  // (ST-neosoul-36). Where the hand does not lean in, nothing is struck in that eighth.
+  // The Rhodes does not lean over a barline: a chord that arrives with a new bar is struck in
+  // it, and nothing is struck in the eighth before it (a stab of the outgoing chord there is
+  // heard as a wrong one, KF-B-27). The last band leant in at 10%, 25% and 35% of changes
+  // (ST-neosoul-35): a straight eighth at this tempo, the new chord some 370 ms before the
+  // bass and with no kick under it. Brandon heard it as "jumping ahead to the next chord too
+  // quickly", in three and in four, and chose no lean (#2342). Inside the bar a strike in
+  // the eighth before a change still plays the new chord and ties over it, held as written
+  // (ST-neosoul-36): a sixteenth ahead where the figure strikes the "a" (the "a" of 2 before
+  // a chord on 3) and an eighth where it strikes the "and". He has not heard that apart.
   anticipation: {
-    barline: { low: 0.1, mid: 0.25, high: 0.35 },
+    barline: { low: 0, mid: 0, high: 0 },
     midBar: "tie",
     otherwise: "rest",
     stroke: "o",
