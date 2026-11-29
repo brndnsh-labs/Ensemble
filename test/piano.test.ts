@@ -860,6 +860,7 @@ test(
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;
     const QUARTER = PPQ;
     const met = new Map<string, number>();
+    let workingInThree = 0;
     const played = [
       ...takes((jam) => jam.style.id === "neosoul"),
       ...heldTakes(neosoul, "12/8"),
@@ -874,6 +875,7 @@ test(
         if (tierOf(bar.seats.chords) === "high") continue;
         const meter = `${bar.meter.beats}/${bar.meter.unit}`;
         met.set(meter, (met.get(meter) ?? 0) + 1);
+        if (meter === "3/4" && tierOf(bar.seats.chords) === "mid") workingInThree++;
         const ticks = (byBar.get(bar.index) ?? []).map((strike) => strike.tick - bar.start);
         ticks.forEach((tick, i) => {
           const next = ticks[i + 1];
@@ -884,8 +886,9 @@ test(
         });
       }
     }
-    for (const meter of ["4/4", "3/4"])
-      assert.ok((met.get(meter) ?? 0) > enough(60), `only ${met.get(meter) ?? 0} bars of ${meter}`);
+    assert.ok((met.get("4/4") ?? 0) > enough(600), `only ${met.get("4/4") ?? 0} bars of 4/4`);
+    // Three at the working level is where the rule was broken (#2342): quiet bars do not stand in for it.
+    assert.ok(workingInThree > enough(45), `only ${workingInThree} working bars of three`);
   },
 );
 
