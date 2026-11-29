@@ -62,7 +62,12 @@ function fitArticulation(articulation: Articulation, cut: Cut): Articulation {
  * A chord struck on a pulse and held (the half note on 3) is time, and is cut by the beat like
  * the rest.
  */
-function cutBar(written: readonly string[], cut: Cut, symbols: HandSymbols): string[] {
+function cutBar(
+  written: readonly string[],
+  cut: Cut,
+  symbols: HandSymbols,
+  groove: boolean,
+): string[] {
   const { line: made, from } = cutLine(written, cut, symbols);
   const line = [...made];
   let last = -1;
@@ -82,18 +87,34 @@ function cutBar(written: readonly string[], cut: Cut, symbols: HandSymbols): str
     }
   }
   // One backbeat a group: the hand does not strike in the middle pulse of a group of three.
-  // What was sounding goes on; nothing new is struck.
+  // What was sounding goes on; nothing new is struck. A held chord let go less than a beat
+  // before a strike there was let go for that strike (the breath before a lazy re-strike,
+  // which the cut may have made longer): with no strike the hand does not lift, and the
+  // chord goes on through the breath too (#2362). A groove's rests are its rhythm, and stay.
   if (cut.tells) {
     let sounding = false;
+    let breath = -1; // where the chord in hand was let go, while nothing has been played since
     line.forEach((symbol, step) => {
       const weak = cut.pulses.some(
         (pulse) => pulse.weak && step >= pulse.start && step < pulse.start + pulse.steps,
       );
-      if (symbols.strike(symbol) && weak) line[step] = sounding ? symbols.held : symbols.rest;
-      else if (symbols.strike(symbol)) sounding = symbols.rings(symbol);
-      else if (symbols.hold(symbol)) {
+      if (symbols.strike(symbol) && weak) {
+        if (!groove && breath >= 0 && step - breath < cut.cell) {
+          line.fill(symbols.held, breath, step);
+          sounding = true;
+        }
+        line[step] = sounding ? symbols.held : symbols.rest;
+        breath = -1;
+      } else if (symbols.strike(symbol)) {
+        sounding = symbols.rings(symbol);
+        breath = -1;
+      } else if (symbols.hold(symbol)) {
         if (!sounding) line[step] = symbols.rest;
-      } else sounding = false;
+      } else {
+        // Let go from a hold: a stab that has rung its length was not held, and is not now.
+        if (sounding && step > 0 && symbols.hold(line[step - 1]!)) breath = step;
+        sounding = false;
+      }
     });
   }
   return line;
@@ -104,16 +125,22 @@ function cutBar(written: readonly string[], cut: Cut, symbols: HandSymbols): str
  * once: each pulse plays the turned bar only where it is the last pulse taking its beat, and
  * the figure as written elsewhere.
  */
-function cutGridOf(grid: string, cut: Cut, symbols: HandSymbols, figure?: string): string {
+function cutGridOf(
+  grid: string,
+  cut: Cut,
+  symbols: HandSymbols,
+  groove: boolean,
+  figure?: string,
+): string {
   const written = cells(grid);
   const plain = figure === undefined ? undefined : cells(figure);
   const bar = cut.cell * 4;
   const bars = Math.max(1, Math.round(written.length / bar));
   const made: string[] = [];
   for (let b = 0; b < bars; b++) {
-    const line = cutBar(written.slice(b * bar, (b + 1) * bar), cut, symbols);
+    const line = cutBar(written.slice(b * bar, (b + 1) * bar), cut, symbols, groove);
     if (plain) {
-      const own = cutBar(plain.slice(b * bar, (b + 1) * bar), cut, symbols);
+      const own = cutBar(plain.slice(b * bar, (b + 1) * bar), cut, symbols, groove);
       for (const pulse of cut.pulses) {
         if (pulse.turn) continue;
         for (let i = pulse.start; i < pulse.start + pulse.steps; i++) line[i] = own[i]!;
@@ -144,7 +171,7 @@ function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
       const own = figure.articulation ? fitArticulation(figure.articulation, cut) : undefined;
       const art = own ?? articulation;
       const symbols = symbolsOf(art);
-      const grid = cutGridOf(figure.grid, cut, symbols);
+      const grid = cutGridOf(figure.grid, cut, symbols, figure.groove === true);
       if (figureProblems(grid, art, tier, cut.steps, bars).length > 0) return null;
       let made: CompFigure = { ...figure, grid, ...(own ? { articulation: own } : {}) };
       // A form that fails is left out, and the figure is played in its place.
@@ -152,7 +179,13 @@ function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
         const text = figure[key];
         if (text === undefined) return;
         // A turn differs from its figure where it turns: taken once, in the last pulse taking each beat.
-        const cutForm = cutGridOf(text, cut, symbols, key === "turn" ? figure.grid : undefined);
+        const cutForm = cutGridOf(
+          text,
+          cut,
+          symbols,
+          figure.groove === true,
+          key === "turn" ? figure.grid : undefined,
+        );
         if (figureProblems(cutForm, art, tier, cut.steps).length > 0) {
           const { [key]: _gone, ...rest } = made;
           made = rest;

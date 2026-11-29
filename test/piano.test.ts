@@ -46,6 +46,7 @@ import {
   homeTakes,
   LIBRARY,
   made,
+  madeTakes,
   notesOf,
   only,
   ownCharts,
@@ -893,7 +894,7 @@ test(
 );
 
 test(
-  "neo-soul: under a soloist the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in the meters it writes (four, three, six and twelve), soloist or not, it is never silent for half the bar or more on end",
+  "neo-soul: the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in every meter the band is offered, written or made for it (5/4 and 7/8 in each grouping), soloist or not, it is never silent for half the bar or more on end",
   only("neosoul"),
   () => {
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;
@@ -904,6 +905,7 @@ test(
       ...heldTakes(neosoul, "12/8", true),
       ...heldTakes(neosoul, "6/8", true),
       ...heldInThree(neosoul, undefined, true),
+      ...madeTakes(neosoul),
     ];
     for (const { chart, options, take } of played) {
       const byBar = strikesByBar(take);
@@ -913,7 +915,6 @@ test(
         const strikes = byBar.get(bar.index) ?? [];
         if (strikes.length === 0) continue;
         const meter = `${bar.meter.beats}/${bar.meter.unit}`;
-        if (!["4/4", "3/4", "6/8", "12/8"].includes(meter)) continue;
         const kind = `${meter} ${bar.solo !== null ? "under a soloist" : "alone"}`;
         met.set(kind, (met.get(kind) ?? 0) + 1);
         strikes.forEach((strike, i) => {
@@ -930,6 +931,9 @@ test(
       ["4/4 alone", 3000],
       // Three under a soloist is where it went silent most (#2358).
       ["3/4 under a soloist", 60],
+      // The made meters, where a figure was a chord and then rest (#2362).
+      ["5/4 alone", 30],
+      ["7/8 alone", 30],
     ] as const)
       assert.ok((met.get(kind) ?? 0) > enough(floor), `only ${met.get(kind) ?? 0} bars ${kind}`);
   },
