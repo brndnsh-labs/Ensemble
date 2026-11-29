@@ -220,8 +220,9 @@ came out thinner than the waltz you passed. Only the soloist differs between a p
 (and the chords where they answer it). Nothing here is merged.</p>
 <p>By the count, these six takes are a little thinner than before (the notes a second
 beside each clip), partly because the old line often struck the bar's last eighth with
-nothing after it, which is gone. Over twelve takes a style the pace is within 3% of
-before, so these sit on the thin side of what you would get.</p>
+nothing after it, which is gone. Over twelve takes each of jazz, country, acoustic and
+the blues the pace is within 3% of before (held hot, the blues and acoustic are 4 to 5%
+under), so these sit on the thin side of what you would get.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
 <li>Is the soloist in three as good as before or better, starting with the jazz waltz?</li>
