@@ -250,7 +250,7 @@ export function validateChordStyle(chords: ChordStyle): string[] {
     );
   }
   say(
-    midBar === "tie" || midBar === "wait",
+    midBar === "tie" || midBar === "wait" || midBar === "land",
     `anticipation: "${midBar}" is not a way to meet a change inside the bar.`,
   );
 

@@ -134,7 +134,13 @@ export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSet
 
   // Whether a push has already landed on the chord in hand.
   let landed = setting.pushedInto;
+  // A chord inside the bar is met on its beat (`midBar: "land"`): the strike the figure had in
+  // the eighth before it is brought to where the chord arrives.
+  const lands = chords.anticipation.midBar === "land";
+  let carried: FigureStroke | undefined;
   own.forEach((stretch, i) => {
+    const brought = carried;
+    carried = undefined;
     if (stretch.chord === null) {
       landed = false;
       return;
@@ -180,11 +186,40 @@ export function barStrikes(chords: ChordStyle, book: RhythmBook, setting: BarSet
         body = body.filter((stroke) => stroke.at < pushAt - EIGHTH);
       }
     }
+    // A chord that arrives inside the bar and lands on its beat: struck where it arrives,
+    // not before and not after. The strike brought from the eighth before the change is
+    // played there and rings to where it was written to; with none, the figure's first
+    // strike on the chord is brought back to the beat where it would come more than a
+    // sixteenth and less than a quarter note late; and where it would come later still, or
+    // not at all, the chord is laid in as CH-34 lays one in, and rings to that strike.
+    if (lands && stretch.start > bar.start) {
+      const first = body.find((stroke) => !stroke.muted && !stroke.pluck);
+      const late = first ? first.at - stretch.start : Number.POSITIVE_INFINITY;
+      const meet = (stroke: FigureStroke, until: number) => {
+        const length = Math.min(
+          Math.max(stroke.at + stroke.length - stretch.start, EIGHTH),
+          until - stretch.start,
+        );
+        play({ ...stroke, at: stretch.start, length }, stretch);
+        landed = true;
+      };
+      if (brought) meet(brought, first?.at ?? stretch.end);
+      else if (first && late > STEP && late < 4 * STEP) {
+        body = body.filter((stroke) => stroke !== first);
+        const after = body.find((stroke) => stroke.at > first.at && !stroke.muted);
+        meet(first, after?.at ?? stretch.end);
+      } else if (late >= 4 * STEP) {
+        const { level, steps } = vocabulary.arrival;
+        meet({ at: stretch.start, level, length: steps * STEP }, first?.at ?? stretch.end);
+      }
+    }
     for (const stroke of body) play(stroke, stretch);
     // A pushed chord has been struck already, and is not struck again on the beat (CH-40).
     // A scratch is not a strike of the chord (CH-34).
     let struck = landed || body.some((stroke) => !stroke.muted);
     landed = false;
+    // The strike before a change the hand will meet on its beat goes with the chord coming.
+    if (lands && change && next && !asWritten && !pushing) carried = leans.at(-1);
 
     if (change && asWritten) {
       // The figure is played as written: the new chord early where the hand leans in (a

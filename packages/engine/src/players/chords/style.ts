@@ -498,9 +498,14 @@ export interface Anticipation {
   readonly barline: PerTier<number>;
   /**
    * A change inside the bar. `tie`: a strike in the eighth before it plays the
-   * new chord and ties over (CH-40). `wait`: the change waits for the beat.
+   * new chord and ties over (CH-40). `wait`: the change waits for the beat, and
+   * the figure strikes the new chord where it next strikes. `land`: the new
+   * chord is struck where it arrives, on its beat: the figure's strike in the
+   * eighth before it is played there, or its first strike on the chord brought
+   * back to the beat, or the chord laid in (a sixteenth late is left as written:
+   * the "e" that leaves the beat to the bass).
    */
-  readonly midBar: "tie" | "wait";
+  readonly midBar: "tie" | "wait" | "land";
   /**
    * What becomes of a strike in the eighth before a change when the hand does
    * not lean in. `rest`: it is left out, because a stab of the outgoing chord
