@@ -897,7 +897,15 @@ test(
   only("neosoul"),
   () => {
     let changes = 0;
-    for (const { chart, options, take } of takes((jam) => jam.style.id === "neosoul")) {
+    let inThree = 0;
+    const neosoul = STYLES.find((style) => style.id === "neosoul")!;
+    const played = [
+      ...takes((jam) => jam.style.id === "neosoul"),
+      ...heldTakes(neosoul, "12/8"),
+      ...heldTakes(neosoul, "6/8"),
+      ...heldInThree(neosoul),
+    ];
+    for (const { chart, options, take } of played) {
       const strikes = strikesOf(take);
       for (const arrival of harmonyOf(take)) {
         if (!arrival.chord || !arrival.changed) continue;
@@ -905,6 +913,7 @@ test(
         if (landing?.kind !== "music" || landing.seats.chords === null) continue;
         if (arrival.tick !== landing.start) continue;
         changes++;
+        if (landing.meter.beats === 3 && landing.meter.unit === 4) inThree++;
         const early = strikes.find(
           (strike) => strike.tick < arrival.tick && strike.ends > arrival.tick + POCKET,
         );
@@ -916,6 +925,8 @@ test(
       }
     }
     assert.ok(changes > enough(3000), `only ${changes} changes`);
+    // Three is where he heard it first (#2342).
+    assert.ok(inThree > enough(150), `only ${inThree} changes in three`);
   },
 );
 

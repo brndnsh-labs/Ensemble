@@ -4,7 +4,8 @@
 // a sixteenth before the barline. The last two are not built: each phase is rendered with
 // the tree edited by hand, and nothing here is merged.
 //
-//   node scripts/neosoul-lean.ts now              the branch as it stands
+//   node scripts/neosoul-lean.ts now              the branch as it stood then (b0af0d1b), the
+//                                                 lean an eighth before the barline
 //   node scripts/neosoul-lean.ts none             `anticipation.barline` 0 at every level
 //   node scripts/neosoul-lean.ts sixteenth        the lean on the bar's last sixteenth
 //   node scripts/neosoul-lean.ts sixteenth-kick   the same, the working re-strike in three on

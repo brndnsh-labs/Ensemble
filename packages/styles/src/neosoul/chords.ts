@@ -160,7 +160,8 @@ const rhythm: RhythmBook = {
 // "a little sloppy" and not "locked in" (#2342). Now a chord and one lazy
 // re-strike a bar, a quarter note or more apart: the One and the "and" of 2; the
 // "e" of 1 leaving the One to the bass, and the "and" of 2; the One held two
-// beats and laid in late after 3. Nothing is written on the "and" of 3.
+// beats and laid in late after 3. No working figure writes the "and" of 3; the
+// quiet and the hot ones that do leave it out before a change at the barline.
 
 const rhythmInThree: RhythmBook = {
   ...rhythm,
@@ -322,7 +323,8 @@ export const neosoulChords: ChordStyle = {
   // bass and with no kick under it. Brandon heard it as "jumping ahead to the next chord too
   // quickly", in three and in four, and chose no lean (#2342). Inside the bar a strike in
   // the eighth before a change still plays the new chord and ties over it, held as written
-  // (ST-neosoul-36): the figures' own "a" of 2 before a chord on 3, a sixteenth ahead.
+  // (ST-neosoul-36): a sixteenth ahead where the figure strikes the "a" (the "a" of 2 before
+  // a chord on 3) and an eighth where it strikes the "and". He has not heard that apart.
   anticipation: {
     barline: { low: 0, mid: 0, high: 0 },
     midBar: "tie",
