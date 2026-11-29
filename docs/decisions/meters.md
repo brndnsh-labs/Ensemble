@@ -1100,3 +1100,18 @@ The third seat. In three the chord seat no longer plays its plain rhythm, a pad 
 - **Left as it is**: the soloist in three, the last seat.
 
 The page is `out/three-chords/` (`scripts/three-chords.ts`): seven takes, one a style, the band on the fit and now, and chords and bass alone for neo-soul, acoustic and the blues. Twenty clips.
+
+## his ear on the chords in three (2026-11-29, #2342)
+
+On `out/three-chords/` (seven takes, one a style, the fit beside the chords as merged in #2355; chords and bass alone for neo-soul, acoustic and the blues), his words, first of the page whole:
+
+> i think the chords sound a little sloppy and the timing doesn't seem like it's locked in with the other instruments
+
+and, asked which styles, after listening more:
+
+> neo-soul is the problem. others seem fine - we just need to focus on that one.
+
+- **Neo-soul's Rhodes in three is not right.** "Sloppy" and "not locked in" are his words for it; he named no clip and no level.
+- **The other six stand as built**: the blues, funk, rock, disco, reggae and acoustic on the book made from their 4/4 one. "Seem fine" is a lean and not a verdict clip by clip; acoustic's question (picked where it was strummed) he did not answer apart, so it stays picked.
+- **What the notes say of it, read after his words.** Nothing is late that is not late in four: over six seeds at three levels a strike of the Rhodes lands with the bass or the drums as often in three as in four, the same milliseconds behind them (its lean of 25 ms and the bass's of 32 are the style's, ST-neosoul-03), and it leans over the barline in the same bars. What differs is how the chords are held. At the working level, where a jam stays, in three against four over the style's charts: 0.76 strikes a beat against 0.58 (the figure the page gave as 0.75 against 0.57); 56% of its chords sound for less than a beat against 25%; 28% are struck again within a beat against 13%. Two of its three working figures strike twice three sixteenths apart inside the bar (the "a" of 2 and a lean on the "and" of 3; the "and" of 2 and the "e" of 3), where no working figure of four, six or twelve strikes twice inside a quarter note. Quiet and hot it reads as four does (hot 0.87 a beat against 0.91). The style's own word is that chords are "held for beats, not stabbed" (ST-neosoul-22), and the three written in #2355 kept four's strikes by the bar in a shorter one.
+- **Next**: the rule as a property, then the working figures of three written again to hold.
