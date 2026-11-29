@@ -1042,6 +1042,19 @@
       "seat": "chords",
       "styles": ["neosoul"],
       "heard": "out/neosoul-lean/: neo-soul's four-chord song on seed 1 in 3/4 and in 4/4, the first pass and two bars of the second: the lean an eighth early as it is, no lean, the lean a sixteenth early, and in three the sixteenth with the re-strike on the 'a' of 2. Seven clips; chose no lean."
+    },
+    {
+      "id": "three-neosoul-restrike-either",
+      "date": "2026-11-29",
+      "words": "i like both actually, but i trust your judgment if you think it's better to land on the \"a\"",
+      "source": "docs/decisions/meters.md: his ear on where neo-soul's Rhodes re-strikes in three (2026-11-29, #2342)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "d8c15611",
+      "doubt": "A pass of both, not a choice: he liked the re-strike on the 'and' of 2 and on the 'a' of 2 and left the pick to the engineer, who took the 'a'. He did not say which of the six clips he played, nor speak of seed 8 apart, the take with nothing under the 'a' of 2. No style is named because no baseline holds neo-soul in three.",
+      "seat": "chords",
+      "styles": [],
+      "heard": "out/three-neosoul-restrike/: neo-soul's four-chord song in 3/4 on seeds 1, 10 and 8, the first pass and two bars of the second, no lean: the main working figure's re-strike on the 'and' of 2 (merged as fbf95b31) beside the 'a' of 2 (the branch that merged in #2360). Six clips."
     }
   ],
   "leftOut": [
