@@ -1242,3 +1242,12 @@ The last bars any style fitted. Country has written no part for a dotted bar, an
 - **Left as they are, from the ear review**: twelve-eight has no walk into a change, where four has (a walk's rhythm is written for a bar of four and is not made for another meter: so on the fit too, and in three); hot, the chords in six strike about three times a bar under a soloist, the style's own habit in four.
 
 The page is `out/country-dotted/` (`scripts/country-dotted.ts`): country in six and twelve on the fit and made, and one take in six with the bass's fifth both ways.
+
+## his word on country's six and twelve (2026-11-30, #2343)
+
+Of #2370, with `out/country-dotted/` up (country in 6/8 and 12/8 on the fit and made, with its soloist and without, and one take in six with the bass's fifth kept and traded; nine clips), his words:
+
+> you can merge country in 6/8 and 12/8
+
+- **Merged as `42f1cf70`.** No seat of any style plays the fit.
+- **A word to merge, not a verdict by ear**: he did not say he had played the page, and neither of its questions is answered clip by clip (whether the soloist in six is enough at 1.54 notes a second; the bass's fifth kept, or traded for the half step). Both stand as built. An hour before, of the 6/4 page, he had said "the made parts are consistently better than the old fits".
