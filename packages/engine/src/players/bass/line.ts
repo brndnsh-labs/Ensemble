@@ -116,19 +116,21 @@ function turned(notes: readonly Onset[], turn: Figure, bar: PlanBar): Onset[] {
   return [...kept, ...strokesOf(grid, from, turn)];
 }
 
-type Onsets = { readonly notes: readonly Onset[] };
-
 /** A bar's onsets, worked out once for each line and bar of a take (its generator). */
-const ONSETS = new WeakMap<Rng, WeakMap<BassLine, Map<number, Onsets>>>();
+const ONSETS = new WeakMap<Rng, WeakMap<BassLine, Map<number, readonly Onset[]>>>();
 
 /** Where this bar's notes fall. */
-function onsets(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Onsets {
-  const byLine = remember(ONSETS, rng, () => new WeakMap<BassLine, Map<number, Onsets>>());
-  const byBar = remember(byLine, line, () => new Map<number, Onsets>());
+function onsets(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): readonly Onset[] {
+  const byLine = remember(
+    ONSETS,
+    rng,
+    () => new WeakMap<BassLine, Map<number, readonly Onset[]>>(),
+  );
+  const byBar = remember(byLine, line, () => new Map<number, readonly Onset[]>());
   return remember(byBar, bar.index, () => onsetsOf(line, tier, bar, rng));
 }
 
-function onsetsOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Onsets {
+function onsetsOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): readonly Onset[] {
   // A figure is a bar: the line for a bar's meter (`lineAt`) has its figures as long as it is.
   const steps = Math.round(bar.ticks / STEP);
   const figures = line.figures.options.filter(
@@ -139,7 +141,7 @@ function onsetsOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Onsets {
   // The figure is chosen whole and kept: a section keeps its lope (X-A-29, X-A-31).
   const held = heldRng(rng, `figure:${line.figures.draw ?? tier}`, line.figures.hold, bar);
   const figure = held.weighted(figures, (option) => option.weight);
-  return { notes: strokesOf(cells(figure.grid), 0, figure) };
+  return strokesOf(cells(figure.grid), 0, figure);
 }
 
 /** Whether a tick from the barline is one of the bar's strong pulses: the first of each of its groups, and the middle of a group of four. */
@@ -184,8 +186,8 @@ export function lineOf(
   if (chord === null || scale === null) return [];
   const from = piece.start - bar.start;
   const to = piece.end - bar.start;
-  const figure = onsets(line, tier, bar, rng);
-  const strokes = played?.turn ? turned(figure.notes, played.turn, bar) : figure.notes;
+  const written = onsets(line, tier, bar, rng);
+  const strokes = played?.turn ? turned(written, played.turn, bar) : written;
   let inside: Onset[] = strokes
     .filter((onset) => onset.tick >= from && onset.tick < to)
     .map((onset) => ({ ...onset, space: Math.min(onset.space, to - onset.tick) }));

@@ -11,8 +11,10 @@
 // four's bar (the census of #2343, every meter a chart can write): the endings
 // in 1/4, 1/8, 2/8 and 3/8, and there the top note's bar too, in every style,
 // and reggae's endings in 1/2, 2/4, 4/8 and 5/8 (either grouping); a level's
-// rhythms are made in every meter. How many notes a level asks for is left as
-// written (#2346).
+// rhythms are made in every meter. (A chart whose sections change meter cuts
+// a rhythm short too, where a phrase runs into a shorter bar: that is the
+// chart's doing and not a part left unmade.) How many notes a level asks for
+// is left as written (#2346).
 
 import type { Meter } from "../../chart/types.ts";
 import { cells } from "../../perform/grid.ts";

@@ -76,7 +76,8 @@ export interface LineAsk {
 /**
  * The attacks of a rhythm cell in a bar. Nothing is struck under N.C. (X-B-18). A cell longer
  * than the bar is played to the barline: an ending, or the top note's bar, written for four and
- * kept in a meter where none could be made (`derive.ts` says where).
+ * kept in a meter where none could be made (`derive.ts` says where); and, in a chart whose
+ * sections change meter, a phrase's rhythm from one meter in a bar of a shorter one.
  */
 export function spotsOf(world: World, bar: PlanBar, cell: Cell): Spot[] {
   const symbols = cells(cell).slice(0, Math.round(bar.ticks / STEP));
