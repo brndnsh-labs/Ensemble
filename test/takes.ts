@@ -81,18 +81,13 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
   jam.chart.meter === "4/4" || (WRITTEN[jam.style.id] ?? []).includes(jam.chart.meter);
 
 /**
- * The meters whose takes are still held to what a fitted bar was held to. No seat fits its 4/4
- * bar to a meter any more: a seat that has written nothing plays a part made from the one it
- * wrote (docs/decisions/meters.md, "every style in every meter"). Three is listed because its
- * made drums are the fit's stroke for stroke in every style but reggae, which has its drop
- * again, and a waltz's bar has no shape to tell (#2342). 6/4 is not: its two groups of three
- * are told. Nor are six-eight and twelve-eight, which only country has not written (#2343).
+ * A take in a meter the band makes its part for and is held to a made bar's rules in: not 4/4,
+ * not one its style wrote, and not three. Every seat's part in three is made too (#2342), but a
+ * waltz's bar has no shape to tell and its drums are four's beats 1, 2 and 4 stroke for stroke
+ * (reggae has its drop again), so three keeps rules of its own (`drums.test.ts`, "a waltz").
  */
-const FITTED: readonly string[] = ["3/4"];
-
-/** A take in a meter the band makes its part for and is held to a made bar's rules in: not 4/4, not one its style wrote, not three. */
 export const made = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
-  !written(jam) && !FITTED.includes(jam.chart.meter);
+  !written(jam) && jam.chart.meter !== "3/4";
 
 /** What a take is made from, before it is rendered. */
 export interface JamSpec {
