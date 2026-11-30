@@ -29,7 +29,6 @@ import {
   heldTakes,
   type Jam,
   LIBRARY,
-  made,
   notesOf,
   only,
   ownCharts,
@@ -870,37 +869,22 @@ test("a button ending is the whole band's: where the bass plays the short last h
   assert.ok(played > enough(20), `only ${played} buttons`);
 });
 
-// ── a fitted meter ──────────────────────────────────────────────────────────
+// ── a waltz ─────────────────────────────────────────────────────────────────
 
 /**
- * A take held to what a bar fitted from 4/4's was held to. No bar is fitted any more (#2343);
- * three is the one meter left here (`FITTED` in `takes.ts`): its drums are made, and are the
- * fit's stroke for stroke in every style but reggae.
+ * A take in three whose style has written no drum part for it: the drummer's bar is made from
+ * four's, a beat a pulse (DR-10).
  */
-const fitted = (jam: Pick<Jam, "style" | "chart">) =>
-  jam.chart.meter !== "4/4" &&
-  !made(jam) &&
-  jam.style.drums.meters?.[jam.chart.meter as "6/8"] === undefined;
+const madeWaltz = (jam: Pick<Jam, "style" | "chart">) =>
+  jam.chart.meter === "3/4" && jam.style.drums.meters?.["3/4"] === undefined;
 
 /**
- * Where a sixteenth of the 4/4 bar is played in a fitted bar (DR-10): beat 1 on the One, beat 2
- * on the backbeat pulses (every second one), beat 3 on the strong pulses between them, beat 4
- * on the last. A pulse of a quarter keeps the whole beat; a dotted pulse keeps the beat's
- * downbeat and its "and", which goes to the pulse's last eighth; a beat no pulse plays is gone.
+ * Where a sixteenth of the 4/4 bar is played in a bar of three made from it (DR-10): beat 1 on
+ * 1, beat 2 on 2, and beat 4, with whatever turns the bar round, on 3. Beat 3 is gone.
  */
-function fittedSteps(bar: PlanBar, step: number): number[] {
-  const starts = pulseStarts(bar.meter).map((tick) => tick / STEP);
-  const beat = Math.floor(step / 4);
-  const sixteenth = step % 4;
-  return starts.flatMap((start, i) => {
-    const role = i === 0 ? 0 : i === starts.length - 1 ? 3 : i % 2 === 1 ? 1 : 2;
-    if (role !== beat) return [];
-    const pulse = (starts[i + 1] ?? bar.ticks / STEP) - start;
-    if (pulse === 4) return [start + sixteenth];
-    if (sixteenth === 0) return [start];
-    if (sixteenth === 2 && pulse > 4) return [start + pulse - 2];
-    return [];
-  });
+function inThree(step: number): number[] {
+  const pulse = [0, 1, -1, 2][Math.floor(step / 4)] ?? -1;
+  return pulse < 0 ? [] : [pulse * 4 + (step % 4)];
 }
 
 /** Funk's own two-chord vamp in three, held quiet: on seed 2 the turn first drawn is on beat 3, which three has no pulse for (#2308). */
@@ -923,11 +907,11 @@ const turning = STYLES.filter((style) =>
   ),
 );
 
-test("in a meter a style has no drum part for, the bar is fitted from four's and the turn is one the fit keeps: where one of the section's turns can be heard in the bar as fitted, an answer bar's back half is not the bar before's again (DR-05, DR-06, DR-95)", {
+test("in a waltz whose style has written it no drum part, the turn is one the bar keeps: three takes beats 1, 2 and 4 of four's bar (DR-10), and where one of the section's turns can be heard there, an answer bar's back half is not the bar before's again (DR-05, DR-06, DR-95)", {
   skip: turning.length === 0,
 }, () => {
   let answers = 0;
-  const played = [...takes((jam) => !jam.options.open && fitted(jam)), ...funkInThree()];
+  const played = [...takes((jam) => !jam.options.open && madeWaltz(jam)), ...funkInThree()];
   for (const { style, chart, options, take } of played) {
     const bars = kitBars(take);
     for (const [i, { bar, kit, energy }] of bars.entries()) {
@@ -942,7 +926,7 @@ test("in a meter a style has no drum part for, the bar is fitted from four's and
           layer.when?.phraseBars?.includes(bar.phrase.bar + 1) &&
           (!layer.when.playing || before.kit.has(layer.when.playing)),
       );
-      // One that can be heard: a stroke, as fitted, in the back half where the bar before has
+      // One that can be heard: a stroke, where three plays it, in the back half where the bar before has
       // none on that piece (a ghost is its own sound), or a stroke taken where it has one.
       const heard = turns.some((layer) =>
         layer.options.some(
@@ -950,7 +934,7 @@ test("in a meter a style has no drum part for, the bar is fitted from four's and
             option.weight > 0 &&
             Object.entries(option.lines).some(([voice, line]) =>
               cells(line ?? "").some((symbol, step) =>
-                fittedSteps(bar, step).some((at) => {
+                inThree(step).some((at) => {
                   if (at < half) return false;
                   if (symbol === "-") return strikes(before.kit, voice, at);
                   if (!(symbol in LEVELS)) return false;

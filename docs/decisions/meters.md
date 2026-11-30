@@ -1262,3 +1262,10 @@ The last step of "every style in every meter". With every seat of every style on
 - **A part that is missing now stops the take** (the drums' `timeOf`, the bass's `lineAt` and its figure for the bar) where it used to fall back. No shipped style can get there, by the census and by the review's own sweep (47,196 takes, every meter name a chart can write, charts with rests, N.C. and sections in another meter, seats left out, tempo 30 and 300: no exception).
 - **No take changes**: 75,348 takes hashed seat by seat against main by the builder and 47,196 by the review, each with a control edit to show the harness sees a difference; none differ, tempo and count-in included. No test, golden or scorecard is touched.
 - **Left worded about the fit**: the drums' property "in a meter a style has no drum part for, the bar is fitted from four's and the turn is one the fit keeps" now reads only bars of three, whose made drums are the fit's stroke for stroke in every style but reggae. Its rule is the turn's; rewording a property is his to pass, and is not done here.
+
+## the drums' turn in a waltz, said as that (2026-11-30, #2343)
+
+The one property still worded about the fit, "in a meter a style has no drum part for, the bar is fitted from four's and the turn is one the fit keeps", read only bars of three since the fit was deleted. Asked whether to reword it, his words: "i trust your judgment on rewording a property".
+
+- **Reworded, not changed**: "in a waltz whose style has written it no drum part, the turn is one the bar keeps: three takes beats 1, 2 and 4 of four's bar (DR-10), and where one of the section's turns can be heard there, an answer bar's back half is not the bar before's again". The assertion is the same line; its helpers say three's own mapping in place of the general fit's; the tests' list of fitted meters is gone (`made` in `test/takes.ts` says "not three" and why).
+- **The same bars**: 954 answer bars asserted on over six seeds before and after.
