@@ -509,6 +509,68 @@ test("in a style whose bass walks home, every ending that is one chord struck on
 });
 
 test(
+  "country: in six-eight and twelve-eight the bass is the boom, root and fifth: a bar of one chord has two notes, the root on 1 and the chord's fifth at the half bar (over a chord standing on another note, that note and then its own root), and the fifth is played as it is where it is the root of the chord coming: nothing from outside the chord goes into a change (ST-country-05, BA-51)",
+  only("country"),
+  () => {
+    const country = STYLES.find((style) => style.id === "country")!;
+    let [bars, kept] = [0, 0];
+    const played = ["6/8", "12/8"].flatMap((name) => {
+      const meter = parseMeter(name)!;
+      return ownCharts(country)
+        .filter((chart) => chart.meter === "4/4")
+        .flatMap((chart) =>
+          [0.3, 0.55, 0.85].flatMap((energy) =>
+            SEEDS.map((seed) =>
+              takeOf({
+                style: country,
+                chart: { ...chart, meter: name },
+                options: { mode: "jam", passes: 2, energy, seed, meter },
+              }),
+            ),
+          ),
+        );
+    });
+    for (const { chart, options, take } of played) {
+      const bass = notesOf(take, "bass");
+      const music = take.plan.bars.filter((bar) => bar.kind === "music");
+      const last = music.at(-1)!;
+      for (const [i, bar] of music.entries()) {
+        // The ending, and the bar that goes into it, are their own.
+        if (bar.ending || (bar.index >= last.index - 1 && Boolean(last.ending))) continue;
+        const c = bar.spans[0]?.chord;
+        if (bar.spans.length !== 1 || !c || bar.seats.bass === null) continue;
+        const where = `${chart.file} in ${chart.meter} seed ${options.seed} at ${options.energy} bar ${bar.index}`;
+        const on = bass.filter(
+          (note) => note.tick >= bar.start && note.tick < bar.start + bar.ticks,
+        );
+        const standsOn = pitchClass(c.bass ?? c.root);
+        const fifth =
+          (pitchClass(c.root) +
+            (chordTones(c.quality).find((tone) => tone.role === "fifth")?.interval ?? 7)) %
+          12;
+        const other = standsOn !== pitchClass(c.root) ? pitchClass(c.root) : fifth;
+        bars++;
+        assert.deepEqual(
+          on.map((note) => note.tick - bar.start),
+          [0, bar.ticks / 2],
+          `${where}: not a note on 1 and one at the half bar`,
+        );
+        assert.equal(on[0]!.pitch % 12, standsOn, `${where}: ${on[0]!.pitch} on 1`);
+        assert.equal(
+          on[1]!.pitch % 12,
+          other,
+          `${where}: ${on[1]!.pitch} at the half bar over ${chordToString(c)}, where its fifth belongs`,
+        );
+        const next = music[i + 1]?.spans[0]?.chord;
+        if (next && pitchClass(next.bass ?? next.root) === other && other !== standsOn) kept++;
+      }
+    }
+    assert.ok(bars > enough(3000), `only ${bars} bars of one chord in six and twelve`);
+    assert.ok(kept > enough(150), `only ${kept} fifths that are the root of the chord coming`);
+  },
+);
+
+test(
   "country: in a bar of three the bass plays one note on 1, the root in the bar its chord is struck in and every second bar it holds after, its fifth in the bars between (under the root wherever the instrument has it; over a chord standing on another note, its own root)",
   only("country"),
   () => {
