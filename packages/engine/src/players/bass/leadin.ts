@@ -204,8 +204,15 @@ function leadInTo(request: LeadInRequest): LeadIn | null {
       // A line that plays its note whatever follows (a root and fifth, ST-acoustic-12) keeps
       // a held one unless the bassist was going to lead in, and leads in as it usually does
       // from one in the lead-in's own place: the arrival is still never sounded a beat early.
-      if (replaces) kind = policy.playsNextRoot ? (draw() ?? "below") : "below";
-      else if (policy.playsNextRoot) kind = coin() ? (draw() ?? "below") : null;
+      // And a line that leads in by no single note for this move (country's way into a
+      // change is its walk, BA-53) plays its note as it is where that is more than a beat
+      // before the arrival: the fifth at the half bar of six-eight is no more the arrival
+      // "a beat early" than four's fifth on 3 is.
+      if (replaces) {
+        const drawn = policy.playsNextRoot ? draw() : null;
+        const aBeatEarly = landing.tick - last.tick <= PPQ;
+        kind = drawn ?? (policy.playsNextRoot && !aBeatEarly ? null : "below");
+      } else if (policy.playsNextRoot) kind = coin() ? (draw() ?? "below") : null;
       else if (request.third === null || coin()) kind = draw() ?? "below";
       else return { how: "replace", index, pitch: request.third, chosen: false };
     } else if (apart <= 2 && policy.keepsShape) {

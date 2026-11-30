@@ -6,6 +6,9 @@
 //   node scripts/country-dotted.ts fit    with the engine as on the 6/4 branch
 //                                          (`git checkout six-four-2343 -- packages`, and back after)
 //   node scripts/country-dotted.ts made   the branch
+//   node scripts/country-dotted.ts swapped the branch as first built, the bass's fifth traded
+//                                          for the half step under a root it would sound early
+//                                          (`git checkout 50add131 -- packages/engine/src/players/bass/leadin.ts`)
 //   node scripts/country-dotted.ts page   the page, from what the two wrote
 //
 // Each clip is cut from one take through the real sampler and mixer; beside it, of the bars
@@ -21,7 +24,7 @@ import { renderAudio } from "./render-audio.ts";
 
 const out = "out/country-dotted";
 mkdirSync(out, { recursive: true });
-const PHASES = ["fit", "made"] as const;
+const PHASES = ["fit", "made", "swapped"] as const;
 type Phase = (typeof PHASES)[number];
 const phase = process.argv[2] as Phase | "page";
 /** `text=1` measures without rendering audio; `keep=1` renders only the clips not there. */
@@ -36,6 +39,8 @@ interface Clip {
   readonly meter: string;
   /** Under country's own soloist: the clip is the solo from its top. */
   readonly solo?: boolean;
+  /** Also as first built, where the bass's fifth was traded for a leading tone. */
+  readonly swapped?: boolean;
 }
 
 const CLIPS: readonly Clip[] = [
@@ -64,6 +69,7 @@ const CLIPS: readonly Clip[] = [
     chart: "library/country-song-g.chart",
     meter: "6/8",
     solo: true,
+    swapped: true,
   },
 ];
 
@@ -92,7 +98,7 @@ function measured(clip: Clip): { read: Read; from: number; seconds: number } {
     (bar) =>
       bar.start >= first.start && secondsAt(one.plan, bar.start + bar.ticks) <= from + seconds,
   );
-  let [bass, fifths, strikes, rings, strokes, line] = [0, 0, 0, 0, 0, 0];
+  let [bass, fifths, outside, strikes, rings, strokes, line] = [0, 0, 0, 0, 0, 0, 0];
   for (const bar of heard) {
     const own = notes.filter((note) => note.tick >= bar.start && note.tick < bar.start + bar.ticks);
     const low = own.filter((note) => note.seat === "bass");
@@ -102,6 +108,8 @@ function measured(clip: Clip): { read: Read; from: number; seconds: number } {
     const first = low[0]?.pitch;
     if (root && first !== undefined && low.some((note) => (note.pitch - first + 120) % 12 === 7))
       fifths++;
+    // A half step under the root of the chord coming, a tritone from this one's: no chord tone.
+    if (first !== undefined && low.some((note) => (note.pitch - first + 120) % 12 === 6)) outside++;
     const hand = own.filter((note) => note.seat === "chords");
     const ticks = [...new Set(hand.map((note) => note.tick))];
     strikes += ticks.length;
@@ -118,6 +126,7 @@ function measured(clip: Clip): { read: Read; from: number; seconds: number } {
     read: {
       "bass notes a bar": a(bass),
       "bars with the bass's fifth": `${fifths} of ${heard.length}`,
+      "bars with a bass note outside the chord": `${outside}`,
       "chord strikes a bar": a(strikes),
       "a chord sounds, on average (eighths)": (rings / Math.max(1, strikes) / (PPQ / 2)).toFixed(1),
       "drum strokes a bar": a(strokes),
@@ -131,7 +140,7 @@ function measured(clip: Clip): { read: Read; from: number; seconds: number } {
 if (phase !== "page") {
   if (!PHASES.includes(phase)) throw new Error(`a phase: ${PHASES.join(", ")} or page`);
   const kept: Record<string, Read> = {};
-  for (const clip of CLIPS) {
+  for (const clip of CLIPS.filter((one) => phase !== "swapped" || one.swapped)) {
     const { read, from, seconds } = measured(clip);
     kept[clip.id] = read;
     const file = `${phase}-${clip.id}`;
@@ -208,14 +217,15 @@ for stroke; only their fills differ. No other style changes. Nothing here is mer
 <p><b>What this page asks you:</b></p>
 <ol>
 <li>Is country in 6/8 and 12/8 better made than as it was?</li>
-<li>In 6/8 the bar has only two pulses, so the bass's fifth and its walk into the next
-chord share the second one. Is the bass right there?</li>
+<li>In 6/8 the bass's fifth is sometimes the root of the next chord (C going to G). As
+first built it was traded for a half step under the new root; I kept the fifth, as
+country plays it in 4/4. The last clip has both: which is right?</li>
 </ol>
 ${CLIPS.map(
   (clip) => `<h2>${clip.label}, read into ${clip.meter}</h2>
 <table>
 ${cell("Before: the fit", "fit", clip.id)}
-${cell("Now: the made part", "made", clip.id)}
+${cell("Now: the made part", "made", clip.id)}${clip.swapped ? `\n${cell("The made part as first built: the fifth traded for a leading tone", "swapped", clip.id)}` : ""}
 </table>`,
 ).join("\n")}
 <p><small>Each clip is seed 1 of a jam: with no soloist, the first pass and two bars of the
