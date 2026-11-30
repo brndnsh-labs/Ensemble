@@ -116,41 +116,32 @@ function turned(notes: readonly Onset[], turn: Figure, bar: PlanBar): Onset[] {
   return [...kept, ...strokesOf(grid, from, turn)];
 }
 
-type Onsets = { readonly notes: readonly Onset[]; readonly plain: boolean };
-
 /** A bar's onsets, worked out once for each line and bar of a take (its generator). */
-const ONSETS = new WeakMap<Rng, WeakMap<BassLine, Map<number, Onsets>>>();
+const ONSETS = new WeakMap<Rng, WeakMap<BassLine, Map<number, readonly Onset[]>>>();
 
-/** Where this bar's notes fall, and whether the bar is played plainly (a meter the line is not written for, BA-16). */
-function onsets(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Onsets {
-  const byLine = remember(ONSETS, rng, () => new WeakMap<BassLine, Map<number, Onsets>>());
-  const byBar = remember(byLine, line, () => new Map<number, Onsets>());
+/** Where this bar's notes fall. */
+function onsets(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): readonly Onset[] {
+  const byLine = remember(
+    ONSETS,
+    rng,
+    () => new WeakMap<BassLine, Map<number, readonly Onset[]>>(),
+  );
+  const byBar = remember(byLine, line, () => new Map<number, readonly Onset[]>());
   return remember(byBar, bar.index, () => onsetsOf(line, tier, bar, rng));
 }
 
-function onsetsOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Onsets {
-  const beats = pulses(bar);
-  // A figure is a bar: the line is written for this bar if its figures are as long as it is.
+function onsetsOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): readonly Onset[] {
+  // A figure is a bar: the line for a bar's meter (`lineAt`) has its figures as long as it is.
   const steps = Math.round(bar.ticks / STEP);
   const figures = line.figures.options.filter(
     (figure) => figure.weight > 0 && cells(figure.grid).length === steps,
   );
-  if (figures.length > 0) {
-    // The figure is chosen whole and kept: a section keeps its lope (X-A-29, X-A-31).
-    const held = heldRng(rng, `figure:${line.figures.draw ?? tier}`, line.figures.hold, bar);
-    const figure = held.weighted(figures, (option) => option.weight);
-    return { notes: strokesOf(cells(figure.grid), 0, figure), plain: false };
-  }
-  if (line.otherMeters === "downbeat") {
-    return { notes: [{ tick: 0, space: bar.ticks, echo: false }], plain: true };
-  }
-  let tick = 0;
-  const notes = beats.map((beat) => {
-    const onset = { tick, space: beat, echo: false };
-    tick += beat;
-    return onset;
-  });
-  return { notes, plain: true };
+  if (figures.length === 0)
+    throw new Error(`The bass line has no figure for a bar of ${steps} sixteenths.`);
+  // The figure is chosen whole and kept: a section keeps its lope (X-A-29, X-A-31).
+  const held = heldRng(rng, `figure:${line.figures.draw ?? tier}`, line.figures.hold, bar);
+  const figure = held.weighted(figures, (option) => option.weight);
+  return strokesOf(cells(figure.grid), 0, figure);
 }
 
 /** Whether a tick from the barline is one of the bar's strong pulses: the first of each of its groups, and the middle of a group of four. */
@@ -168,10 +159,10 @@ function onPulse(bar: PlanBar, tickInBar: number): boolean {
   return at === tickInBar;
 }
 
-/** The turn a line would play in a bar: the one its section (or pass, or phrase) keeps. Null in a bar played plainly. */
+/** The turn a line would play in a bar: the one its section (or pass, or phrase) keeps. */
 export function turnOf(line: BassLine, tier: Tier, bar: PlanBar, rng: Rng): Figure | null {
   const turns = line.turns;
-  if (!turns || onsets(line, tier, bar, rng).plain) return null;
+  if (!turns) return null;
   const options = turns.options.filter((turn) => turn.weight > 0);
   if (options.length === 0) return null;
   return heldRng(rng, `turn:${tier}`, turns.hold, bar).weighted(options, (turn) => turn.weight);
@@ -195,15 +186,14 @@ export function lineOf(
   if (chord === null || scale === null) return [];
   const from = piece.start - bar.start;
   const to = piece.end - bar.start;
-  const figure = onsets(line, tier, bar, rng);
-  const strokes =
-    played?.turn && !figure.plain ? turned(figure.notes, played.turn, bar) : figure.notes;
+  const written = onsets(line, tier, bar, rng);
+  const strokes = played?.turn ? turned(written, played.turn, bar) : written;
   let inside: Onset[] = strokes
     .filter((onset) => onset.tick >= from && onset.tick < to)
     .map((onset) => ({ ...onset, space: Math.min(onset.space, to - onset.tick) }));
   // A riff that keeps its hole on the One states a chord arriving at the barline with its
   // own first note in the bar (ST-reggae-14).
-  const holeKept = line.keepsHole === true && from === 0 && inside.length > 0 && !figure.plain;
+  const holeKept = line.keepsHole === true && from === 0 && inside.length > 0;
   if (piece.struck && inside[0]?.tick !== from && !holeKept) {
     inside.unshift({ tick: from, space: (inside[0]?.tick ?? to) - from, echo: false });
   }
@@ -243,13 +233,8 @@ export function lineOf(
   const offLevel = line.velocity.off !== undefined;
 
   const sequence = sequenceFor(line.tones, chord, scale);
-  // A bar played plainly keeps to the first shape: the plain version of the style (BA-16).
-  const shape = choose && !figure.plain ? choose(sequence, line.tones.indexOf(sequence)) : sequence;
-  // Played plainly, the shape is read straight through from its top in every bar: in
-  // three that is the box's way up, in five it carries on over the top (R 3 5 6 b7).
-  const tones = figure.plain
-    ? shape.bars.flat()
-    : (shape.bars[piece.cycle % shape.bars.length] ?? []);
+  const shape = choose ? choose(sequence, line.tones.indexOf(sequence)) : sequence;
+  const tones = shape.bars[piece.cycle % shape.bars.length] ?? [];
   const notes: LineNote[] = [];
   let count = 0;
   // A figure that says each `x`'s place keeps it, counted from the tone the first of them

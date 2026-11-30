@@ -47,8 +47,6 @@ const walking: Line = {
     // walks weighed for a phrase some climb to the next root where the rest fall to it.
     otherOctave: 0.3,
   },
-  // In three, five or seven the walk is one note to a pulse (ST-jazz-07).
-  otherMeters: "pulses",
   // G3: the line may climb above its highest root to make a shape, and no further.
   ceiling: 55,
   length: { note: 0.92, long: 0.92, short: 0.4 },
@@ -165,7 +163,6 @@ const hotInSix: Line = {
 const inTwo = (grid: string): Line => ({
   tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
   figures: { hold: "song", options: [{ weight: 1, grid }] },
-  otherMeters: "downbeat",
   ceiling: 45,
   length: { note: 0.92, long: 0.92, short: 0.4 },
   velocity: { arrival: 96, strong: 86, weak: 86, restrike: 70, approach: 84 },
@@ -185,7 +182,6 @@ const walkingInThree: Line = {
 const inOne: Line = {
   tones: [{ bars: [["R"]] }],
   figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- ----" }] },
-  otherMeters: "downbeat",
   ceiling: 45,
   length: { note: 0.92, long: 0.92, short: 0.4 },
   velocity: { arrival: 96, strong: 86, weak: 86, restrike: 70, approach: 84 },
@@ -211,8 +207,6 @@ export const jazzBass: BassStyle = {
     low: {
       tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
       figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- x--- ----" }] },
-      // The two-feel is 4/4 only (ST-jazz-07): where no part can be made, one root a bar.
-      otherMeters: "downbeat",
       // A2: a fifth that would sit above it is played under the root.
       ceiling: 45,
       length: { note: 0.92, long: 0.92, short: 0.4 },
@@ -230,7 +224,6 @@ export const jazzBass: BassStyle = {
       low: {
         tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
         figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- ---- x--- ---- ----" }] },
-        otherMeters: "downbeat",
         ceiling: 45,
         length: { note: 0.92, long: 0.92, short: 0.4 },
         velocity: { arrival: 96, strong: 88, weak: 86, restrike: 70, approach: 84 },

@@ -3,7 +3,7 @@
 
 import type { ChartChord } from "../../chart/types.ts";
 import { arrivals, contextOf, heldCount } from "../../perform/harmony.ts";
-import { pulseTicks } from "../../perform/meter.ts";
+import { meterName, pulseTicks } from "../../perform/meter.ts";
 import type { Plan, PlanBar } from "../../plan/types.ts";
 import { planBar } from "../../plan/types.ts";
 import type { Tier } from "../../style/types.ts";
@@ -128,9 +128,17 @@ export function tierAt(piece: Piece): Tier {
   return piece.tier;
 }
 
-/** The line the bass plays in a piece: its tier's, as written for the bar's meter or made for it. */
+/**
+ * The line the bass plays in a piece: its tier's, the style's own in 4/4 and in any other meter
+ * as written for it or made for it. Every style has one made in every meter a chart can write
+ * (#2343): a meter with none is a fault in the style's data, and is said so.
+ */
 export function lineAt(bass: BassStyle, piece: Piece): BassLine {
-  return (bassLinesIn(bass, piece.bar.meter) ?? bass.lines)[piece.tier];
+  const meter = piece.bar.meter;
+  if (meterName(meter) === "4/4") return bass.lines[piece.tier];
+  const lines = bassLinesIn(bass, meter);
+  if (!lines) throw new Error(`The bass has no line for a bar of ${meterName(meter)}.`);
+  return lines[piece.tier];
 }
 
 /**

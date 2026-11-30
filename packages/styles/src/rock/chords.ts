@@ -187,7 +187,7 @@ export const rockChords: ChordStyle = {
   // The middle of the keyboard: nothing under E3 (X-B-02), the top aimed at G4, where the rock
   // guitar's grips are aimed (ST-rock-19), and kept there.
   register: { floor: 52, ceiling: 79, target: 67, reach: 4 },
-  // A meter with no book written or made: a strike on every pulse, as the guitar strums once a pulse
+  // Where a tier of a book made for a meter is left with no figure: a strike on every pulse, as the guitar strums once a pulse
   // (ST-rock-03); a chord carried over a barline at the re-strike's 64.
   plain: { length: 0.85, pulse: true, velocity: { beat: 92, offbeat: 76, restrike: 64 } },
   rhythm,

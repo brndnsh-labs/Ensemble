@@ -51,9 +51,6 @@ const WALTZ = {
 const line = (length: number, gap?: number, waltz = false): Line => ({
   tones: waltz ? waltzTones : tones,
   figures: waltz ? WALTZ : BOOM,
-  // In any meter but these two: the root on the first pulse, held (6/8, 12/8 and 6/4 are not
-  // country's own).
-  otherMeters: "downbeat",
   // A3: nothing climbs; a fifth is under its root or a fifth over, a walk two steps over it.
   ceiling: 57,
   length: { note: length, long: length, short: length, ...(gap !== undefined ? { gap } : {}) },

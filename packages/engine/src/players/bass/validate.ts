@@ -290,8 +290,6 @@ export function validateBassStyle(
         );
     }
 
-    if (line.otherMeters !== "pulses" && line.otherMeters !== "downbeat")
-      problems.push(`${where}: "${line.otherMeters}" is not a way to play other meters.`);
     if (line.ceiling > TOP)
       problems.push(
         `${where}: the ceiling ${line.ceiling} is over the instrument's top note (${TOP}).`,

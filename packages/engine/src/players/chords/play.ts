@@ -37,8 +37,8 @@ export function chordStrikes(context: PlayerContext, pick?: Pick): VoicedStrike[
   const harmony = arrivals(plan);
   const idiom = idiomOf(chords.idiom);
 
-  // 1. Rhythm. Bars of 4/4 are comped phrase by phrase from the style's book; any other
-  // meter plays the pad; the ending bar has its own gesture.
+  // 1. Rhythm. Bars are comped phrase by phrase from the style's book, as written for their
+  // meter or made for it; a style with no book plays the pad; the ending bar has its own gesture.
   const written = [
     ...compStrikes(context, harmony, pick ?? byCritic(style.critic.weights.comping ?? {})),
     ...plainStrikes(plan, harmony, chords, (bar) => comps(bar, chords)),

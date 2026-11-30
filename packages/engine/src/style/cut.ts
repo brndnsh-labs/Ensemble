@@ -77,33 +77,6 @@ export interface Cut {
   readonly marks: readonly number[];
 }
 
-/** A seat of the band, as its part for a meter is asked for. */
-export type MadeSeat = "drums" | "bass" | "chords" | "solo";
-
-/**
- * The meters in which a seat with nothing written is not given a made part: none is left. They
- * came off a seat at a time or the band at once, each heard (the design's section 5): three
- * (#2342), 6/4, and the dotted bars, where only country had written nothing (#2343). 4/4 is
- * the style itself.
- */
-const ON_THE_FIT: ReadonlySet<string> = new Set(["4/4"]);
-const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
-  drums: ON_THE_FIT,
-  bass: ON_THE_FIT,
-  chords: ON_THE_FIT,
-  solo: ON_THE_FIT,
-};
-
-/**
- * Whether a seat that has written nothing for a meter plays a part made for it; with no seat
- * named, whether every seat does.
- */
-export function derives(meter: Meter, seat?: MadeSeat): boolean {
-  const name = meterName(meter);
-  const seats = seat ? [seat] : (Object.keys(FITTED) as MadeSeat[]);
-  return seats.every((one) => !FITTED[one].has(name));
-}
-
 /** The cut for a meter. `twelve`: the seat has a part written for 12/8. */
 function cutOf(meter: Meter, twelve: boolean): Cut {
   const ticks = pulseTicks(meter);
@@ -162,11 +135,11 @@ function cutOf(meter: Meter, twelve: boolean): Cut {
 
 /**
  * A seat's part for a meter: the one it wrote, else the one made from what it wrote (`make`,
- * asked once for a seat and a shape and kept), else nothing, where the meter is one the band
- * still fits or nothing could be derived.
+ * asked once for a seat and a shape and kept), else nothing: in 4/4, which is the style itself,
+ * and where nothing could be made. Every seat of every style has a part made for it in every
+ * meter a chart can write (#2343), and since then no seat fits its 4/4 bar to another meter.
  */
 export function partIn<Seat extends object, Part>(
-  which: MadeSeat,
   seat: Seat,
   meters: Readonly<Partial<Record<MeterName, Part>>> | undefined,
   meter: Meter,
@@ -174,7 +147,7 @@ export function partIn<Seat extends object, Part>(
 ): Part | undefined {
   const name = meterName(meter);
   const written = meters?.[name];
-  if (written || !derives(meter, which)) return written;
+  if (written || name === "4/4") return written;
   let kept = DERIVED.get(seat) as Map<MeterName, Part | null> | undefined;
   if (!kept) {
     kept = new Map();

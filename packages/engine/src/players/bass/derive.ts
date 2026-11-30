@@ -7,8 +7,8 @@
 // (`Figure.places`: a tone travels with its cell). Turns are counted back from
 // the barline in pulses. The rest of the line is carried over. Each derived
 // figure and turn is asked what `validate.ts` asks of a written one in the
-// meter; what fails is left out, and a tier whose every figure fails plays the
-// plain form (`otherMeters`). In a bar whose shape has to be told (`Cut.tells`)
+// meter; what fails is left out, and where a tier's every figure fails no part
+// is made (no style's does, #2343). In a bar whose shape has to be told (`Cut.tells`)
 // the bass marks it: the root on each mark, the notes between lighter, and one
 // figure and one shape of notes a tier.
 
@@ -39,10 +39,10 @@ const cellsOf = (text: string): string[] => [...text.replace(/\s+/g, "")];
 
 /**
  * The lines the bass plays in a bar of a meter: the ones the style wrote for it, else the ones
- * made from what it wrote; nothing in a meter the band still plays its plain bar in.
+ * made from what it wrote; nothing in 4/4, which is the style itself.
  */
 export function bassLinesIn(bass: BassStyle, meter: Meter): PerTier<BassLine> | undefined {
-  return partIn("bass", bass, bass.meters, meter, (cut) => derived(bass, cut));
+  return partIn(bass, bass.meters, meter, (cut) => derived(bass, cut));
 }
 
 /** A figure's `x`s by the sixteenth each is on, and its place in the sequence. */
@@ -129,7 +129,6 @@ function derived(bass: BassStyle, cut: Cut): PerTier<BassLine> | undefined {
   }
 
   const part = {} as Record<Tier, BassLine>;
-  let derivedTiers = 0;
   for (const { tier, line, figures, turns } of made) {
     const draw = line.figures.draw;
     const out = draw === undefined ? undefined : failing.get(draw);
@@ -142,13 +141,7 @@ function derived(bass: BassStyle, cut: Cut): PerTier<BassLine> | undefined {
       all[0]!,
     );
     const kept = cut.tells && most ? [most] : all;
-    if (kept.length === 0 || kept.every((figure) => figure.weight === 0)) {
-      // The floor is never lower than the plain bar: the line as written, which a bar it does
-      // not fit plays plainly (BA-16).
-      part[tier] = bass.lines[tier];
-      continue;
-    }
-    derivedTiers++;
+    if (kept.length === 0 || kept.every((figure) => figure.weight === 0)) return undefined;
     const { turns: _, ...bare } = line;
     const lighter = (level: number) => Math.round(level * BETWEEN_MARKS);
     // The bass marks the shape: a note on a mark at the strong level, the notes between
@@ -172,5 +165,5 @@ function derived(bass: BassStyle, cut: Cut): PerTier<BassLine> | undefined {
       ...(line.turns && turns.length > 0 ? { turns: { ...line.turns, options: turns } } : {}),
     };
   }
-  return derivedTiers === 0 ? undefined : (part as PerTier<BassLine>);
+  return part as PerTier<BassLine>;
 }

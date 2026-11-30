@@ -56,8 +56,8 @@ const WORKING: GrooveOption[] = [
  * The train (DR-59): the hat on the quarters, the kick on 1 and 3, and the
  * snare's sixteenth lattice, continuous. In 4/4, 40% of sections play steady
  * eighths on the snare instead, the lattice's ghosts taken away; that is four's
- * own figure (two strokes to every beat are every eighth of a fitted bar of
- * twelve), so a bar of another meter keeps the lattice.
+ * own figure (two strokes to every beat are every eighth of a bar of
+ * twelve made from four's), so a bar of another meter keeps the lattice.
  */
 const LATTICE: GrooveOption[] = [
   {

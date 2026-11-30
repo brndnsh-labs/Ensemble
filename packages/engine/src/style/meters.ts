@@ -3,7 +3,6 @@
 
 import type { Meter } from "../chart/types.ts";
 import { grouped, isCompound, writtenFor } from "../perform/meter.ts";
-import { derives } from "./cut.ts";
 import type { StylePack, TempoRange } from "./types.ts";
 
 /**
@@ -26,21 +25,21 @@ export function readMeter(name: string): Meter | null {
  * A style's usual tempo and limits in a meter, in that meter's pulses a minute:
  * what the style says for the meter, else its own range. Where the pulse is a
  * dotted quarter and the style has said nothing: its twelve's range in a meter
- * the band makes its part for (9/8; not a six the style wrote its parts for and
- * no tempo), else two thirds of its range, which keeps the eighth notes at the
+ * no seat of it wrote (9/8; not a six the style wrote its parts for and no
+ * tempo), else two thirds of its range, which keeps the eighth notes at the
  * speed of its 4/4: rock's 120 is 80 in 12/8.
  */
 export function tempoRange(style: StylePack, meter: Meter): TempoRange {
   const written = writtenFor(style.tempo.meters, meter);
   if (written) return written;
   if (!isCompound(meter)) return style.tempo;
-  // A bar of dotted pulses the band makes its part for is made from the twelve, and is played
-  // at the speeds the style wrote for its twelve, where it wrote them.
+  // A bar of dotted pulses no seat wrote is made from the twelve, and is played at the speeds
+  // the style wrote for its twelve, where it wrote them.
   const twelve = style.tempo.meters?.["12/8"];
   const wrote = [style.drums, style.bass, style.chords, style.solo].some(
     (seat) => writtenFor(seat.meters as Record<string, unknown> | undefined, meter) !== undefined,
   );
-  if (twelve && !wrote && derives(meter)) return twelve;
+  if (twelve && !wrote) return twelve;
   const slower = (bpm: number) => Math.round((bpm * 2) / 3);
   return {
     default: slower(style.tempo.default),

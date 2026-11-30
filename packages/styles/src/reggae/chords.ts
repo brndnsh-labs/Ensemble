@@ -166,7 +166,7 @@ export const reggaeChords: ChordStyle = {
   // bassist too: the skank is a chop, not a bottom. The notes' A5 is over the 15th fret of the
   // top string, so the ceiling is G5, where a guitar's grips end.
   register: { floor: 55, ceiling: 79, target: 72, reach: 3 },
-  // A meter with no book written or made: a chop at the start of every pulse but the first (ST-reggae-04).
+  // Where a tier of a book made for a meter is left with no figure: a chop at the start of every pulse but the first (ST-reggae-04).
   plain: { length: 0.2, pulse: "offbeats", velocity: { beat: 100, offbeat: 100, restrike: 100 } },
   rhythm,
   // None from the guitar, at any energy (ST-reggae-29): a stroke in the eighth before a change

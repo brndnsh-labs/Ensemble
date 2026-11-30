@@ -176,9 +176,9 @@ export const countryChords: ChordStyle = {
   voicing: { low: "open", mid: "open", high: "open" },
   // The guitar's low E to C5, the top aimed at E4.
   register: { floor: 40, ceiling: 72, target: 64, reach: 4 },
-  // Any other meter: the chick on every pulse but the first, which is the bass's, on the top
-  // four strings while a bassist plays (ST-country-07). With no bassist in 6/8, 12/8 or 6/4,
-  // not country's own meters, the One is left empty.
+  // Where a tier of a book made for a meter is left with no figure: the
+  // chick on every pulse but the first, which is the bass's, on the top four strings while a
+  // bassist plays (ST-country-07). With no bassist the One is left empty.
   plain: {
     length: 0.5,
     pulse: "offbeats",

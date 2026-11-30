@@ -548,7 +548,7 @@ export const jazzChords: ChordStyle = {
   // hand around C4 (ST-jazz-25, CH-19: 58 to 64), so the top is aimed at Bb4, a step under
   // the blues piano's C5. Led freely within a major third of that.
   register: { floor: 52, ceiling: 81, target: 70, reach: 4 },
-  // The pad, for a meter with no book written or made (CH-54).
+  // The pad (CH-54): a tier of a book made for a meter left with no figure.
   plain: { length: 0.95, velocity: { beat: 74, offbeat: 80, restrike: 60 } },
   rhythm,
   meters: {

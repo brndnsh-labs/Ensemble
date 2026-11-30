@@ -94,13 +94,10 @@ const riffs = (tier: 0 | 1 | 2, grids?: readonly string[]): Line["figures"] => (
 });
 
 const line = (tier: 0 | 1 | 2, grids?: readonly string[], drop?: number): Line => ({
-  // In a meter with no part written or made, the root on each pulse with the fifth leading on: the notes give
-  // nothing for the bass there (ST-reggae-04).
   tones: [{ bars: [["R", "5"]] }],
   figures: riffs(tier, grids),
   // Where the drop is not one of the bar's strong pulses (three), it is played as one.
   ...(drop === undefined ? {} : { marks: [drop] }),
-  otherMeters: "pulses",
   // Deep (ST-reggae-15): nothing over C3, an octave over the anchor's top. A riff's octave over
   // a root above C2 is played on the root: from D3 or E3 on the drop the line could not get
   // down to a root at the bottom of the register (E1, G1) without leaping more than an octave.

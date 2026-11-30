@@ -1,5 +1,5 @@
 // The time: one bar of the style's groove at the bar's tier, with every held
-// choice made (which kick, which cymbal), fitted to the bar's meter.
+// choice made (which kick, which cymbal), from the part for the bar's meter.
 
 import type { Meter } from "../../chart/types.ts";
 import { cells, LEVELS, STEP } from "../../perform/grid.ts";
@@ -10,15 +10,11 @@ import { heldRng } from "../../perform/notes.ts";
 import type { Plan, PlanBar } from "../../plan/types.ts";
 import { tierOf } from "../../style/types.ts";
 import { drumTimeIn } from "./derive.ts";
-import { type DrumVoice, GHOST_BELOW, voiceName } from "./kit.ts";
+import { type DrumVoice, voiceName } from "./kit.ts";
 import type { DrumStyle, DrumTime, GrooveLayer, GrooveOption, Lines, When } from "./style.ts";
 
 /** One bar of the kit: for each piece, its written level at every sixteenth (0 is a rest). */
 export type BarPart = Partial<Record<DrumVoice, number[]>>;
-
-/** Sixteenths in a beat, and in the 4/4 bar every groove is written as. */
-const BEAT = 4;
-const GROOVE_STEPS = 16;
 
 /** In a groove line, the stick taken off: a stroke from the layers above is taken away. */
 export const TAKEN = "-";
@@ -148,9 +144,17 @@ export function pulses(meter: Meter): number[] {
   return pulseTicks(meter).map((ticks) => ticks / STEP);
 }
 
-/** What the drummer has for a bar: the part written for its meter or made for it, or the 4/4 one to be fitted. */
+/**
+ * What the drummer has for a bar: the style itself in 4/4, and in any other meter the part
+ * written for it or made for it. Every style has one made in every meter a chart can write
+ * (#2343): a meter with none is a fault in the style's data, and is said so.
+ */
 export function timeOf(drums: DrumStyle, bar: PlanBar): DrumTime {
-  return drumTimeIn(drums, bar.meter) ?? drums;
+  const name = meterName(bar.meter);
+  if (name === "4/4") return drums;
+  const time = drumTimeIn(drums, bar.meter);
+  if (!time) throw new Error(`The drums have no part for a bar of ${name}.`);
+  return time;
 }
 
 /** The bar of time the drummer plays under this bar, before any fill or crash. */
@@ -162,14 +166,10 @@ export function grooveBar(
   rng: PlayerContext["rng"],
 ): BarPart {
   const part: BarPart = {};
-  // A part written for the bar's meter, or made for it, is the bar; the 4/4 part is fitted to it.
-  const written = drumTimeIn(drums, bar.meter);
-  const time = written ?? drums;
-  const steps = written ? barSteps(bar.meter) : GROOVE_STEPS;
-  const dotted = pulses(bar.meter).some((pulse) => pulse > BEAT);
-  const laid = (lines: Lines) => (written || !dotted ? lines : onThePulse(lines));
-  /** The bar as it will be played: one hand to the hat, the touches, and the fit to its meter. */
-  const played = (groove: BarPart) => finish(groove, time, bar, written !== undefined);
+  const time = timeOf(drums, bar);
+  const steps = barSteps(bar.meter);
+  /** The bar as it will be played: one hand to the hat, and the touches. */
+  const played = (groove: BarPart) => finish(groove, time);
   for (const layer of time.grooves[tierOf(energy)]) {
     if (!applies(layer.when, bar, energy, reading, part)) continue;
     // One draw per decision per span: the section's kick is the same kick every bar (X-A-29).
@@ -179,15 +179,16 @@ export function grooveBar(
     let choice: GrooveOption | undefined = held.weighted(options, (option) => option.weight);
     if (layer.audible) {
       // A turn is heard in the bar as played: a stroke where the piece is silent, one taken
-      // away, a snare across the ghost line. In a bar fitted from 4/4 that is the bar after the
-      // fit, which can drop the stroke a turn adds (#2308). The next one in the written list
-      // that would be heard, from the one drawn, round to it; where none would, no turn.
+      // away, a snare across the ghost line. A turn drawn can be one that changes nothing in
+      // the bar, in 4/4 (a stroke where the piece already strikes) and in a part made for a
+      // meter (a pulse takes only part of a written beat, #2308). The next one in the written
+      // list that would be heard, from the one drawn, round to it; where none would, no turn.
       const heard = heardIn(time, layer, bar.meter, part, () => {
         const without = struck(played(copyOf(part)));
         return layer.options.map((option) => {
           if (option.weight <= 0) return false;
           const turned = copyOf(part);
-          overlay(turned, laid(option.lines), 0, steps);
+          overlay(turned, option.lines, 0, steps);
           return struck(played(turned)) !== without;
         });
       });
@@ -202,13 +203,13 @@ export function grooveBar(
       }
       if (!choice) continue;
     }
-    overlay(part, laid(choice.lines), 0, steps);
+    overlay(part, choice.lines, 0, steps);
   }
   return played(part);
 }
 
-/** The groove as laid, made the bar: one hand to the hat, the touches, the fit to the bar's meter. */
-function finish(part: BarPart, time: DrumTime, bar: PlanBar, written: boolean): BarPart {
+/** The groove as laid, made the bar: one hand to the hat, and the touches. */
+function finish(part: BarPart, time: DrumTime): BarPart {
   // One hand, one cymbal (DR-03): the stick that opens the hat is not also closing it.
   const open = part.openHat;
   const closed = part.closedHat;
@@ -227,32 +228,7 @@ function finish(part: BarPart, time: DrumTime, bar: PlanBar, written: boolean): 
       }
     }
   }
-
-  return written ? part : fitMeter(part, pulses(bar.meter));
-}
-
-/**
- * A 4/4 line as a bar of dotted pulses fits it: a stroke taken off the beat
- * and played a sixteenth late (`-X`, a displaced backbeat) is played on the
- * beat. A pulse of three eighths has no sixteenth to be late by, and the fit
- * keeps only a beat's downbeat and its "and", so the stroke would be lost and
- * the beat with it (HI-38: a rule that only takes strokes away cannot put
- * one back).
- */
-function onThePulse(lines: Lines): Lines {
-  const moved: Record<string, string> = {};
-  for (const [voice, text] of Object.entries(lines)) {
-    const symbols = [...cells(text)];
-    for (let beat = 0; beat + 1 < symbols.length; beat += BEAT) {
-      const late = symbols[beat + 1]!;
-      if (symbols[beat] === TAKEN && late in LEVELS) {
-        symbols[beat] = late;
-        symbols[beat + 1] = ".";
-      }
-    }
-    moved[voice] = symbols.join("");
-  }
-  return moved as Lines;
+  return part;
 }
 
 function applies(
@@ -274,57 +250,4 @@ function applies(
   if (when.changeAhead !== undefined && when.changeAhead !== reading.changeAhead) return false;
   if (when.meters && !when.meters.includes(meterName(bar.meter))) return false;
   return true;
-}
-
-/**
- * In 4/4 the groove is the bar. In any other meter the bar is built from the
- * groove's beats, one per pulse (DR-10): beat 1 on the downbeat, beat 2 on the
- * backbeat pulses (every second pulse), beat 3 on the strong pulses between
- * them, and beat 4, with whatever the groove does to turn the bar round, on
- * the last pulse. So 3/4 is beats 1, 2, 4 and 5/4 is 1, 2, 3, 2, 4.
- *
- * A dotted pulse keeps the beat's downbeat and moves its "and" to the pulse's
- * last eighth, so 6/8 lopes like a slow shuffle. A lone eighth keeps only the downbeat.
- */
-function fitMeter(groove: BarPart, bar: readonly number[]): BarPart {
-  if (bar.length === 4 && bar.every((pulse) => pulse === BEAT)) return groove;
-  const steps = bar.reduce((sum, pulse) => sum + pulse, 0);
-  const part: BarPart = {};
-  let start = 0;
-  bar.forEach((pulse, i) => {
-    const beat = i === 0 ? 0 : i === bar.length - 1 ? 3 : i % 2 === 1 ? 1 : 2;
-    for (const [voice, written] of Object.entries(groove) as [DrumVoice, number[]][]) {
-      const line = lineOf(part, voice, steps);
-      for (let s = 0; s < BEAT; s++) {
-        const level = written[beat * BEAT + s]!;
-        if (level === 0) continue;
-        if (pulse === BEAT) line[start + s] = level;
-        else if (s === 0) line[start] = level;
-        else if (s === 2 && pulse > BEAT) line[start + pulse - 2] = level;
-      }
-    }
-    start += pulse;
-  });
-  return bar.every((pulse) => pulse > BEAT) ? notBusy(part, bar) : part;
-}
-
-/**
- * A fitted bar of dotted pulses keeps the kick and the snare to half its
- * eighths (AU-96, EAR-11): where a 4/4 kick's "and" and a turn's both land in
- * a bar of six beside the backbeat, the kick's strokes off the pulses go, the
- * earliest first, until the bar is no busier than that. A bar already within
- * it is left as it was.
- */
-function notBusy(part: BarPart, bar: readonly number[]): BarPart {
-  const kick = part.kick;
-  if (!kick) return part;
-  const eighths = kick.length / 2;
-  const snare = part.snare ?? [];
-  const struck = () =>
-    kick.filter((level, step) => level > 0 || (snare[step] ?? 0) >= GHOST_BELOW).length;
-  const starts = new Set(bar.map((_, i) => bar.slice(0, i).reduce((sum, p) => sum + p, 0)));
-  for (let step = 0; step < kick.length && struck() > eighths / 2; step++) {
-    if (kick[step]! > 0 && !starts.has(step) && (snare[step] ?? 0) < GHOST_BELOW) kick[step] = 0;
-  }
-  return part;
 }

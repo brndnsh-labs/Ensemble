@@ -41,8 +41,6 @@ const DRIVING = {
 
 const driving = {
   tones: ROOTS,
-  // In a meter with no part written or made: a root to every pulse, as the drummer's cells are one to a pulse.
-  otherMeters: "pulses",
   // E3: an octave over the highest root, where a pop folds down if it would pass it.
   ceiling: 52,
   // Each eighth sounds for 0.85 of its eighth (ST-rock-13).
@@ -98,7 +96,6 @@ export const rockBass: BassStyle = {
         tones: [{ bars: [["R"]] }],
         figures: { hold: "song", options: [{ weight: 1, grid: "x----- ------" }] },
         followsKick: true,
-        otherMeters: "downbeat",
         ceiling: 52,
         length: { note: 0.95, long: 0.95, short: 0.95, gap: 12 },
         velocity: { arrival: 98, strong: 92, weak: 92, off: 86, restrike: 86, approach: 84 },
@@ -129,7 +126,6 @@ export const rockBass: BassStyle = {
           options: [{ weight: 1, grid: "x----- ------ ------ ------" }],
         },
         followsKick: true,
-        otherMeters: "downbeat",
         ceiling: 52,
         length: { note: 0.95, long: 0.95, short: 0.95, gap: 24 },
         velocity: { arrival: 98, strong: 92, weak: 92, off: 86, restrike: 86, approach: 84 },
@@ -172,7 +168,6 @@ export const rockBass: BassStyle = {
       tones: [{ bars: [["R"]] }],
       figures: { hold: "song", options: [{ weight: 1, grid: "x... .... .... ...." }] },
       followsKick: true,
-      otherMeters: "downbeat",
       ceiling: 52,
       // 95% of the gap to the next note: the gap counts whatever the figure's rests say.
       length: { note: 0.95, long: 0.95, short: 0.95, gap: 16 },

@@ -30,10 +30,8 @@ const HOT: Figure[] = [
 ];
 
 const pump = (options: Figure[], gap: number): Line => ({
-  // In a meter with no part written or made, a root on every pulse (ST-disco-03).
   tones: [{ bars: [["R"]] }],
   figures: { hold: "section", options },
-  otherMeters: "pulses",
   // An octave over the highest root: the pump's top is always there.
   ceiling: 52,
   // Bouncing: each note 80% of the gap to the next, the gap counted as two sixteenths at most,
