@@ -1289,5 +1289,5 @@ Of #2375, with `out/six-four-written/` up (disco's four-chord song, its dominant
 > sounds good, go ahead and merge. thanks!
 
 - **Merged as `248fa1fa`.** The property's narrowing (a kick the style wrote in the middle pulse of a group of three) is passed with it.
-- **A word to merge, and maybe an ear**: "sounds good" may be of the clips or of the plan; he named no clip and answered neither question in its own words (disco's kick on every beat with the chords silent on 2 and 5; country's bass as built). No ear case is recorded for it.
+- **By ear**: asked whether "sounds good" was of the clips, he said: "i listened to the changes from 2354". Taken as #2374: #2354 is the critic's pump detector and has nothing to play, and this page was the one up. He named no clip and answered neither question in its own words (disco's kick on every beat with the chords silent on 2 and 5; country's bass as built).
 - **Left as they are, from the ear review**: disco's chords, a made part, strike nothing on beats 2 and 5 under the kick now there; quiet, disco's kick on 1 is at full weight over a soft floor, as the made bar had it and four does not; its fills in 6/4 are a beat at most; country's bass in 6/4 has no walk into a change or home, as in every meter but four.
