@@ -8,7 +8,7 @@
 // Reading the rhythms: sixteen sixteenths to the bar, grouped by beat. `x`
 // strikes a note, `-` holds it, `.` is silence.
 
-import type { SoloStyle, Way } from "@ensemble/engine";
+import type { SoloStyle, SoloTime, Way } from "@ensemble/engine";
 
 const NEW: Way = { name: "statement", make: "new", oneRhythm: false };
 const NEW_RIFFED: Way = { name: "statement", make: "new", oneRhythm: true };
@@ -30,7 +30,124 @@ const ELSE = {
   lift: 0,
 } satisfies Way;
 
+// ── in twelve and in six ────────────────────────────────────────────────────
+// The notes give country no rhythms; in four they are rock's (ST-rock-22), and here they are
+// rock's said in pulses, as rock wrote them for its ballad: a quarter note of four is a pulse
+// held (`x-----`), its eighths the pulse and its last eighth (`x---x-`), and the busy level's
+// sixteenths are the triplet (`x-x-x-`). Nothing is quicker than an eighth. Written, not made
+// (#2343): the part made from four's rhythms takes beats 1 and 3 of each for a bar of six,
+// and in these rhythms the motion is on beat 2, so the line in six came out a third thinner
+// than it had been (2.2 notes a bar where the fit had 3.5).
+const SPARSE_SHAPES = [
+  { weight: 4.3, bars: "L E R R" },
+  { weight: 4.3, bars: "R L E R" },
+  { weight: 3.6, bars: "E R L E" },
+  { weight: 2.4, bars: "L L E R" },
+];
+const MEDIUM_SHAPES = [
+  { weight: 6, bars: "L L E R" },
+  { weight: 3.6, bars: "E R L E" },
+  { weight: 2, bars: "L E L E" },
+];
+const BUSY_SHAPES = [
+  { weight: 4, bars: "L L L E" },
+  { weight: 4.8, bars: "L L E R" },
+  { weight: 2, bars: "L E L E" },
+];
+
+const countrySoloInTwelve: SoloTime = {
+  levels: [
+    {
+      name: "sparse",
+      notesPerBar: 1.6,
+      span: 6,
+      cells: [
+        "x----- ------ x----- ------",
+        "x----- ----x- x----- ------",
+        "...... x----- x----- ------",
+        "x----- x----- ------ ......",
+      ],
+      shapes: SPARSE_SHAPES,
+    },
+    {
+      name: "medium",
+      notesPerBar: 3.5,
+      span: 9,
+      cells: [
+        "x---x- x----- x----- ------",
+        "x----- x---x- x----- x-----",
+        "....x- x---x- x----- ------",
+        "x---x- x---x- x----- ------",
+      ],
+      shapes: MEDIUM_SHAPES,
+    },
+    {
+      // The triplet at the peak, where four has its sixteenth bursts.
+      name: "busy",
+      notesPerBar: 6,
+      span: 12,
+      cells: [
+        "x---x- x-x-x- x---x- x-----",
+        "x-x-x- x---x- x----- ------",
+        "x---x- x---x- x---x- x---x-",
+        "x---x- x-x-x- x---x- x-x-x-",
+      ],
+      shapes: BUSY_SHAPES,
+    },
+  ],
+  // Each lands on a long note and leaves the last pulse unstruck.
+  endings: [
+    "x----- ------ ------ ------",
+    "x---x- x----- ------ ------",
+    "x----- x----- ------ ------",
+    "....x- x---x- ------ ------",
+  ],
+  // As in four, said in pulses: the last eighth, three eighths up into the one, and from the
+  // medium level two pulses.
+  pickups: [
+    { weight: 1, cell: "....x-" },
+    { weight: 2, cell: "x-x-x-" },
+    { weight: 1, cell: "....x- x-x-x-", levels: ["medium", "busy"] },
+  ],
+  peak: "x----- ------ ...... ......",
+};
+
+// A bar of one strong pulse and one answering it. An ending lands in the first pulse and
+// leaves the second unstruck; a pickup is a pulse at most.
+const countrySoloInSix: SoloTime = {
+  levels: [
+    {
+      name: "sparse",
+      notesPerBar: 1.6,
+      span: 6,
+      cells: ["x----- x-----", "x----- ----x-", "...... x-----", "x----- ------"],
+      shapes: SPARSE_SHAPES,
+    },
+    {
+      name: "medium",
+      notesPerBar: 3.5,
+      span: 9,
+      cells: ["x---x- x-----", "x----- x---x-", "....x- x-----", "x---x- x---x-"],
+      shapes: MEDIUM_SHAPES,
+    },
+    {
+      name: "busy",
+      notesPerBar: 6,
+      span: 12,
+      cells: ["x---x- x-x-x-", "x-x-x- x---x-", "x---x- x---x-", "x-x-x- x-----"],
+      shapes: BUSY_SHAPES,
+    },
+  ],
+  endings: ["x----- ------", "x---x- ------", "....x- ------"],
+  pickups: [
+    { weight: 1, cell: "....x-" },
+    { weight: 2, cell: "x-x-x-" },
+  ],
+  peak: "x----- ----..",
+};
+
 export const countrySolo: SoloStyle = {
+  meters: { "12/8": countrySoloInTwelve, "6/8": countrySoloInSix },
   instrument: "clean-guitar",
   lift: 0,
 

@@ -214,9 +214,14 @@ there it has played a stand-in: the bass holds the root, and the chords strike o
 pulse. On the branch it plays a part made from its own 4/4: the bass plays root and
 fifth, and the chords play the chick on the backbeat. The drums' time is the same stroke
 for stroke; only their fills differ. No other style changes. Nothing here is merged.</p>
+<p>The soloist has rhythms written for 6/8 and 12/8 now (rock's, said in dotted pulses, as
+country's 4/4 rhythms are rock's). In 6/8 it plays fewer notes than the stand-in did:
+over 30 takes 1.54 a second against 2.05, where its 4/4 is 1.83. The stand-in played
+straight sixteenths across the dotted beat; the written part plays nothing quicker than
+an eighth.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
-<li>Is country in 6/8 and 12/8 better made than as it was?</li>
+<li>Is country in 6/8 and 12/8 better made than as it was? Is the soloist in 6/8 enough?</li>
 <li>In 6/8 the bass's fifth is sometimes the root of the next chord (C going to G). As
 first built it was traded for a half step under the new root; I kept the fifth, as
 country plays it in 4/4. The last clip has both: which is right?</li>
