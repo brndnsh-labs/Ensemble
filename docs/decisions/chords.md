@@ -174,3 +174,13 @@ On `out/made-held/` (neo-soul in 7/8 as 2+2+3 and as 2+3+2 and in 5/4, and jazz'
 
 - **Passes; #2362 is closed.** He spoke of the Rhodes; jazz's "charleston, held" in 5/4 (2+3) was on the page and he did not name it apart.
 - **Too thick: not to his ear, and not ruled out.** Nothing is changed for it. If a later page of a made meter reads as heavy in the chords, this rule is the first place to look.
+
+## an answer rings on where a stab would leave half a long bar empty (2026-11-30, #2366)
+
+Left from #2362: in 7/4 and 9/4, which a chart can ask for and the band is not offered, neo-soul's Rhodes was silent for half the bar or more in some bars under a soloist (16 and 33 of 2,172 bars of one chord, its own charts on two seeds at three levels).
+
+- **The cause is the answer, not the made book.** Under a soloist the hand answers a breath with a stab, an eighth long, on the first free "and" (CH-71). One hand: the stab cuts the chord ringing under it. In four the bar is nearly over by then; in a long bar the breath comes early, and after the stab there was nothing: `1 (2.5 beats), 3& (half a beat)`, and four beats of a bar of seven empty (`neosoul-four-chord-d` in 7/4, seed 1, quiet, bar 26).
+- **The rule**: where the style's hand rings on (`listening.ringsOn`, neo-soul's alone) and the stab would leave half the bar or more empty before the next strike, the answer takes the place of the chord it cut and sounds to where that chord was written to (`answer` in `players/chords/converse.ts`). It is the rule he passed for a strike laid out under the line (#2358), said of an answer. A stab that leaves less than half the bar is a stab still: every answer in four is as it was.
+- **The property first** (failing in 7/4): "the Rhodes leans back, it does not go silent" asks 7/4 and 9/4 under a soloist, and 6/4 under one on more charts.
+- **What moves** (neo-soul only; 10,720 takes hashed seat by seat before and after, every meter the band is offered, 7/4 and 9/4, held at three levels and on the arc): the chords in 7/4 (137 of 750 takes) and 9/4 (170), and in 6/4 36 of 750, every one held quiet under a soloist, where a pad on 1 and a stab on the "and" of 3 left three beats, half the bar as written and a hair under it as sounded, so the property had not seen it: `1 (2.5), 3& (0.5)` is `1 (2.5), 3& (2.8)`. Nothing in 4/4, 3/4, 6/8, 12/8, 5/4 or 7/8.
+- **No page**: of 1,400 ordinary takes with a soloist (neo-soul's seven charts as a jam and as a song, twenty seeds, five offered meters) none changes. The 6/4 change is reached only with the band held quiet under a soloist, which a jam's arc does not do and the audition renderer cannot hold. It is in the direction of his words on the made book, "rhodes sounds better held"; said to him, not heard.

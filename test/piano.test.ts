@@ -16,6 +16,7 @@ import {
   onAnd,
   PICKED,
   PPQ,
+  parseMeter,
   pitchClass,
   pulseStarts,
   pulseTicks,
@@ -894,7 +895,7 @@ test(
 );
 
 test(
-  "neo-soul: the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in every meter the band is offered, written or made for it (5/4 and 7/8 in each grouping, and 6/4), soloist or not, it is never silent for half the bar or more on end",
+  "neo-soul: the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in every meter the band is offered, written or made for it (5/4 and 7/8 in each grouping, and 6/4), soloist or not, and under a soloist in 7/4 and 9/4, long bars a chart can ask for, it is never silent for half the bar or more on end",
   only("neosoul"),
   () => {
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;
@@ -906,6 +907,32 @@ test(
       ...heldTakes(neosoul, "6/8", true),
       ...heldInThree(neosoul, undefined, true),
       ...madeTakes(neosoul),
+      // A long bar: an answer in the soloist's breath comes early in it, and a stab there
+      // left the rest of the bar empty (#2366). In 6/4 too, on more charts than the made
+      // takes hold.
+      ...["6/4", "7/4", "9/4"].flatMap((name) =>
+        ownCharts(neosoul)
+          .filter((chart) => chart.meter === "4/4")
+          .slice(0, name === "6/4" ? 4 : 2)
+          .flatMap((chart) =>
+            [0.3, 0.55, 0.85].flatMap((energy) =>
+              (FULL ? [1, 2] : [1]).map((seed) =>
+                takeOf({
+                  style: neosoul,
+                  chart: { ...chart, meter: name },
+                  options: {
+                    mode: "jam",
+                    passes: 2,
+                    solo: true,
+                    energy,
+                    seed,
+                    meter: parseMeter(name)!,
+                  },
+                }),
+              ),
+            ),
+          ),
+      ),
     ];
     for (const { chart, options, take } of played) {
       const byBar = strikesByBar(take);
@@ -934,6 +961,9 @@ test(
       // The made meters, where a figure was a chord and then rest (#2362).
       ["5/4 alone", 30],
       ["7/8 alone", 30],
+      ["6/4 under a soloist", 150],
+      ["7/4 under a soloist", 100],
+      ["9/4 under a soloist", 100],
     ] as const)
       assert.ok((met.get(kind) ?? 0) > enough(floor), `only ${met.get(kind) ?? 0} bars ${kind}`);
   },
