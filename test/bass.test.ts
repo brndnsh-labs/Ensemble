@@ -513,7 +513,8 @@ test(
   only("country"),
   () => {
     const country = STYLES.find((style) => style.id === "country")!;
-    let [bars, kept] = [0, 0];
+    let kept = 0;
+    const bars = new Map<string, number>();
     const played = ["6/4", "6/8", "12/8"].flatMap((name) => {
       const meter = parseMeter(name)!;
       return ownCharts(country)
@@ -549,7 +550,7 @@ test(
             (chordTones(c.quality).find((tone) => tone.role === "fifth")?.interval ?? 7)) %
           12;
         const other = standsOn !== pitchClass(c.root) ? pitchClass(c.root) : fifth;
-        bars++;
+        bars.set(chart.meter, (bars.get(chart.meter) ?? 0) + 1);
         assert.deepEqual(
           on.map((note) => note.tick - bar.start),
           [0, bar.ticks / 2],
@@ -565,7 +566,11 @@ test(
         if (next && pitchClass(next.bass ?? next.root) === other && other !== standsOn) kept++;
       }
     }
-    assert.ok(bars > enough(4500), `only ${bars} bars of one chord in six-four, six and twelve`);
+    for (const meter of ["6/4", "6/8", "12/8"])
+      assert.ok(
+        (bars.get(meter) ?? 0) > enough(1500),
+        `only ${bars.get(meter) ?? 0} bars of one chord in ${meter}`,
+      );
     assert.ok(kept > enough(150), `only ${kept} fifths that are the root of the chord coming`);
   },
 );

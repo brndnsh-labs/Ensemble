@@ -286,9 +286,11 @@ export const MADE_SHAPES: readonly string[] = [
 ];
 
 /**
- * The shapes a style's made part is held to: those; 6/4 where the style has not written it
- * (every style but jazz; #2343), whose two groups of three are told as 5/4's and 7/8's are; and
- * six-eight and twelve-eight where it has written neither (country).
+ * The shapes a style's made part is held to: those; 6/4 where the style has not written its
+ * band the bar (every style but jazz; #2343), whose two groups of three are told as 5/4's and
+ * 7/8's are; and six-eight and twelve-eight where it has written neither (country). A style
+ * that has written one seat a bar is still here, its other seats' parts being made: country's
+ * bass and disco's drums in 6/4 (#2374), country's soloist in six and twelve.
  */
 export const madeShapesOf = (style: StylePack): readonly string[] => [
   ...MADE_SHAPES,

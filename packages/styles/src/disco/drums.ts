@@ -340,8 +340,8 @@ const discoDrumsInSixFour: DrumTime = {
   // The sticks count two groups of three: loud on 1, plain on 4, soft between.
   countIn: [1.2, 0.5, 0.5, 1, 0.5, 0.5],
   fills: {
-    // ST-disco-08, a beat at most: the bark at a phrase's end below hot, a beat hot and into
-    // a section at every level.
+    // ST-disco-08 kept to a beat, as a bar with a shape to tell keeps its fills: the bark at a
+    // phrase's end below hot, a beat hot and into a section at every level.
     length: {
       phrase: { low: 2, mid: 2, high: 4 },
       section: { low: 4, mid: 4, high: 4 },
