@@ -14,10 +14,12 @@
 // on the bar's marks.
 
 import type { Meter } from "../../chart/types.ts";
+import { LEVELS } from "../../perform/grid.ts";
 import type { Cut, Symbols } from "../../style/cut.ts";
 import { cutLine, cutTail, partIn } from "../../style/cut.ts";
 import type { PerTier, Tier } from "../../style/types.ts";
 import { shapesFor } from "./fill.ts";
+import { TAKEN } from "./groove.ts";
 import type { DrumVoice } from "./kit.ts";
 import type {
   DrumFills,
@@ -64,7 +66,7 @@ const COUNT_IN = { one: 1.2, mark: 1, between: 0.5 } as const;
 
 /**
  * What the drummer has for a bar of a meter: the part the style wrote for it, else the one
- * made from what it wrote; nothing in a meter the band still fits its 4/4 bar to.
+ * made from what it wrote (nothing in 4/4, which is the style itself).
  */
 export function drumTimeIn(drums: DrumStyle, meter: Meter): DrumTime | undefined {
   return partIn("drums", drums, drums.meters, meter, (cut) => derived(drums, cut));
@@ -129,6 +131,18 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
           if (!cymbals.has(voice))
             for (const pulse of cut.pulses)
               if (pulse.weak) line.fill(".", pulse.start, pulse.start + pulse.steps);
+          // In a bar of dotted pulses made from quarters the time is on the eighths (DR-10): a
+          // stroke the beat had on its second or its last sixteenth has no place in the pulse,
+          // as it had none on the fit. A train's carpet of sixteenths is the pulse and its lope.
+          // But a stroke taken off the beat and played a sixteenth late (`-X`, a displaced
+          // backbeat) is played on the pulse, which has no sixteenth to be late by, or the
+          // beat would be lost with it (HI-38), as the fit kept it.
+          for (const pulse of cut.pulses) {
+            if (pulse.make !== "lope") continue;
+            const late = line[pulse.start + 1]!;
+            if (line[pulse.start] === TAKEN && late in LEVELS) line[pulse.start] = late;
+            for (let at = pulse.start + 1; at < pulse.start + pulse.steps; at += 2) line[at] = ".";
+          }
           lines[voice] = line.join("");
         }
         return { ...option, lines: lines as Lines };

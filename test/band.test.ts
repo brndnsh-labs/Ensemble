@@ -37,6 +37,7 @@ import {
   STEP,
   seconds,
   secondsAt,
+  shapeToTell,
   strongPulses,
   styleIn,
   TEMPO_STEP,
@@ -2016,8 +2017,12 @@ test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth:
 test("the soloist has as much to play in a meter no style has written as where its style wrote. Its pace: a level asks for as many notes in a bar of four there (a level's notes a bar are for a bar of four, and a bar of another length is asked for as many as its length makes it), so a bar of 7/8 is not asked for less than seven eighths of a bar of 4/4, nor a bar of 5/4 for more than five quarters of one. Its pickups: every one the style wrote is there, one too long for the bar by its end and not left out, so a line in 7/8 does not come in cold where the same line in 4/4 is led into", () => {
   let [levels, pickups] = [0, 0];
   for (const style of STYLES) {
-    // Three too: the soloist's part there is made, or jazz's written (#2342).
+    // Three too: the soloist's part there is made, or jazz's written (#2342). Not six and
+    // twelve where the soloist wrote them and the band did not (country, #2343): a bar of two
+    // pulses has no room for a pickup of two, and its written six leaves that one out.
     for (const shape of [...madeShapesOf(style), "3/4"]) {
+      if (shape !== "3/4" && (style.solo.meters as Record<string, unknown> | undefined)?.[shape])
+        continue;
       const made = (
         styleIn(style, parseMeter(shape)!).solo.meters as Record<
           string,
@@ -2066,6 +2071,8 @@ test("in a bar whose shape has to be told (more than one group, or pulses of two
         layer.options.some((option) => /^[^.\-\s]/.test(option.lines.kick ?? ".")),
       );
     for (const { chart, take } of madeTakes(style)) {
+      // Country's six and twelve are made and have no shape to tell: equal pulses, one group.
+      if (!shapeToTell(parseMeter(chart.meter)!)) continue;
       const say = (bar: PlanBar, what: string) =>
         `${style.id} ${chart.file} in ${chart.meter} bar ${bar.index}: ${what}`;
       const harmony = harmonyOf(take);
