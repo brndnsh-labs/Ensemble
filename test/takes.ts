@@ -90,7 +90,7 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
  */
 const FITTED: readonly string[] = ["3/4"];
 
-/** A take in a meter the band makes its part for: not 4/4, not one its style wrote, not one it still fits. */
+/** A take in a meter the band makes its part for and is held to a made bar's rules in: not 4/4, not one its style wrote, not three. */
 export const made = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
   !written(jam) && !FITTED.includes(jam.chart.meter);
 

@@ -873,9 +873,9 @@ test("a button ending is the whole band's: where the bass plays the short last h
 // ── a fitted meter ──────────────────────────────────────────────────────────
 
 /**
- * A take in a meter its style's drummer has no part written for, and the band makes none for:
- * the bar is fitted from 4/4's. Three is among them still (`FITTED` in `takes.ts`): its drums
- * are made, and are held to what the fit was held to.
+ * A take held to what a bar fitted from 4/4's was held to. No bar is fitted any more (#2343);
+ * three is the one meter left here (`FITTED` in `takes.ts`): its drums are made, and are the
+ * fit's stroke for stroke in every style but reggae.
  */
 const fitted = (jam: Pick<Jam, "style" | "chart">) =>
   jam.chart.meter !== "4/4" &&
