@@ -1281,3 +1281,13 @@ Two made parts in 6/4 were not what their style plays. Asked for a recommendatio
 - **A rule narrowed, by this word**: "in the middle pulse of a group of three the drummer keeps the time going and plays nothing else" still holds every piece of the kit in every made take but one: a kick the style has written there. Disco's six-four kick is the only stroke it lets go (the review counted: no other style's drums are written for a bar the rule reads).
 - **No engine change**, and no scorecard moves (no baseline holds a style in 6/4).
 - **The other two recommendations change nothing**: country's six-eight bass keeps its fifth where it is the root of the chord coming, and its six-eight soloist stays at the written rhythms' pace.
+
+## his word on the two parts written for 6/4 (2026-11-30, #2374)
+
+Of #2375, with `out/six-four-written/` up (disco's four-chord song, its dominant vamp and the four-chord song under its soloist, and country's two-seven song, each made and written; eight clips), his words:
+
+> sounds good, go ahead and merge. thanks!
+
+- **Merged as `248fa1fa`.** The property's narrowing (a kick the style wrote in the middle pulse of a group of three) is passed with it.
+- **A word to merge, and maybe an ear**: "sounds good" may be of the clips or of the plan; he named no clip and answered neither question in its own words (disco's kick on every beat with the chords silent on 2 and 5; country's bass as built). No ear case is recorded for it.
+- **Left as they are, from the ear review**: disco's chords, a made part, strike nothing on beats 2 and 5 under the kick now there; quiet, disco's kick on 1 is at full weight over a soft floor, as the made bar had it and four does not; its fills in 6/4 are a beat at most; country's bass in 6/4 has no walk into a change or home, as in every meter but four.
