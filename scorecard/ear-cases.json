@@ -1133,6 +1133,19 @@
       "seat": "band",
       "styles": [],
       "heard": "out/six-four-rest/: seed 1 in 6/4, 40 seconds at most: disco's four-chord song, acoustic's four-chord song and country's two-seven song from the top, each on the fit (0821a471) and made, the shape told (the branch that merged as 2bdc182c); country again with its bass written root on 1 and fifth on 4 (a hand edit, not built); and the blues' twelve-bar under its soloist, the solo from its top, on the fit and made. Nine clips."
+    },
+    {
+      "id": "six-four-written-pass",
+      "date": "2026-11-30",
+      "words": "sounds good, go ahead and merge. thanks!\n\ni listened to the changes from 2354",
+      "source": "docs/decisions/meters.md: his word on the two parts written for 6/4 (2026-11-30, #2374)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "c8b95754",
+      "doubt": "Two messages: the word to merge, then, asked whether it was by ear, that he had listened. He wrote 2354, taken as #2374: #2354 is the critic's pump detector and has nothing to play. He named no clip and answered neither of the page's questions in its own words (disco's kick on every beat with the chords silent on beats 2 and 5; country's bass as built). No style is named because no baseline holds these styles in 6/4, so this pass vouches for no measure.",
+      "seat": "band",
+      "styles": [],
+      "heard": "out/six-four-written/: seed 1 in 6/4, 40 seconds at most: disco's four-chord song and its dominant vamp from the top and the four-chord song under its soloist, the solo from its top, each with the drums made (e9abb12d; the kick on 1, 3, 4 and 6) and written (the branch that merged as 248fa1fa; the kick on every beat); and country's two-seven song from the top with its bass made and written, root on 1 and fifth on 4. Eight clips."
     }
   ],
   "leftOut": [
