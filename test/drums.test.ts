@@ -217,14 +217,33 @@ test(
 // ── disco ───────────────────────────────────────────────────────────────────
 
 const disco = STYLES.find((style) => style.id === "disco");
-/** Disco where it plays its own parts, and in six and in twelve held at each of its levels. */
+/**
+ * Disco where it plays its own parts, in six and in twelve held at each of its levels, and in
+ * six-four, where its drummer has a part written (#2374): its own 4/4 charts read into it, held.
+ */
 const discoPlayed = (): Jam[] => [
   ...takes(itsOwn("disco")),
-  ...(disco ? [...heldTakes(disco, "12/8"), ...heldTakes(disco, "6/8")] : []),
+  ...(disco
+    ? [
+        ...heldTakes(disco, "12/8"),
+        ...heldTakes(disco, "6/8"),
+        ...ownCharts(disco)
+          .filter((chart) => chart.meter === "4/4")
+          .flatMap((chart) =>
+            [0.3, 0.55, 0.85].map((energy) =>
+              takeOf({
+                style: disco,
+                chart: { ...chart, meter: "6/4" },
+                options: { mode: "jam", passes: 2, energy, seed: 1, meter: parseMeter("6/4")! },
+              }),
+            ),
+          ),
+      ]
+    : []),
 ];
 
 test(
-  'disco: four on the floor: the kick is on every pulse of every bar at every level (every beat in four, each of the dotted quarters in six and twelve), straight through every fill; from the working level up the open hat barks on every "and" (in six and twelve each pulse\'s last eighth) wherever no fill takes the hand, and when the band is quiet it never opens',
+  'disco: four on the floor: the kick is on every pulse of every bar at every level (every beat in four and in six-four, each of the dotted quarters in six and twelve), straight through every fill; from the working level up the open hat barks on every "and" (in six and twelve each pulse\'s last eighth) wherever no fill takes the hand, and when the band is quiet it never opens; and in six-four, two groups of three, the backbeat is one a group, on 3 and 6 (ST-disco-04)',
   only("disco"),
   () => {
     let bars = 0;
@@ -251,10 +270,21 @@ test(
             assert.ok(strikes(kit, "openHat", and), `${where}: no open hat on step ${and}`);
           }
         }
+        if (chart.meter === "6/4" && !bar.fill) {
+          const backbeat = pulses.filter((pulse) =>
+            ["snare", "crossStick"].some((voice) => strikes(kit, voice, pulse)),
+          );
+          assert.deepEqual(
+            backbeat.map((pulse) => pulse / 4 + 1),
+            [3, 6],
+            `${where}: the backbeat is not on 3 and 6`,
+          );
+        }
       }
     }
     assert.ok(bars > enough(2000), `only ${bars} bars`);
     assert.ok(fills > enough(200), `only ${fills} bars with a fill`);
+    assert.ok((meters.get("6/4") ?? 0) > 100, `only ${meters.get("6/4") ?? 0} bars of 6/4`);
     for (const meter of ["12/8", "6/8"])
       if (LIBRARY.some((chart) => chart.meter === meter))
         assert.ok(
