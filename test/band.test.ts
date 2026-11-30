@@ -58,6 +58,7 @@ import {
   heldTakes,
   LIBRARY,
   MADE_SHAPES,
+  madeShapesOf,
   madeTakes,
   notesOf,
   only,
@@ -71,11 +72,11 @@ import {
   takes,
 } from "./takes.ts";
 
-test("every style that ships is sound data, and so is the part made for each seat in a meter it has not written: in 5/4 and 7/8, in each of their groupings, every style has a part for all four seats and each is what a written one must be; and in three, where a seat's part is made, it is too", () => {
+test("every style that ships is sound data, and so is the part made for each seat in a meter it has not written: in 5/4 and 7/8, in each of their groupings, and in 6/4 where it has not written it, every style has a part for all four seats and each is what a written one must be; and in three, where a seat's part is made, it is too", () => {
   for (const style of STYLES) {
     assert.deepEqual(validateStyle(style), [], style.id);
     assert.deepEqual(validateStyle(styleIn(style, parseMeter("3/4")!)), [], `${style.id} in 3/4`);
-    for (const shape of MADE_SHAPES) {
+    for (const shape of madeShapesOf(style)) {
       const made = styleIn(style, parseMeter(shape)!);
       for (const seat of ["drums", "bass", "chords", "solo"] as const)
         assert.ok(
@@ -1960,7 +1961,7 @@ test("in a bar of uneven pulses the eighth is steady through the long beat: a pi
 test("a fill, a turn and a pickup start on a pulse or are the bar's last eighth: in the part made for a meter, every fill the drummer has and every length asked of one, every turn of the bass and every pickup of the soloist is as long as the bar's last pulse or its last two (and so on), or an eighth or less; and in a bar whose shape has to be told no fill is longer than the last pulse, so the downbeat's kick is never lost to one", () => {
   let figures = 0;
   for (const style of STYLES) {
-    for (const shape of MADE_SHAPES) {
+    for (const shape of madeShapesOf(style)) {
       const meter = parseMeter(shape)!;
       const made = styleIn(style, meter);
       const where = `${style.id} in ${shape}`;
@@ -2016,7 +2017,7 @@ test("the soloist has as much to play in a meter no style has written as where i
   let [levels, pickups] = [0, 0];
   for (const style of STYLES) {
     // Three too: the soloist's part there is made, or jazz's written (#2342).
-    for (const shape of [...MADE_SHAPES, "3/4"]) {
+    for (const shape of [...madeShapesOf(style), "3/4"]) {
       const made = (
         styleIn(style, parseMeter(shape)!).solo.meters as Record<
           string,

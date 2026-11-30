@@ -894,7 +894,7 @@ test(
 );
 
 test(
-  "neo-soul: the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in every meter the band is offered, written or made for it (5/4 and 7/8 in each grouping), soloist or not, it is never silent for half the bar or more on end",
+  "neo-soul: the Rhodes leans back, it does not go silent: in a bar of one chord it plays in, in every meter the band is offered, written or made for it (5/4 and 7/8 in each grouping, and 6/4), soloist or not, it is never silent for half the bar or more on end",
   only("neosoul"),
   () => {
     const neosoul = STYLES.find((style) => style.id === "neosoul")!;

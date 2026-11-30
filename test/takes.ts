@@ -83,15 +83,13 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
 /**
  * The meters a seat with nothing written still fits its 4/4 bar to, as the band has been heard
  * in them. In every other meter a seat that has written nothing plays a part made from the one
- * it wrote (docs/decisions/meters.md, "every style in every meter"). They come off the fit a
- * seat at a time: in three the drums' part is made (#2342), and is the fit's stroke for stroke
- * in every style but reggae, which has its drop again; so what is asked of a fitted bar of
- * drums is still asked of a bar of three. The bass's is made there too, in the styles that
- * have not written their three (funk, rock and disco; the other six have), and the chords' in
- * every style but jazz and country, which wrote theirs; and the soloist's in every style but
- * jazz, which wrote its waltz.
+ * it wrote (docs/decisions/meters.md, "every style in every meter"). Three is listed though
+ * every seat's part there is made (#2342): its drums are the fit's stroke for stroke in every
+ * style but reggae, which has its drop again, and a waltz's bar has no shape to tell, so what
+ * is asked of a fitted bar is still asked of a bar of three. 6/4 is not (#2343): its two
+ * groups of three are told, and it is held to what a made bar is held to.
  */
-const FITTED: readonly string[] = ["3/4", "6/8", "12/8", "6/4"];
+const FITTED: readonly string[] = ["3/4", "6/8", "12/8"];
 
 /** A take in a meter the band makes its part for: not 4/4, not one its style wrote, not one it still fits. */
 export const made = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
@@ -294,6 +292,13 @@ export const MADE_SHAPES: readonly string[] = [
 ];
 
 /**
+ * The shapes a style's made part is held to: those, and 6/4 where the style has not written it
+ * (every style but jazz; #2343), whose two groups of three are told as 5/4's and 7/8's are.
+ */
+export const madeShapesOf = (style: StylePack): readonly string[] =>
+  (WRITTEN[style.id] ?? []).includes("6/4") ? MADE_SHAPES : [...MADE_SHAPES, "6/4"];
+
+/**
  * A style in each of the made shapes: the first of its own 4/4 charts that reads in the shape,
  * as a jam of three passes with the soloist, on seed 1; the full run adds seed 2 and the chart
  * as a song.
@@ -306,9 +311,9 @@ export function madeTakes(style: StylePack): Jam[] {
         { mode: "song", seed: 1 },
       ]
     : [{ mode: "jam", passes: 3, solo: true, seed: 1 }];
-  return MADE_SHAPES.flatMap((name) => {
+  return madeShapesOf(style).flatMap((name) => {
     const meter = parseMeter(name);
-    if (!meter) throw new Error(`MADE_SHAPES: no meter ${name}`);
+    if (!meter) throw new Error(`madeShapesOf: no meter ${name}`);
     const chart = ownCharts(style).find(
       (one) => one.meter === "4/4" && fits(parse(one.text).chart, meter).ok,
     );

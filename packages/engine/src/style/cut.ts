@@ -80,19 +80,18 @@ export interface Cut {
 /** A seat of the band, as its part for a meter is asked for. */
 export type MadeSeat = "drums" | "bass" | "chords" | "solo";
 
-const EVERY = ["4/4", "3/4", "6/8", "12/8", "6/4"] as const;
-
 /**
  * The meters in which a seat with nothing written is not given a made part yet: it plays its
- * fit there, as it has been heard to. They come off a seat at a time, each heard (the design's
- * section 5: three, then 6/4 and the dotted bars). Every seat plays its made part in three
- * (#2342). 4/4 is the style itself.
+ * fit there, as it has been heard to. They come off a seat at a time or the band at once, each
+ * heard (the design's section 5): three is off for every seat (#2342), and 6/4 (#2343). The
+ * dotted bars are left, where only country has written nothing. 4/4 is the style itself.
  */
+const ON_THE_FIT: ReadonlySet<string> = new Set(["4/4", "6/8", "12/8"]);
 const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
-  drums: new Set(EVERY.filter((name) => name !== "3/4")),
-  bass: new Set(EVERY.filter((name) => name !== "3/4")),
-  chords: new Set(EVERY.filter((name) => name !== "3/4")),
-  solo: new Set(EVERY.filter((name) => name !== "3/4")),
+  drums: ON_THE_FIT,
+  bass: ON_THE_FIT,
+  chords: ON_THE_FIT,
+  solo: ON_THE_FIT,
 };
 
 /**
