@@ -801,7 +801,7 @@ function realiseLead(world: World, lead: PassPickup, bar: PlanBar): SoloNote[] {
     low: lead.first,
     high: lead.first,
     top: lead.first,
-    displace: displaceOf(world.solo, bar.meter),
+    displace: displaceOf(bar.meter),
   };
   const phrase: Phrase = {
     kind: "pickup",

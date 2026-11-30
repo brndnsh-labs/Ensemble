@@ -1,7 +1,8 @@
 // The plain rhythm: a pad. One strike where each chord arrives, held most of
 // the way to the next strike, so what is heard is the voicing and how it
-// moves, with no rhythm in the way. It is what a meter with no book written
-// or made plays (CH-54), and what a style with no rhythm book plays everywhere.
+// moves, with no rhythm in the way. It is what a style with no rhythm book
+// plays, in every meter (a voicing audition, `scripts/pads.ts`). A style with
+// a book comps from it in every meter, written or made (#2343).
 
 import type { ChartChord } from "../../chart/types.ts";
 import type { Arrival } from "../../perform/harmony.ts";

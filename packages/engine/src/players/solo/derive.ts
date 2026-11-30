@@ -7,7 +7,12 @@
 // the barline in whole pulses, one too long for the bar by its end. Each is
 // asked what `validate.ts` asks of a written one, and one that fails is left
 // out; a list left empty keeps the written one, whose front the line then
-// takes. How many notes a level asks for is left as written (#2346).
+// takes (`spotsOf`). That is the one part of a made meter still played from
+// four's bar (the census of #2343, every meter a chart can write): the endings
+// in 1/4, 1/8, 2/8 and 3/8, and there the top note's bar too, in every style,
+// and reggae's endings in 1/2, 2/4, 4/8 and 5/8 (either grouping); a level's
+// rhythms are made in every meter. How many notes a level asks for is left as
+// written (#2346).
 
 import type { Meter } from "../../chart/types.ts";
 import { cells } from "../../perform/grid.ts";
@@ -25,10 +30,10 @@ const SYMBOLS: Symbols = {
 
 /**
  * What the soloist has for a bar of a meter: the rhythms the style wrote for it, else the ones
- * made from what it wrote; nothing in a meter the line still takes the front of a 4/4 rhythm in.
+ * made from what it wrote; nothing in 4/4, which is the style itself.
  */
 export function soloTimeIn(solo: SoloStyle, meter: Meter): SoloTime | undefined {
-  return partIn("solo", solo, solo.meters, meter, (cut) => derived(solo, cut));
+  return partIn(solo, solo.meters, meter, (cut) => derived(solo, cut));
 }
 
 function derived(solo: SoloStyle, cut: Cut): SoloTime {

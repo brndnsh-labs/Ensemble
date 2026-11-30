@@ -28,8 +28,6 @@ import type {
 } from "./style.ts";
 import { figureProblems } from "./validate.ts";
 
-const TIERS: readonly Tier[] = ["low", "mid", "high"];
-
 /** A hand's symbols to the cut, and which of its strokes leave a chord ringing (a scratch does not). */
 interface HandSymbols extends Symbols {
   readonly rings: (symbol: string) => boolean;
@@ -153,17 +151,16 @@ function cutGridOf(
 
 /**
  * The rhythm book the hand comps from in a bar of a meter: the one the style wrote for it, else
- * the one made from what it wrote; nothing in a meter the band still plays its plain rhythm in,
- * or where the style has no book to make one from.
+ * the one made from what it wrote; nothing in 4/4, which is the style itself, or where the style
+ * has no book to make one from (it plays the pad, `plain.ts`).
  */
 export function rhythmBookIn(chords: ChordStyle, meter: Meter): RhythmBook | undefined {
-  return partIn("chords", chords, chords.meters, meter, (cut) => derived(chords, cut));
+  return partIn(chords, chords.meters, meter, (cut) => derived(chords, cut));
 }
 
 function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
   const source = cut.source === "12/8" ? chords.meters?.["12/8"] : chords.rhythm;
   if (!source) return undefined;
-  let plainTiers = 0;
 
   const tierIn = (tier: Tier, written: RhythmTier): RhythmTier => {
     const articulation = fitArticulation(written.articulation, cut);
@@ -236,7 +233,6 @@ function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
       answers,
     };
     if (!usable) {
-      plainTiers++;
       return { ...withoutTwoBars(base), figures: [plainFigure(chords, cut)], answers: [] };
     }
     return twoBars ? { ...base, figures, twoBars } : { ...withoutTwoBars(base), figures };
@@ -247,7 +243,7 @@ function derived(chords: ChordStyle, cut: Cut): RhythmBook | undefined {
     mid: tierIn("mid", source.tiers.mid),
     high: tierIn("high", source.tiers.high),
   };
-  return plainTiers === TIERS.length ? undefined : { ...source, tiers };
+  return { ...source, tiers };
 }
 
 function withoutTwoBars<T extends { readonly twoBars?: unknown }>(tier: T): Omit<T, "twoBars"> {

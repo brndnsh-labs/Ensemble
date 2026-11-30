@@ -56,11 +56,11 @@ export interface When {
   readonly changeAhead?: boolean;
   /**
    * Only in bars of these meters, by name as a chart writes them (`"4/4"`). A
-   * part written for 4/4 is also what a bar of any meter it has not been
-   * written for is fitted from, a beat to a pulse; a figure that is four's own
+   * part written for 4/4 is also what the part for any meter it has not been
+   * written for is made from, a beat to a pulse; a figure that is four's own
    * (a train's eighths on the snare, two to every beat, are every eighth of a
-   * bar of twelve) names four, and a fitted bar plays the layers that name no
-   * meter (DR-10, DR-59).
+   * bar of twelve) names four, and a made part has only the layers that name no
+   * meter or name its own (DR-10, DR-59).
    */
   readonly meters?: readonly MeterName[];
 }
@@ -96,8 +96,7 @@ export interface GrooveLayer {
    * would is played instead. The draw is not made again. A stroke written where
    * the piece already strikes, at another level, changes nothing; one that turns
    * a snare into a ghost or a ghost into a snare does (DR-02). It is heard in the
-   * bar as played: in a meter fitted from 4/4, after the fit, which can drop the
-   * stroke a turn adds; where no option would be heard, the layer plays nothing.
+   * bar as played; where no option would be heard, the layer plays nothing.
    */
   readonly audible?: boolean;
   readonly options: readonly GrooveOption[];
@@ -190,7 +189,8 @@ export interface DrumStyle extends DrumTime {
   /**
    * The same three things written for a bar of another meter, by the meter's
    * name as a chart writes it: `"12/8"`, `"6/4"`. A bar of a meter written
-   * here is played from it as it stands; any other is fitted from the 4/4 bar.
+   * here is played from it as it stands; any other but 4/4 from the part made from the 4/4
+   * one (`derive.ts`).
    */
   readonly meters?: Readonly<Partial<Record<MeterName, DrumTime>>>;
   /**

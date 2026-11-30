@@ -113,10 +113,8 @@ const THREE_LINES = [
 ] as const;
 
 const line = (tier: 0 | 1 | 2, list: Written = LINES): Line => ({
-  // In a meter with no part written or made, the root on each pulse with the fifth leading on (ST-neosoul-05).
   tones: [{ bars: [["R", "5"]] }],
   figures: lines(tier, list),
-  otherMeters: "pulses",
   // An octave over the highest root.
   ceiling: 53,
   // Warm, not punchy: 92% of the written hold (ST-neosoul-16).

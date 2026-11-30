@@ -72,9 +72,7 @@ const PICKUP: Figure = { name: "pickup", weight: 2, grid: "..57", under: true };
 const OCTAVES: Figure = { name: "octaves", weight: 1, grid: "R.8. R.8." };
 
 const touch = {
-  // With no figure to read (a meter with no part written or made): the root on the downbeat, and the kick.
   tones: [{ bars: [["R"]] }],
-  otherMeters: "downbeat",
   // E3: an octave over the highest root. A pop that would pass it folds down (ST-funk-19).
   ceiling: 52,
   // A root wherever the drummer's kick plays and the riff is silent (BA-13, BA-39).

@@ -88,19 +88,17 @@ export interface Slot {
   /** The solo's one top note may be this high and no higher (SO-07). */
   readonly top: number;
   /**
-   * How far, in ticks, an idea is moved "a pulse" late and early here. In a bar the soloist has
-   * rhythms for (written, or made for the meter), late is the bar's first pulse and early its
-   * last, so the downbeat goes to a pulse either way; where the line takes the front of a 4/4
-   * rhythm, the first pulse both ways.
+   * How far, in ticks, an idea is moved "a pulse" late and early here: late is the bar's first
+   * pulse and early its last, so the downbeat goes to a pulse either way (in 4/4 a beat both
+   * ways).
    */
   readonly displace: { readonly late: number; readonly early: number };
 }
 
 /** `Slot.displace` for a phrase in bars of this meter. */
-export function displaceOf(solo: SoloStyle, meter: Meter): Slot["displace"] {
+export function displaceOf(meter: Meter): Slot["displace"] {
   const pulses = pulseTicks(meter);
-  const own = soloTimeIn(solo, meter) !== undefined;
-  return { late: pulses[0]!, early: own ? pulses.at(-1)! : pulses[0]! };
+  return { late: pulses[0]!, early: pulses.at(-1)! };
 }
 
 const inMeter = new WeakMap<SoloStyle, Map<string, SoloStyle>>();
@@ -108,7 +106,7 @@ const inMeter = new WeakMap<SoloStyle, Map<string, SoloStyle>>();
 /**
  * The soloist's style as it is in a bar of a meter: with what it has written
  * for that meter, or what is made for it, in place of its 4/4 rhythms; as it
- * stands where it has neither.
+ * stands in 4/4.
  */
 export function soloIn(solo: SoloStyle, meter: Meter): SoloStyle {
   const written = soloTimeIn(solo, meter);
@@ -456,7 +454,7 @@ function slotsOf(plan: Plan, solo: SoloStyle, instrument: SoloInstrument): Slot[
       low: Math.round(low),
       high: Math.round(high),
       top,
-      displace: displaceOf(solo, bars[0]!.meter),
+      displace: displaceOf(bars[0]!.meter),
     });
   });
   return slots;

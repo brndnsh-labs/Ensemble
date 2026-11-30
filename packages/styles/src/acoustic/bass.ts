@@ -25,11 +25,8 @@ const ROOT_AND_FIFTH = ["root and fifth", 2, "R--- ---- 5--- ----"] as const;
 
 /** How much of the gap to the next note a note fills, and one figure set, make a tier. */
 const line = (length: number, options: Line["figures"]): Line => ({
-  // In any other meter: the root on the first pulse, held (ST-acoustic-04; the fifth on a
-  // strong pulse above quiet is not played).
   tones: [{ bars: [["R"]] }],
   figures: options,
-  otherMeters: "downbeat",
   // A3: the top of the instrument. Nothing here climbs: a fifth is under its root or a fifth over.
   ceiling: 57,
   length: { note: length, long: length, short: length },

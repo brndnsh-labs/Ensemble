@@ -18,7 +18,7 @@ const FOUR_FOUR = { beats: 4, unit: 4 } as const;
 export function validateDrumStyle(drums: DrumStyle): string[] {
   const problems: string[] = [];
   for (const name of drums.timekeepers) voiceOf(name, "timekeepers", problems);
-  // The part for four plays in 4/4 and in every meter no part is written for (fitted).
+  // The part for four plays in 4/4, and the part for every meter no part is written for is made from it.
   const written = new Set(Object.keys(drums.meters ?? {}));
   problems.push(
     ...validateTime(drums, FOUR_FOUR, (names) =>

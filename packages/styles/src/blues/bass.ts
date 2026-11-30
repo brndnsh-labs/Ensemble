@@ -210,7 +210,6 @@ const walks: BassStyle["walks"] = {
 };
 
 const boxTouch = {
-  otherMeters: "pulses",
   // The top of the box: G3, an octave over the highest root. A tone that would pass it is
   // played an octave down.
   ceiling: 55,
@@ -230,7 +229,6 @@ const boxTouch = {
 // a beat. Quiet, it is in two: the bass note and its fifth, a half bar each.
 
 const slowTouch = {
-  otherMeters: "pulses",
   ceiling: 55,
   // A slow note is held: nearly its whole beat, and the long half of a lope to its pickup.
   length: { note: 0.9, long: 0.95, short: 0.6 },
@@ -330,8 +328,6 @@ export const bluesBass: BassStyle = {
     low: {
       tones: [{ when: { slash: true }, bars: [["R", "R"]] }, { bars: [["R", "5"]] }],
       figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- x--- ----" }] },
-      // Where no part can be made there is no room for a two-feel: one root a bar.
-      otherMeters: "downbeat",
       ceiling: 45,
       length: { note: 0.92, long: 0.92, short: 0.4 },
       velocity: { arrival: 98, strong: 88, weak: 88, restrike: 70, approach: 84 },
@@ -366,7 +362,6 @@ export const bluesBass: BassStyle = {
       low: {
         tones: [{ bars: [["R"]] }],
         figures: { hold: "song", options: [{ weight: 1, grid: "x--- ---- ----" }] },
-        otherMeters: "downbeat",
         ceiling: 45,
         length: { note: 0.92, long: 0.92, short: 0.4 },
         velocity: { arrival: 98, strong: 88, weak: 88, restrike: 70, approach: 84 },
@@ -400,7 +395,6 @@ export const bluesBass: BassStyle = {
           hold: "song",
           options: [{ weight: 1, grid: "x----- ------ x----- ------" }],
         },
-        otherMeters: "downbeat",
         ceiling: 45,
         length: { note: 0.92, long: 0.92, short: 0.4 },
         velocity: { arrival: 98, strong: 88, weak: 88, restrike: 70, approach: 84 },
@@ -431,7 +425,6 @@ export const bluesBass: BassStyle = {
       low: {
         tones: [{ when: { slash: true }, bars: [["R"]] }, { bars: [["R"], ["5"]] }],
         figures: { hold: "song", options: [{ weight: 1, grid: "x----- ------" }] },
-        otherMeters: "downbeat",
         ceiling: 45,
         length: { note: 0.92, long: 0.92, short: 0.4 },
         velocity: { arrival: 98, strong: 88, weak: 88, restrike: 70, approach: 84 },

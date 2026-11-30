@@ -15,8 +15,8 @@ import type { StylePack } from "./types.ts";
 /**
  * The style as the band plays it in a meter: each seat's part for the meter filed under the
  * meter's name, its own where it wrote one and the made one where it did not. The style itself
- * in 4/4, and a seat is left as it is where nothing is made for it (a meter the band still fits
- * its 4/4 bar to, or a seat with nothing to make a part from).
+ * in 4/4, and a seat is left as it is where nothing is made for it (a seat with nothing to make a
+ * part from: the chords of a style with no rhythm book).
  */
 export function styleIn(style: StylePack, meter: Meter): StylePack {
   const name = meterName(meter);

@@ -316,7 +316,7 @@ export const neosoulChords: ChordStyle = {
   // The left hand may reach down to C3 (ST-neosoul-20); the top of the spread aimed at C5, so
   // Dm9 sits F3 to D5 and Cmaj9 C3 to D5.
   register: { floor: 48, ceiling: 79, target: 72, reach: 4 },
-  // A meter with no book written or made: the keyboard strikes each pulse and holds (ST-neosoul-05).
+  // Where a tier of a book made for a meter is left with no figure: the keyboard strikes each pulse and holds (ST-neosoul-05).
   plain: { length: 0.95, pulse: true, velocity: { beat: 72, offbeat: 80, restrike: 64 } },
   rhythm,
   // The Rhodes does not lean over a barline: a chord that arrives with a new bar is struck in

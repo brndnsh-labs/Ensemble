@@ -69,7 +69,7 @@ const COUNT_IN = { one: 1.2, mark: 1, between: 0.5 } as const;
  * made from what it wrote (nothing in 4/4, which is the style itself).
  */
 export function drumTimeIn(drums: DrumStyle, meter: Meter): DrumTime | undefined {
-  return partIn("drums", drums, drums.meters, meter, (cut) => derived(drums, cut));
+  return partIn(drums, drums.meters, meter, (cut) => derived(drums, cut));
 }
 
 function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
@@ -89,7 +89,7 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
       // every choice the layer has, plays on the refuge pulse: reggae's drop, written on the
       // beat a bar of three leaves out, at every level. A piece the layer plays in a beat the
       // bar takes in one choice, or leaves out of another altogether, rests in the choice the
-      // bar takes nothing of, as on the fit: a comping stroke or a turn's kick is not owed a
+      // bar takes nothing of: a comping stroke or a turn's kick is not owed a
       // place, and moved it lands where the style keeps the snare off (jazz's hat foot in a
       // waltz).
       const weighted = layer.options.filter((option) => option.weight > 0);
@@ -132,11 +132,11 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
             for (const pulse of cut.pulses)
               if (pulse.weak) line.fill(".", pulse.start, pulse.start + pulse.steps);
           // In a bar of dotted pulses made from quarters the time is on the eighths (DR-10): a
-          // stroke the beat had on its second or its last sixteenth has no place in the pulse,
-          // as it had none on the fit. A train's carpet of sixteenths is the pulse and its lope.
+          // stroke the beat had on its second or its last sixteenth has no place in the pulse.
+          // A train's carpet of sixteenths is the pulse and its lope.
           // But a stroke taken off the beat and played a sixteenth late (`-X`, a displaced
           // backbeat) is played on the pulse, which has no sixteenth to be late by, or the
-          // beat would be lost with it (HI-38), as the fit kept it.
+          // beat would be lost with it (HI-38).
           for (const pulse of cut.pulses) {
             if (pulse.make !== "lope") continue;
             const late = line[pulse.start + 1]!;
