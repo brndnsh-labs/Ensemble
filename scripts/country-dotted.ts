@@ -218,7 +218,8 @@ for stroke; only their fills differ. No other style changes. Nothing here is mer
 country's 4/4 rhythms are rock's). In 6/8 it plays fewer notes than the stand-in did:
 over 30 takes 1.54 a second against 2.05, where its 4/4 is 1.83. The stand-in played
 straight sixteenths across the dotted beat; the written part plays nothing quicker than
-an eighth.</p>
+an eighth. In 12/8 the pace is the same over 30 takes (1.20 a second against 1.16),
+though the take here has fewer notes than it had.</p>
 <p><b>What this page asks you:</b></p>
 <ol>
 <li>Is country in 6/8 and 12/8 better made than as it was? Is the soloist in 6/8 enough?</li>
