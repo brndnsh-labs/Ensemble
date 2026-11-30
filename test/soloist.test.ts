@@ -13,6 +13,7 @@ import {
   displacedPhrases,
   isCompound,
   MEASURES,
+  middlePulses,
   onPulse,
   PPQ,
   parse,
@@ -35,6 +36,7 @@ import {
   type Jam,
   type JamSpec,
   LIBRARY,
+  made,
   notesOf,
   only,
   ownCharts,
@@ -2160,6 +2162,13 @@ test("under a solo the piano leaves the soloist its note: a voice held on the so
       if (style.chords.listening === null && bar.ending) return;
       // One hand: a strike sounds until the next one, and is judged inside its own bar.
       const ends = Math.min(strike.ends, strikes[i + 1]?.sounds ?? Infinity, bar.start + bar.ticks);
+      // In a meter it makes its part for, one stroke is not short: where the bar's shape is
+      // told the hand strikes nothing new in the middle pulse of a group of three, and the
+      // stroke before is held through it (#2343). That stroke is the bar's shape, not the comp.
+      const through = middlePulses(bar.meter).some(
+        (middle) => strike.sounds < bar.start + middle && ends > bar.start + middle,
+      );
+      if (style.chords.listening === null && made({ style, chart }) && through) return;
       under++;
       for (const pitch of strike.pitches.slice(1)) {
         const shared = solo
