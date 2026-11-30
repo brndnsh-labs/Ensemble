@@ -140,7 +140,11 @@ export function layOut(
  * - not in the phrase's last eighth, where the soloist may be coming back in on
  *   the next downbeat and the phrase cannot yet hear it.
  *
- * The stab is an eighth long at most, at the style's written level.
+ * The stab is an eighth long at most, at the style's written level. One hand: it cuts the
+ * chord ringing under it. Where the style's hand rings on and that would leave half the bar or
+ * more empty after it (a long bar, the breath early in it), the stab takes the chord's place
+ * and sounds to where the chord it cut was written to: the hand leans back, it does not go
+ * silent.
  */
 export function answer(
   strikes: readonly Strike[],
@@ -166,7 +170,23 @@ export function answer(
       placed.push(stab);
     }
   }
-  return [...lifted, ...stabs].sort((a, b) => a.tick - b.tick);
+  const all = [...lifted, ...stabs].sort((a, b) => a.tick - b.tick);
+  if (!listening.ringsOn || stabs.length === 0) return all;
+  return all.map((strike, i): Strike => {
+    if (!stabs.includes(strike)) return strike;
+    const bar = bars.find((one) => one.index === strike.bar);
+    const cut = all
+      .slice(0, i)
+      .findLast((one) => one.bar === strike.bar && one.arrival.index === strike.arrival.index);
+    if (!bar || !cut || cut.muted) return strike;
+    const after = all[i + 1];
+    const next = after && after.bar === strike.bar ? after.tick : bar.start + bar.ticks;
+    const until = Math.min(cut.tick + cut.duration, next);
+    const empty = next - (strike.tick + strike.duration);
+    return empty * 2 >= bar.ticks && until > strike.tick + strike.duration
+      ? { ...strike, duration: until - strike.tick }
+      : strike;
+  });
 }
 
 function stabIn(
