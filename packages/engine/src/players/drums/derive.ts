@@ -129,6 +129,13 @@ function derived(drums: DrumStyle, cut: Cut): DrumTime | undefined {
           if (!cymbals.has(voice))
             for (const pulse of cut.pulses)
               if (pulse.weak) line.fill(".", pulse.start, pulse.start + pulse.steps);
+          // In a bar of dotted pulses made from quarters the time is on the eighths (DR-10): a
+          // stroke the beat had on its second or its last sixteenth has no place in the pulse,
+          // as it had none on the fit. A train's carpet of sixteenths is the pulse and its lope.
+          for (const pulse of cut.pulses)
+            if (pulse.make === "lope")
+              for (let at = pulse.start + 1; at < pulse.start + pulse.steps; at += 2)
+                line[at] = ".";
           lines[voice] = line.join("");
         }
         return { ...option, lines: lines as Lines };

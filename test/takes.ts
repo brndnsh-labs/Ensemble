@@ -81,15 +81,14 @@ export const written = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
   jam.chart.meter === "4/4" || (WRITTEN[jam.style.id] ?? []).includes(jam.chart.meter);
 
 /**
- * The meters a seat with nothing written still fits its 4/4 bar to, as the band has been heard
- * in them. In every other meter a seat that has written nothing plays a part made from the one
- * it wrote (docs/decisions/meters.md, "every style in every meter"). Three is listed though
- * every seat's part there is made (#2342): its drums are the fit's stroke for stroke in every
- * style but reggae, which has its drop again, and a waltz's bar has no shape to tell, so what
- * is asked of a fitted bar is still asked of a bar of three. 6/4 is not (#2343): its two
- * groups of three are told, and it is held to what a made bar is held to.
+ * The meters whose takes are still held to what a fitted bar was held to. No seat fits its 4/4
+ * bar to a meter any more: a seat that has written nothing plays a part made from the one it
+ * wrote (docs/decisions/meters.md, "every style in every meter"). Three is listed because its
+ * made drums are the fit's stroke for stroke in every style but reggae, which has its drop
+ * again, and a waltz's bar has no shape to tell (#2342). 6/4 is not: its two groups of three
+ * are told. Nor are six-eight and twelve-eight, which only country has not written (#2343).
  */
-const FITTED: readonly string[] = ["3/4", "6/8", "12/8"];
+const FITTED: readonly string[] = ["3/4"];
 
 /** A take in a meter the band makes its part for: not 4/4, not one its style wrote, not one it still fits. */
 export const made = (jam: Pick<JamSpec, "style" | "chart">): boolean =>
@@ -292,11 +291,14 @@ export const MADE_SHAPES: readonly string[] = [
 ];
 
 /**
- * The shapes a style's made part is held to: those, and 6/4 where the style has not written it
- * (every style but jazz; #2343), whose two groups of three are told as 5/4's and 7/8's are.
+ * The shapes a style's made part is held to: those; 6/4 where the style has not written it
+ * (every style but jazz; #2343), whose two groups of three are told as 5/4's and 7/8's are; and
+ * six-eight and twelve-eight where it has written neither (country).
  */
-export const madeShapesOf = (style: StylePack): readonly string[] =>
-  (WRITTEN[style.id] ?? []).includes("6/4") ? MADE_SHAPES : [...MADE_SHAPES, "6/4"];
+export const madeShapesOf = (style: StylePack): readonly string[] => [
+  ...MADE_SHAPES,
+  ...["6/4", "6/8", "12/8"].filter((name) => !(WRITTEN[style.id] ?? []).includes(name)),
+];
 
 /**
  * A style in each of the made shapes: the first of its own 4/4 charts that reads in the shape,

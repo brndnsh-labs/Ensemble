@@ -81,12 +81,12 @@ export interface Cut {
 export type MadeSeat = "drums" | "bass" | "chords" | "solo";
 
 /**
- * The meters in which a seat with nothing written is not given a made part yet: it plays its
- * fit there, as it has been heard to. They come off a seat at a time or the band at once, each
- * heard (the design's section 5): three is off for every seat (#2342), and 6/4 (#2343). The
- * dotted bars are left, where only country has written nothing. 4/4 is the style itself.
+ * The meters in which a seat with nothing written is not given a made part: none is left. They
+ * came off a seat at a time or the band at once, each heard (the design's section 5): three
+ * (#2342), 6/4, and the dotted bars, where only country had written nothing (#2343). 4/4 is
+ * the style itself.
  */
-const ON_THE_FIT: ReadonlySet<string> = new Set(["4/4", "6/8", "12/8"]);
+const ON_THE_FIT: ReadonlySet<string> = new Set(["4/4"]);
 const FITTED: Readonly<Record<MadeSeat, ReadonlySet<string>>> = {
   drums: ON_THE_FIT,
   bass: ON_THE_FIT,

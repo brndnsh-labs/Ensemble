@@ -37,6 +37,7 @@ import {
   STEP,
   seconds,
   secondsAt,
+  shapeToTell,
   strongPulses,
   styleIn,
   TEMPO_STEP,
@@ -2066,6 +2067,8 @@ test("in a bar whose shape has to be told (more than one group, or pulses of two
         layer.options.some((option) => /^[^.\-\s]/.test(option.lines.kick ?? ".")),
       );
     for (const { chart, take } of madeTakes(style)) {
+      // Country's six and twelve are made and have no shape to tell: equal pulses, one group.
+      if (!shapeToTell(parseMeter(chart.meter)!)) continue;
       const say = (bar: PlanBar, what: string) =>
         `${style.id} ${chart.file} in ${chart.meter} bar ${bar.index}: ${what}`;
       const harmony = harmonyOf(take);
