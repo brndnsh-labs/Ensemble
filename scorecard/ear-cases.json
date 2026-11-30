@@ -1120,6 +1120,19 @@
       "seat": "band",
       "styles": [],
       "heard": "out/six-four-study/: the blues' twelve-bar, rock's three-chord song, funk's one-chord vamp, neo-soul's four-chord song and reggae's three-chord song in 6/4 on seed 1, the top of the take, each three ways: A the fit (main at 0821a471), B the made part with the bar's shape told as 5/4 and 7/8 are, C the made part with the shape not told, as three is. Fifteen clips; chose B."
+    },
+    {
+      "id": "six-four-made-pass",
+      "date": "2026-11-30",
+      "words": "listened to the 6/4 page - go ahead and merge\n\nseems like the made parts are consistently better than the old fits",
+      "source": "docs/decisions/meters.md: his ear on 6/4 in the styles not yet heard (2026-11-30, #2343)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "91074272",
+      "doubt": "'Seems like', and of the made parts in general: he named no style and no clip, and did not speak of disco's kick leaving beats 2 and 5 apart, though the page asked him to listen hardest there. He did not answer the page's second question (country's bass as made or written root on 1 and fifth on 4), so it stands as made. Taken as his ear on this page and not on country's six and twelve, whose page was up and which he did not say he had played. No style is named because no baseline holds these styles in 6/4, so this pass vouches for no measure.",
+      "seat": "band",
+      "styles": [],
+      "heard": "out/six-four-rest/: seed 1 in 6/4, 40 seconds at most: disco's four-chord song, acoustic's four-chord song and country's two-seven song from the top, each on the fit (0821a471) and made, the shape told (the branch that merged as 2bdc182c); country again with its bass written root on 1 and fifth on 4 (a hand edit, not built); and the blues' twelve-bar under its soloist, the solo from its top, on the fit and made. Nine clips."
     }
   ],
   "leftOut": [
