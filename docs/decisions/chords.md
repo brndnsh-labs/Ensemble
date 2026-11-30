@@ -153,4 +153,24 @@ Found writing #2358's property: alone in 7/8 neo-soul's Rhodes struck the One, r
 - **Why jazz's figure had a strike to leave out**: in 5/4 (2+3) the pulses take beats 1, 2, 3, 2 and 4 of the written bar, so the middle pulse of the three played beat 2's `..X-` again, a second strike of the chord already held. Left out, the hold after it had become rest.
 - **Let go from a hold, not a stab** (the code review): a stab that has rung its length and is followed by rest was never held, and a strike left out after it does not make it so. No book has the case today.
 - **The property** is #2358's, its meters widened: in a bar of one chord it plays in, in every meter the band is offered, written or made for it, soloist or not, neo-soul's Rhodes is never silent for half the bar or more on end, with neo-soul's own takes in the five made shapes and a floor on bars of 5/4 and 7/8. Committed first, failing on the take above.
-- **Left, and filed**: in 7/4 and 9/4 (3+3+3), which the band is not offered, the Rhodes still goes silent for half a bar in some bars (248 and 303 over about 1,200 takes each, the same on main): another cause, not read yet.
+- **Left, and filed**: in 7/4 and 9/4 (3+3+3), which the band is not offered, the Rhodes still goes silent for half a bar in some bars (248 and 303 over about 1,200 takes each, the same on main): another cause, not read yet (#2366).
+
+## his ear on neo-soul's chord inside the bar and under a soloist (2026-11-29, #2356, #2358)
+
+On `out/neosoul-land/` (four takes on seed 1, the bars of two chords in 4/4, 6/8 and 12/8, the tie beside the landing) and `out/neosoul-rings-on/` (four takes with a soloist in 4/4, 3/4 and 12/8, the chord before a strike laid out stopping beside ringing on), heard with the soloist's page in three (`docs/decisions/meters.md`), one verdict for the three, his words:
+
+> listened to all three pages - i think these are ready to merge
+
+- **Both pass.** #2356 and #2357 (merged as `23a7ac0a`) and #2358 (`35dc868a`) had merged on green before he listened; the issues are closed on these words.
+- **He did not speak of either page's second question**: whether in 6/8 he misses the strike an eighth after the second pulse, and whether the chord that rings on ever crowds the soloist. Both stand as built. The barline in six and twelve still plays its "e" as written.
+- **ST-neosoul-36 is no longer how this band plays**, nor ST-neosoul-35 since he chose no lean; the notes say so under each.
+- **Neo-soul's scorecard is accepted as he heard it** (#2365, merged as `49ee672b` on "go ahead and merge", 2026-11-30): `chords.changes-anticipated` 3% to 0%, `chords.held` in target 83% to 89%, `chords.answers-louder` 77% to 81%.
+
+## his ear on the held chord in 5/4 and 7/8 (2026-11-30, #2362)
+
+On `out/made-held/` (neo-soul in 7/8 as 2+2+3 and as 2+3+2 and in 5/4, and jazz's two-five-one in 5/4 as 2+3, each on main before #2367 and as merged in `0821a471`; eight clips), asked whether the Rhodes is better held than going silent and whether the held chord is ever too thick against the bass and drums, his words:
+
+> rhodes sounds better held. i don't think it's too thick, but i can understand the concern
+
+- **Passes; #2362 is closed.** He spoke of the Rhodes; jazz's "charleston, held" in 5/4 (2+3) was on the page and he did not name it apart.
+- **Too thick: not to his ear, and not ruled out.** Nothing is changed for it. If a later page of a made meter reads as heavy in the chords, this rule is the first place to look.

@@ -1177,3 +1177,23 @@ The fourth seat, and the last. In three the soloist no longer takes the front of
 
 The page is `out/three-solo/` (`scripts/three-solo.ts`): the soloist on the fit and as it plays now, the jazz waltz he passed first.
 
+## his ear on the soloist in three (2026-11-29, #2342)
+
+On `out/three-solo/` (six takes in 3/4, the whole solo, 45 seconds at most: the jazz waltz on seeds 1 and 4, acoustic's folk waltz, country's two-seven song, the blues' twelve-bar and rock's three-chord song, each on the fit and as merged in `14cc4689`; twelve clips), heard with two pages of neo-soul's Rhodes (`docs/decisions/chords.md`), one verdict for the three, his words:
+
+> listened to all three pages - i think these are ready to merge
+
+- **The soloist in three passes, and with it all four seats: #2342 is closed.** No seat plays the fit in three.
+- **He did not speak of the page's second question** (whether any style is thinner, or stuck on one rhythm, in a way that bothers him), nor of country's seven bars on one rhythm apart. They stand as built.
+- **Jazz's and acoustic's scorecards are accepted as he heard them** (#2365, merged as `49ee672b` on "go ahead and merge", 2026-11-30).
+
+## his ear on 6/4 off the fit: the made part, its shape told (2026-11-30, #2343)
+
+A study, before anything was built to merge. On `out/six-four-study/` (the blues' twelve-bar, rock's three-chord song, funk's one-chord vamp, neo-soul's four-chord song and reggae's three-chord song in 6/4 on seed 1, each three ways: A the fit as on main, B the made part with the bar's shape told as 5/4 and 7/8 are, C the made part with the shape not told, as three is; fifteen clips), asked whether the made part is better than the fit and whether B or C, his words:
+
+> seems like B is generally sounding best
+
+- **6/4 goes off the fit onto the made part, and its shape is told**: two groups of three, one chord figure a level, nothing struck new in the middle pulse of a group. `shapeToTell` stays as it reads 6/4 today; C was a hand edit and is not built.
+- **"Generally"**: said of five styles at once, no clip named. By the count B and C differed mostly in the chords (C struck half again to twice as often: the blues 1.08 strikes a pulse against 0.64, neo-soul 0.74 against 0.41); the drums measured the same three ways.
+- **Left to build** (#2343): the two properties that fail with 6/4 off the fit (the drums' turn in five styles; one chord pushed and then struck again), then country's 6/8 and 12/8, then the four fallbacks deleted.
+

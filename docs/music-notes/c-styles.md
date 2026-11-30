@@ -857,7 +857,9 @@ Default lead is a clean electric guitar, behind a singer.
 ### Anticipation
 
 - ST-neosoul-35 `[style-data]` (solid) Rhodes over the barline: 10% low, 25% mid, 35% high, on a strike in the last eighth.
+  - This band, since 2026-11-29: no lean over the barline at any level, in any meter (docs/decisions/meters.md, "his ear on neo-soul's lean over the barline": "no lean sounds better, cleaner, and more musical"; `neosoul-rhodes-no-lean`).
 - ST-neosoul-36 `[style-data]` (solid) Rhodes mid-bar: a strike in the eighth before a change (the "a" of 2 before a chord on 3) always plays the new chord and ties over it.
+  - This band, since 2026-11-29: the chord is struck where it arrives, with the bass (`midBar: "land"`; docs/decisions/chords.md, "a chord inside the bar may land on its beat, and neo-soul's does"); Brandon passed it by ear on 2026-11-29 (`neosoul-land-pass`).
 - ST-neosoul-37 `[style-data]` (solid) Guitar over the barline: 0% low, 10% mid, 20% high. Mid-bar: the pair picked just before a change belongs to the new chord, and the line's next pick on the beat still plays (a picked line runs through the change).
 - ST-neosoul-38 `[style-data]` (solid) Kick on the "a" of 4 (the Dilla skip) anticipates the One at high energy. The bass's sixteenth pickup at phrase ends is the other push.
 
