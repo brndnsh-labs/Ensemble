@@ -41,9 +41,9 @@ import {
 
 // ── the bass line ───────────────────────────────────────────────────────────
 
-/** Every place the bass note of the harmony changes: where, and to which pitch class. */
-function bassChanges(take: Take): { tick: number; root: number }[] {
-  const changes: { tick: number; root: number }[] = [];
+/** Every place the bass note of the harmony changes: where, to which pitch class, and from which. */
+function bassChanges(take: Take): { tick: number; root: number; from: number }[] {
+  const changes: { tick: number; root: number; from: number }[] = [];
   let sounding = -1;
   for (const bar of take.plan.bars) {
     if (bar.kind !== "music") continue;
@@ -51,7 +51,7 @@ function bassChanges(take: Take): { tick: number; root: number }[] {
       if (span.tied) continue;
       const root = span.chord ? pitchClass(span.chord.bass ?? span.chord.root) : -1;
       if (root >= 0 && sounding >= 0 && root !== sounding) {
-        changes.push({ tick: bar.start + span.start, root });
+        changes.push({ tick: bar.start + span.start, root, from: sounding });
       }
       sounding = root;
     }
@@ -65,7 +65,7 @@ test("a lead-in resolves by step in actual pitch: a note a step from the next ro
     const bass = notesOf(take, "bass");
     const arrivalTicks = new Set(bassChanges(take).map((change) => change.tick));
     const changes = bassChanges(take);
-    for (const [at, change] of changes.entries()) {
+    for (const change of changes) {
       const landing = bass.find((note) => note.tick === change.tick);
       const before = bass.findLast((note) => note.tick < change.tick);
       if (!landing || !before || change.tick - before.tick > PPQ) continue;
@@ -81,9 +81,9 @@ test("a lead-in resolves by step in actual pitch: a note a step from the next ro
       // The root and the fifth of the chord being played are the line's own figure, not a way
       // into the next chord: a riff's fifth above its root, then a root a half step over it and
       // an octave down, is in a take Brandon passed (the neo-soul golden, F#2 over Bm9 into G1).
-      const over = changes[at - 1]?.root;
-      const figure =
-        over !== undefined && [0, 7].includes((before.pitch - over + 120) % 12) && byName !== 0;
+      // The chord being played is the one the change comes from: at a take's first change
+      // too, where a fifth before the barline is as much the figure as anywhere after.
+      const figure = [0, 7].includes((before.pitch - change.from + 120) % 12) && byName !== 0;
       if ((byName === 1 || byName === 2) && !figure) {
         leadIns++;
         const leap = Math.abs(before.pitch - landing.pitch);
