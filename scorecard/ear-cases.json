@@ -1055,6 +1055,71 @@
       "seat": "chords",
       "styles": [],
       "heard": "out/three-neosoul-restrike/: neo-soul's four-chord song in 3/4 on seeds 1, 10 and 8, the first pass and two bars of the second, no lean: the main working figure's re-strike on the 'and' of 2 (merged as fbf95b31) beside the 'a' of 2 (the branch that merged in #2360). Six clips."
+    },
+    {
+      "id": "neosoul-land-pass",
+      "date": "2026-11-29",
+      "words": "listened to all three pages - i think these are ready to merge",
+      "source": "docs/decisions/chords.md: his ear on neo-soul's chord inside the bar and under a soloist (2026-11-29, #2356, #2358)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "32a8ebfd",
+      "doubt": "One verdict for three pages (this one, out/neosoul-rings-on/ and out/three-solo/): he named no page, no clip and no meter apart, and 'ready to merge' was said of work that had already merged on green. He did not speak of the page's second question, whether in 6/8 he misses the strike an eighth after the second pulse. Neo-soul is named because its scorecard measures the change in four (chords.changes-anticipated 3% to 0%), accepted in 49ee672b before this was written down.",
+      "seat": "chords",
+      "styles": ["neosoul"],
+      "heard": "out/neosoul-land/: neo-soul on seed 1, no soloist, the bars of two chords and those around them: the song in B-flat (4/4, bars 13 to 21), the ballad (4/4, bars 1 to 12), the slow six (6/8, bars 13 to 25) and the ballad in twelve (12/8, bars 1 to 9), each with the second chord struck early and tied over (main before #2361) and landing on its beat (the branch that merged as 23a7ac0a). Eight clips."
+    },
+    {
+      "id": "neosoul-rings-on-pass",
+      "date": "2026-11-29",
+      "words": "listened to all three pages - i think these are ready to merge",
+      "source": "docs/decisions/chords.md: his ear on neo-soul's chord inside the bar and under a soloist (2026-11-29, #2356, #2358)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "32a8ebfd",
+      "doubt": "One verdict for three pages (this one, out/neosoul-land/ and out/three-solo/): he named no page and no clip apart. He did not speak of the page's second question, whether the chord that rings on ever crowds the soloist, which the ear review had raised (a rung-on chord on the soloist's own pitch at 34% of such strikes against 20% of the others); it stands unanswered. Neo-soul is named because its scorecard measures chords.held (in target 86% to 89%), accepted in 49ee672b before this was written down.",
+      "seat": "chords",
+      "styles": ["neosoul"],
+      "heard": "out/neosoul-rings-on/: neo-soul under a soloist, the soloist's first pass, 45 seconds at most: the song in B-flat under an alto sax (4/4, seed 2), the ballad under a clean guitar (4/4, seed 3), the song in B-flat in 3/4 under an alto sax (seed 1) and the ballad in twelve under a clean guitar (12/8, seed 1), each with the chord before a strike laid out stopping where it was written to (main before #2363) and ringing on (the branch that merged as 35dc868a). Eight clips."
+    },
+    {
+      "id": "three-solo-pass",
+      "date": "2026-11-29",
+      "words": "listened to all three pages - i think these are ready to merge",
+      "source": "docs/decisions/meters.md: his ear on the soloist in three (2026-11-29, #2342)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "32a8ebfd",
+      "doubt": "One verdict for three pages (this one and two of neo-soul's Rhodes): he named no page, no style and no clip apart. He did not speak of the page's second question, whether any style is thinner or stuck on one rhythm, nor of country's seven bars on one rhythm; the page said its six takes sit on the thin side. Jazz and acoustic are named because their baselines hold a waltz and moved inside tolerance, accepted in 49ee672b before this was written down; country, the blues and rock in three are in no baseline.",
+      "seat": "soloist",
+      "styles": ["jazz", "acoustic"],
+      "heard": "out/three-solo/: six takes in 3/4, the solo from its top, 45 seconds at most: the jazz waltz in F on seeds 1 and 4, acoustic's folk waltz, country's two-seven song, the blues' twelve-bar and rock's three-chord song (seed 1), each with the soloist on the fit (main before #2364) and on its made part, jazz's written (the branch that merged as 14cc4689). Twelve clips."
+    },
+    {
+      "id": "made-held-pass",
+      "date": "2026-11-30",
+      "words": "rhodes sounds better held. i don't think it's too thick, but i can understand the concern",
+      "source": "docs/decisions/chords.md: his ear on the held chord in 5/4 and 7/8 (2026-11-30, #2362)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "32a8ebfd",
+      "doubt": "Said of the Rhodes; jazz's held charleston in 5/4 (2+3) was on the page and he did not name it. 'I can understand the concern': too thick is not ruled out, only not heard. No style is named because no scorecard measures a made meter, so this pass vouches for no measure. He listened after the merge, to the chords as merged.",
+      "seat": "chords",
+      "styles": [],
+      "heard": "out/made-held/: neo-soul's four-chord song in 7/8 (2+2+3) and in 5/4 (3+2), its song in B-flat in 7/8 (2+3+2) and jazz's two-five-one in 5/4 (2+3), each on main before #2367 (the chord let go and silent to the next strike) and as merged in 0821a471 (held through). Eight clips."
+    },
+    {
+      "id": "six-four-told",
+      "date": "2026-11-30",
+      "words": "seems like B is generally sounding best",
+      "source": "docs/decisions/meters.md: his ear on 6/4 off the fit: the made part, its shape told (2026-11-30, #2343)",
+      "kind": "chose",
+      "medium": "notes",
+      "recorded": "32a8ebfd",
+      "doubt": "A study, not a build: B was the branch six-four-2343 at 13a77195, with two properties failing on it (the drums' turn in five styles; one chord pushed and then struck again), and C a tree edited by hand that belongs to no commit. 'Generally': said of five styles at once, no clip named, and the first question (is the made part better than the fit) is answered only by the choice. No style is named because no baseline holds these five in 6/4.",
+      "seat": "band",
+      "styles": [],
+      "heard": "out/six-four-study/: the blues' twelve-bar, rock's three-chord song, funk's one-chord vamp, neo-soul's four-chord song and reggae's three-chord song in 6/4 on seed 1, the top of the take, each three ways: A the fit (main at 0821a471), B the made part with the bar's shape told as 5/4 and 7/8 are, C the made part with the shape not told, as three is. Fifteen clips; chose B."
     }
   ],
   "leftOut": [
