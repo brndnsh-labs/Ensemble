@@ -44,13 +44,23 @@ const WALTZ = {
 } as const;
 
 /**
- * A tier: how long a note sounds. Quiet, the share of the half note it is
- * written as (BA-52: 92%). Louder, a share of a beat at most (`gap` 4): 55% at
- * the working level, 75% hot. A walking note sounds as long as the line's own.
+ * Six quarters (6/4), two groups of three: the boom on each, the root on 1 and the fifth on 4,
+ * the waltz twice in a bar. Made from four's bar it was one root in the first group and three
+ * notes in the second, which is how the bar is cut and nothing country plays (#2374).
  */
-const line = (length: number, gap?: number, waltz = false): Line => ({
-  tones: waltz ? waltzTones : tones,
-  figures: waltz ? WALTZ : BOOM,
+const SIX = {
+  hold: "song",
+  options: [{ name: "boom", weight: 1, grid: "x--- ---- ---- x--- ---- ----", under: true }],
+} as const;
+
+/**
+ * A tier: how long a note sounds. Quiet, the share of the note it is written as (BA-52: 92%
+ * of four's half note). Louder, a share of a beat at most (`gap` 4): 55% at the working
+ * level, 75% hot. A walking note sounds as long as the line's own.
+ */
+const line = (length: number, gap?: number, bar: "four" | "three" | "six" = "four"): Line => ({
+  tones: bar === "three" ? waltzTones : tones,
+  figures: bar === "three" ? WALTZ : bar === "six" ? SIX : BOOM,
   // A3: nothing climbs; a fifth is under its root or a fifth over, a walk two steps over it.
   ceiling: 57,
   length: { note: length, long: length, short: length, ...(gap !== undefined ? { gap } : {}) },
@@ -167,12 +177,18 @@ export const countryBass: BassStyle = {
     mid: line(0.55, 4),
     high: line(0.75, 4),
   },
-  // The waltz: quiet the boom rings through the bar, louder it is as short as in four.
+  // The waltz, and six-four: quiet the boom rings through the bar (in six, through its group
+  // of three), louder it is as short as in four.
   meters: {
     "3/4": {
-      low: line(0.92, undefined, true),
-      mid: line(0.55, 4, true),
-      high: line(0.75, 4, true),
+      low: line(0.92, undefined, "three"),
+      mid: line(0.55, 4, "three"),
+      high: line(0.75, 4, "three"),
+    },
+    "6/4": {
+      low: line(0.92, undefined, "six"),
+      mid: line(0.55, 4, "six"),
+      high: line(0.75, 4, "six"),
     },
   },
   leadIn,

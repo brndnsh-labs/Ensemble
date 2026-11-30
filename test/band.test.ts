@@ -2054,7 +2054,7 @@ test("the soloist has as much to play in a meter no style has written as where i
   assert.ok(pickups >= 10 * STYLES.length, `only ${pickups} pickups`);
 });
 
-test("in a bar whose shape has to be told (more than one group, or pulses of two lengths) the band says it the same way in every bar. One backbeat a group: in the middle pulse of a group of three the drummer keeps the time going (the cymbal, the shaker) and plays nothing else, and the chord hand, with the band to itself, strikes nothing new there but a chord that arrives, or the one coming an eighth before it. The bass marks the shape: wherever it strikes both on the bar's marks (the first pulse of each group; every pulse where they are of two lengths) and between them, before the bar's last pulse, its notes on the marks are the louder. The downbeat is kept: a kick on 1 of every bar of time, in every style whose own time has a kick there at that level, and a count-in that leans on the marks, its stick on 1 the loudest and a pulse between two marks softer than any mark", () => {
+test("in a bar whose shape has to be told (more than one group, or pulses of two lengths) the band says it the same way in every bar. One backbeat a group: in the middle pulse of a group of three the drummer keeps the time going (the cymbal, the shaker) and plays nothing else (where the style has written its drummer the bar, the part is its own: disco's kick is on every beat of six-four), and the chord hand, with the band to itself, strikes nothing new there but a chord that arrives, or the one coming an eighth before it. The bass marks the shape: wherever it strikes both on the bar's marks (the first pulse of each group; every pulse where they are of two lengths) and between them, before the bar's last pulse, its notes on the marks are the louder. The downbeat is kept: a kick on 1 of every bar of time, in every style whose own time has a kick there at that level, and a count-in that leans on the marks, its stick on 1 the loudest and a pulse between two marks softer than any mark", () => {
   let [middles, hands, marks, ones, counts] = [0, 0, 0, 0, 0];
   for (const style of STYLES) {
     const cymbals = new Set<string>([
@@ -2073,6 +2073,9 @@ test("in a bar whose shape has to be told (more than one group, or pulses of two
     for (const { chart, take } of madeTakes(style)) {
       // Country's six and twelve are made and have no shape to tell: equal pulses, one group.
       if (!shapeToTell(parseMeter(chart.meter)!)) continue;
+      // A drum part the style wrote for the bar is not a made one (disco's six-four, #2374).
+      const wroteDrums =
+        (style.drums.meters as Record<string, unknown> | undefined)?.[chart.meter] !== undefined;
       const say = (bar: PlanBar, what: string) =>
         `${style.id} ${chart.file} in ${chart.meter} bar ${bar.index}: ${what}`;
       const harmony = harmonyOf(take);
@@ -2121,7 +2124,7 @@ test("in a bar whose shape has to be told (more than one group, or pulses of two
               !everywhere || playsIn(middle, end),
               say(bar, "the drums stop in the middle pulse of a group of three"),
             );
-            for (const note of inBar)
+            for (const note of wroteDrums ? [] : inBar)
               assert.ok(
                 !within(note.tick) || cymbals.has(note.voice ?? ""),
                 say(bar, `the ${note.voice} in the middle pulse of a group of three`),

@@ -180,6 +180,40 @@ const HOT_TOP_12: FillShape[] = [shape(1, BARK_FILL), shape(1, PHILLY_PULSE), sh
 const inSix = (shapes: readonly FillShape[]): FillShape[] =>
   shapes.filter((fill) => Object.values(fill.lines).every((line) => line.length <= 6));
 
+// ── in six-four ─────────────────────────────────────────────────────────────
+// Six quarters, two groups of three. Made from four's bar the kick was left out of beats 2 and
+// 5, since the middle of a group of three is the cymbal's in a made bar; but four on the floor
+// is what disco is (ST-disco-04), so its six-four is written (#2374): four's beat for six
+// beats, the kick on every one, the bark on every "and", and the backbeat one a group, on 3
+// and 6. The rest is as the made bar told its shape: quiet, the kick on 1 at its full weight
+// over the soft floor; the count-in leaning on 1 and on 4; no fill longer than the last beat.
+// Sixteenths, twenty-four to the bar, grouped by beat.
+
+/** A beat of four's line on each of six. */
+const six = (beat: string): string => Array.from({ length: 6 }, () => beat).join(" ");
+
+const SIX_FOUR = {
+  floor: { kick: six("x...") },
+  softFloor: { kick: "x... o... o... o... o... o..." },
+  bark: { openHat: six("..x.") },
+  backbeat: { snare: ".... .... X... .... .... X..." },
+  quietSnare: { snare: ".... .... x... .... .... x..." },
+  rim: { crossStick: ".... .... x... .... .... x..." },
+  quietHat: { closedHat: six("o.g.") },
+  skeleton: { closedHat: six("x..."), shaker: six(".g.g") },
+  hat: { closedHat: six("xo.o") },
+  shaker: { shaker: six(".g.g") },
+  // The lift, on the bar's last "and" and its "a" (ST-disco-07).
+  lift: {
+    openHat: ".... .... .... .... .... ..X.",
+    snare: ".... .... .... .... .... ...x",
+  },
+};
+
+/** A bar with a shape to tell keeps its fills to the last beat: four's that are a beat or less. */
+const aBeat = (shapes: readonly FillShape[]): FillShape[] =>
+  shapes.filter((fill) => Object.values(fill.lines).every((line) => line.length <= 4));
+
 /** The floor's layers for a meter, as four's are: the same ids, holds and conditions. */
 function floor(
   w: Readonly<
@@ -192,7 +226,7 @@ function floor(
       | "rim"
       | "quietHat"
       | "skeleton"
-      | "triplets"
+      | "hat"
       | "shaker"
       | "lift",
       Readonly<Record<string, string>>
@@ -227,7 +261,7 @@ function floor(
         hold: "section",
         options: [
           { weight: 1, lines: w.skeleton },
-          { weight: 2, lines: w.triplets },
+          { weight: 2, lines: w.hat },
         ],
       },
     ],
@@ -237,7 +271,7 @@ function floor(
       {
         id: "hat",
         hold: "section",
-        options: [{ weight: 1, lines: { ...w.triplets, ...w.shaker } }],
+        options: [{ weight: 1, lines: { ...w.hat, ...w.shaker } }],
       },
       {
         id: "lift",
@@ -258,7 +292,7 @@ const TWELVE = {
   rim: RIM_12,
   quietHat: QUIET_HAT_12,
   skeleton: SKELETON_12,
-  triplets: TRIPLETS_12,
+  hat: TRIPLETS_12,
   shaker: SHAKER_12,
   lift: LIFT_12,
 };
@@ -300,9 +334,27 @@ const discoDrumsInSix: DrumTime = {
   },
 };
 
+const discoDrumsInSixFour: DrumTime = {
+  grooves: floor(SIX_FOUR),
+  touches: [],
+  // The sticks count two groups of three: loud on 1, plain on 4, soft between.
+  countIn: [1.2, 0.5, 0.5, 1, 0.5, 0.5],
+  fills: {
+    // ST-disco-08, a beat at most: the bark at a phrase's end below hot, a beat hot and into
+    // a section at every level.
+    length: {
+      phrase: { low: 2, mid: 2, high: 4 },
+      section: { low: 4, mid: 4, high: 4 },
+    },
+    phrase: { low: aBeat(QUIET), mid: aBeat(WORKING), high: aBeat(HOT) },
+    section: { low: aBeat(QUIET), mid: aBeat(WORKING), high: aBeat(HOT) },
+    top: { low: aBeat(QUIET), mid: aBeat(WORKING), high: aBeat(HOT_TOP) },
+  },
+};
+
 export const discoDrums: DrumStyle = {
-  // The floor in twelve and in six, written above.
-  meters: { "12/8": discoDrumsInTwelve, "6/8": discoDrumsInSix },
+  // The floor in twelve, in six-eight and in six-four, written above.
+  meters: { "12/8": discoDrumsInTwelve, "6/8": discoDrumsInSix, "6/4": discoDrumsInSixFour },
 
   grooves: {
     // Quiet: the soft floor, closed eighths with no open hat yet, the backbeat; a cross-stick

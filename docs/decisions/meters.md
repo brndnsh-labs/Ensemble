@@ -1269,3 +1269,15 @@ The one property still worded about the fit, "in a meter a style has no drum par
 
 - **Reworded, not changed**: "in a waltz whose style has written it no drum part, the turn is one the bar keeps: three takes beats 1, 2 and 4 of four's bar (DR-10), and where one of the section's turns can be heard there, an answer bar's back half is not the bar before's again". The assertion is the same line; its helpers say three's own mapping in place of the general fit's; the tests' list of fitted meters is gone (`made` in `test/takes.ts` says "not three" and why).
 - **The same bars**: 954 answer bars asserted on over six seeds before and after.
+
+## 6/4: country's bass and disco's drums written (2026-11-30, #2374)
+
+Two made parts in 6/4 were not what their style plays. Asked for a recommendation on the 6/4 page's open question, I gave these two by theory; his words: "your recommendations sound good, including the disco change. let's do it". He had heard country's written bass as a hand edit on `out/six-four-rest/`; disco's change he has not heard.
+
+- **Country's bass, written**: the root on 1 and the fifth on 4, its waltz twice in a bar. Made, it was one root in the first group and three notes in the second (root, root, fifth), which is how four's bar is cut and nothing country plays. The property for its six-eight and twelve-eight boom now holds six-four too. Acoustic's bass, which is made the same lopsided way, is left: its line is not a root-and-fifth alternation, and he was not asked about it by ear.
+- **Disco's drums, written**: four's beat for six beats with the kick on every one (ST-disco-04), the bark on every "and", the backbeat one a group on 3 and 6. Made, the kick was left out of beats 2 and 5, because in a made bar the middle of a group of three is the cymbal's. That rule was passed in 5/4 and 7/8 and stands there for disco too; only six-four is written.
+- **Everything else of disco's made bar is kept, as data**: quiet, the kick on 1 at full weight over the soft floor; the count-in leaning on 1 and 4; no fill longer than the last beat. Over 48 takes of its four charts (the jam's arc and held at 0.3, 0.55 and 0.85, three seeds) the only notes that differ are 6,432 kicks added on beats 2 and 5.
+- **Country**: over 60 takes of its five charts only the bass differs.
+- **A rule narrowed, by this word**: "in the middle pulse of a group of three the drummer keeps the time going and plays nothing else" is asked of a made drum part, not of one the style wrote for the bar. Disco's six-four is the only part it lets go.
+- **No engine change**, and no scorecard moves (no baseline holds a style in 6/4).
+- **The other two recommendations change nothing**: country's six-eight bass keeps its fifth where it is the root of the chord coming, and its six-eight soloist stays at the written rhythms' pace.
