@@ -908,11 +908,12 @@ test(
       ...heldInThree(neosoul, undefined, true),
       ...madeTakes(neosoul),
       // A long bar: an answer in the soloist's breath comes early in it, and a stab there
-      // left the rest of the bar empty (#2366).
-      ...["7/4", "9/4"].flatMap((name) =>
+      // left the rest of the bar empty (#2366). In 6/4 too, on more charts than the made
+      // takes hold.
+      ...["6/4", "7/4", "9/4"].flatMap((name) =>
         ownCharts(neosoul)
           .filter((chart) => chart.meter === "4/4")
-          .slice(0, 2)
+          .slice(0, name === "6/4" ? 4 : 2)
           .flatMap((chart) =>
             [0.3, 0.55, 0.85].flatMap((energy) =>
               (FULL ? [1, 2] : [1]).map((seed) =>
@@ -960,6 +961,7 @@ test(
       // The made meters, where a figure was a chord and then rest (#2362).
       ["5/4 alone", 30],
       ["7/8 alone", 30],
+      ["6/4 under a soloist", 150],
       ["7/4 under a soloist", 100],
       ["9/4 under a soloist", 100],
     ] as const)
