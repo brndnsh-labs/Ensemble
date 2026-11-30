@@ -509,12 +509,13 @@ test("in a style whose bass walks home, every ending that is one chord struck on
 });
 
 test(
-  "country: in six-eight and twelve-eight the bass is the boom, root and fifth: a bar of one chord has two notes, the root on 1 and the chord's fifth at the half bar (over a chord standing on another note, that note and then its own root), and the fifth is played as it is where it is the root of the chord coming: nothing from outside the chord goes into a change (ST-country-05, BA-51)",
+  "country: in six-four, six-eight and twelve-eight the bass is the boom, root and fifth: a bar of one chord has two notes, the root on 1 and the chord's fifth at the half bar (beat 4 of six-four, its waltz twice in a bar; over a chord standing on another note, that note and then its own root), and the fifth is played as it is where it is the root of the chord coming: nothing from outside the chord goes into a change (ST-country-05, BA-51)",
   only("country"),
   () => {
     const country = STYLES.find((style) => style.id === "country")!;
-    let [bars, kept] = [0, 0];
-    const played = ["6/8", "12/8"].flatMap((name) => {
+    let kept = 0;
+    const bars = new Map<string, number>();
+    const played = ["6/4", "6/8", "12/8"].flatMap((name) => {
       const meter = parseMeter(name)!;
       return ownCharts(country)
         .filter((chart) => chart.meter === "4/4")
@@ -549,7 +550,7 @@ test(
             (chordTones(c.quality).find((tone) => tone.role === "fifth")?.interval ?? 7)) %
           12;
         const other = standsOn !== pitchClass(c.root) ? pitchClass(c.root) : fifth;
-        bars++;
+        bars.set(chart.meter, (bars.get(chart.meter) ?? 0) + 1);
         assert.deepEqual(
           on.map((note) => note.tick - bar.start),
           [0, bar.ticks / 2],
@@ -565,7 +566,11 @@ test(
         if (next && pitchClass(next.bass ?? next.root) === other && other !== standsOn) kept++;
       }
     }
-    assert.ok(bars > enough(3000), `only ${bars} bars of one chord in six and twelve`);
+    for (const meter of ["6/4", "6/8", "12/8"])
+      assert.ok(
+        (bars.get(meter) ?? 0) > enough(1500),
+        `only ${bars.get(meter) ?? 0} bars of one chord in ${meter}`,
+      );
     assert.ok(kept > enough(150), `only ${kept} fifths that are the root of the chord coming`);
   },
 );
