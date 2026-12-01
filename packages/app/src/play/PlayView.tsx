@@ -41,7 +41,9 @@ import {
   meterLabel,
   meterOf,
   metersFor,
+  mixOf,
   SEAT_ORDER,
+  strumOf,
   takeOptions,
   tempoFor,
 } from "./jam.ts";
@@ -459,6 +461,18 @@ export function PlayView(props: Props) {
           </button>
         }
         problem={problem}
+        neck={{
+          settings: settings.neck,
+          change: (neck) => change({ ...settings, neck }),
+          strum: (pitches) => {
+            // Inside the tap, so the browser lets it sound; the pack may still be on its way.
+            rig.wake();
+            const { chair, sounds } = strumOf(style, call.options, pitches);
+            rig.sound([chair], mixOf(style, call.options), sounds).catch(() => {
+              // The pack did not load: the tap is silent, and Play says so if it still fails then.
+            });
+          },
+        }}
         keep={
           // There from the press of Play, so Stop does not move when the take arrives.
           (take || !idle) && (

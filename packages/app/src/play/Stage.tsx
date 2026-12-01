@@ -10,9 +10,15 @@
 // things in the band's place.
 
 import type { Chart, Plan, Seat, StylePack } from "@ensemble/engine";
-import { keyToString, planBar, SOLO_INSTRUMENTS, seatChoice } from "@ensemble/engine";
+import {
+  chordToString,
+  keyToString,
+  planBar,
+  SOLO_INSTRUMENTS,
+  seatChoice,
+} from "@ensemble/engine";
 import type { ReactNode } from "react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Editor } from "../edit/useEditor.tsx";
 import { flood } from "../motion.ts";
 import { instrument } from "../posters.ts";
@@ -24,6 +30,9 @@ import type { Reading } from "./ChordSymbol.tsx";
 import type { Call, HowPlayed } from "./jam.ts";
 import { homeStretch, nextChange } from "./jam.ts";
 import { useLamps } from "./lamps.ts";
+import type { NeckControl } from "./NeckView.tsx";
+import { NeckView } from "./NeckView.tsx";
+import { gripBook, neckAt, songOf, soundOf } from "./neck.ts";
 import { pageBarOf } from "./page.ts";
 import { Sheet } from "./Sheet.tsx";
 import { StatusStrip } from "./StatusStrip.tsx";
@@ -74,6 +83,8 @@ interface Props {
   readonly problem?: string | undefined;
   /** The chart's screen in the editing mode: the editor's parts, for this screen to place. */
   readonly editor?: Editor | undefined;
+  /** The neck, on a chart's screen: a switch in the top row puts it over the line being played. */
+  readonly neck?: NeckControl | undefined;
 }
 
 /** Somewhere a space is typed or chooses, or a sheet is open over the screen: the space is not the transport's there. */
@@ -172,7 +183,7 @@ const SAYS: Readonly<Record<Seated["state"], string | undefined>> = {
 
 export function Stage(props: Props) {
   const { jam, call, chart, preview, reading, read } = props;
-  const { title, place, side, sentence, players, keep, ready, more, editor } = props;
+  const { title, place, side, sentence, players, keep, ready, more, editor, neck } = props;
   const problem = jam.problem ?? props.problem;
   const [focus, setFocus] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -232,6 +243,72 @@ export function Stage(props: Props) {
     };
   }
 
+  // The neck: the grips for the chart as it is played, the one sounding while the band plays,
+  // and while it is stopped a change stepped to. Not with the pencil down.
+  const neckOn = neck?.settings.shown === true && !editor;
+  const song = useMemo(() => songOf(shown), [shown]);
+  const said = song.changes.map((change) => chordToString(change.chord)).join(" ");
+  const low = neck?.settings.window[0];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: voiced again only when the chords or the window change
+  const book = useMemo(
+    () =>
+      gripBook(
+        song.changes.map((change) => change.chord),
+        neck?.settings.window ?? [2, 7],
+      ),
+    [said, low],
+  );
+  // Before the first bar (loading, the count-in) the first grip is shown coming.
+  const moment =
+    !neckOn || idle
+      ? undefined
+      : playing && jam.place
+        ? neckAt(plan, jam.place)
+        : { now: null, next: song.changes[0]?.chord ?? null, soon: true };
+  const [step, setStep] = useState(0);
+  const steps = song.changes.length;
+  const stepAt = steps === 0 ? 0 : Math.min(step, steps - 1);
+  // Stopped, the neck stays on the change the band was last on.
+  const lastHeard = useRef<{ bar: string | undefined; sound: string }>(undefined);
+  if (moment?.now && jam.place) {
+    lastHeard.current = { bar: pageBarOf(jam.place.bar), sound: soundOf(moment.now) };
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: when the band stops
+  useEffect(() => {
+    const heard = lastHeard.current;
+    if (!idle || !heard) return;
+    lastHeard.current = undefined;
+    const same = (i: number) => soundOf(song.changes[i]!.chord) === heard.sound;
+    const there = song.changes.findLastIndex((c, i) => c.bar === heard.bar && same(i));
+    const found = there >= 0 ? there : song.changes.findIndex((_, i) => same(i));
+    if (found >= 0) setStep(found);
+  }, [idle]);
+  // ← and → step through the changes while the band is stopped, but not in a field or a sheet.
+  useEffect(() => {
+    if (!neckOn || !idle || steps < 2) return;
+    const press = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (takesSpaces(event.target)) return;
+      const by = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+      if (by === 0) return;
+      event.preventDefault();
+      setStep((was) => (Math.min(was, steps - 1) + by + steps) % steps);
+    };
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
+  }, [neckOn, idle, steps]);
+  // Stopped, the line under the neck is the one holding the change stepped to.
+  let stepped: Playhead | undefined;
+  const change = song.changes[stepAt];
+  if (neckOn && idle && change) {
+    const after = song.changes[(stepAt + 1) % steps]!;
+    stepped = {
+      bar: change.bar,
+      coming: song.bars.slice(change.index + 1, change.index + 1 + COMING),
+      next: { bar: after.bar, at: after.at },
+    };
+  }
+
   const { style } = call;
   // While the band plays the strip follows the take, not the switches: a soloist silenced
   // still has its solos marked, for the player to take.
@@ -255,6 +332,17 @@ export function Stage(props: Props) {
       <div className="top">
         <header className="bar-top">
           <Trail place={place} />
+          {neck && !editor && (
+            // The neck in place of the whole chart, and back: one word, pressed while it shows.
+            <button
+              type="button"
+              className="edit-link neck-switch"
+              aria-pressed={neckOn}
+              onClick={() => neck.change({ ...neck.settings, shown: !neckOn })}
+            >
+              Neck
+            </button>
+          )}
           {side}
           <button
             type="button"
@@ -271,12 +359,24 @@ export function Stage(props: Props) {
 
       {/* The same frame in both modes, so the page is not set again when the pencil is picked up. */}
       <div className="panes">
-        <div className="pane-chart">
+        <div className={`pane-chart${neckOn ? " with-neck" : ""}`}>
+          {neckOn && neck && (
+            <NeckView
+              control={neck}
+              song={song}
+              book={book}
+              moment={moment}
+              step={stepAt}
+              setStep={setStep}
+              reading={reading}
+            />
+          )}
           <ChartView
             chart={editor ? editor.chart : shown}
             reading={reading}
-            playhead={editor ? undefined : playhead}
-            focus={focus && !editor}
+            playhead={editor ? undefined : (playhead ?? stepped)}
+            // Under the neck, the line being played and the next: focus.
+            focus={(focus || neckOn) && !editor}
             edit={editor?.edit}
           />
           {editor?.over}

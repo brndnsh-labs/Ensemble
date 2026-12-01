@@ -194,6 +194,20 @@ export class Rig {
     return () => this.#watching.delete(tell);
   };
 
+  /**
+   * Sound a few notes now, with no band playing: a grip tapped on the neck. The chairs are seated
+   * first (their packs fetched if they are not here yet), and nothing sounds if a band has
+   * started meanwhile. Call `wake` in the tap first.
+   */
+  async sound(chairs: readonly Chair[], mix: Mix, sounds: readonly Sound[]): Promise<void> {
+    if (this.#player) return;
+    this.unhush();
+    await this.seat(chairs, mix);
+    if (this.#player || !this.#sampler) return;
+    const at = this.context.currentTime + 0.03;
+    for (const sound of sounds) this.#sampler.play(sound, at + sound.at);
+  }
+
   /** Play sounds from the top. `seat` must have finished for the band that plays them. */
   play(sounds: readonly Sound[]): Player {
     this.stop();

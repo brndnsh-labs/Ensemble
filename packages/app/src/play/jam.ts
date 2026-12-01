@@ -286,6 +286,39 @@ export function soundsOf(take: Take, style: StylePack, options: HowPlayed): Soun
   return sounds;
 }
 
+/** How a grip tapped on the neck is strummed: low string first, this far apart, and held this long, in seconds. */
+const STRUM = { apart: 0.035, rings: 1.8, velocity: 84 } as const;
+
+/**
+ * A grip tapped on the neck as sounds: its pitches, low string first, strummed on the chord
+ * seat's instrument, in that seat's channel. Played whoever is switched on in the band.
+ */
+export function strumOf(
+  style: StylePack,
+  options: HowPlayed,
+  pitches: readonly number[],
+): { readonly chair: Chair; readonly sounds: readonly Sound[] } {
+  const chair: Chair = {
+    pack: seatChoice(style, "chords", options.instruments).pack,
+    channel: "chords",
+  };
+  const touch = style.sound.touch?.chords;
+  const sounds = [...pitches]
+    .sort((a, b) => a - b)
+    .map(
+      (pitch, i): Sound => ({
+        at: i * STRUM.apart,
+        length: STRUM.rings - i * STRUM.apart,
+        pack: chairName(chair),
+        voice: "",
+        pitch,
+        velocity: STRUM.velocity,
+        ...(touch ? { touch: Math.max(1, Math.min(127, STRUM.velocity + touch)) } : {}),
+      }),
+    );
+  return { chair, sounds };
+}
+
 /** Where the band is. */
 export interface Place {
   readonly bar: PlanBar;
