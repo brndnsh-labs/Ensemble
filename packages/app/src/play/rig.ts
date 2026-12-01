@@ -45,6 +45,8 @@ export class Rig {
   #sampler: Sampler | undefined;
   #seated = new Set<string>();
   #player: Player | undefined;
+  /** How many times chairs have been seated: a strum waiting on its pack reads it to see it was overtaken. */
+  #seatings = 0;
   #wake: WakeLockSentinel | undefined;
   /** Packs being fetched for a band someone is about to hear, and who is waiting for them to land. */
   #fetching = 0;
@@ -132,6 +134,7 @@ export class Rig {
 
   /** Seat a band and set its mix. Resolves when every instrument can play. */
   async seat(chairs: readonly Chair[], mix: Mix): Promise<void> {
+    this.#seatings++;
     const loaded = await Promise.all(chairs.map((chair) => this.load(chair.pack)));
     const fixed = fixedParts(mix);
     if (this.#mixer?.fixed !== fixed) {
@@ -202,8 +205,11 @@ export class Rig {
   async sound(chairs: readonly Chair[], mix: Mix, sounds: readonly Sound[]): Promise<void> {
     if (this.#player) return;
     this.unhush();
-    await this.seat(chairs, mix);
-    if (this.#player || !this.#sampler) return;
+    const seated = this.seat(chairs, mix);
+    const mine = this.#seatings;
+    await seated;
+    // Seated again since (a band about to start, or a second tap): this strum is not sounded.
+    if (this.#seatings !== mine || this.#player || !this.#sampler) return;
     const at = this.context.currentTime + 0.03;
     for (const sound of sounds) this.#sampler.play(sound, at + sound.at);
   }

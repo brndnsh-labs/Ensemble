@@ -493,7 +493,8 @@ export function Stage(props: Props) {
           </button>
         </fieldset>
         <ul className="menu">
-          {!editor && (
+          {/* Under the neck the chart is the line being played whatever this says: not offered there. */}
+          {!editor && !neckOn && (
             <li>
               <button
                 className="menu-line"

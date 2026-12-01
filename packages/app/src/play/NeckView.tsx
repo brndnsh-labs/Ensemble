@@ -75,6 +75,8 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
     grip = book.steps[step];
     rings = grip?.notes.filter((note) => note.held) ?? [];
   }
+  // A grip is one for every chord of its sound (C and C/E, G♭ and F♯): the name is the chord's own.
+  const named = moment?.now ?? grip?.chord;
   const nextChord = moment ? moment.next : song.changes[(step + 1) % Math.max(1, count)]?.chord;
 
   return (
@@ -106,9 +108,9 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
           {grip ? (
             <>
               <span className="neck-chord">
-                <ChordSymbol chord={grip.chord as ChartChord} reading={reading} />
+                <ChordSymbol chord={named as ChartChord} reading={reading} />
               </span>
-              <span className="vh">{gripWords(grip)}</span>
+              <span className="vh">{gripWords(grip, named)}</span>
             </>
           ) : (
             <span className="neck-chord quiet">{playing ? "No chord" : "No chords"}</span>
@@ -194,7 +196,10 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
   const svg = useRef<SVGSVGElement>(null);
   /** The window's low fret while it is dragged; undefined at rest. */
   const [dragged, setDragged] = useState<number>();
-  const press = useRef<{ x: number; low: number; inWindow: boolean; moved: boolean }>(undefined);
+  /** A press on the board: where it began on the screen, the window then, and where a drag has it now. */
+  const press = useRef<{ x: number; low: number; to: number; inWindow: boolean; moved: boolean }>(
+    undefined,
+  );
   const low = dragged ?? window[0];
   const shape = SHAPES[short ? "short" : zoom ? "zoom" : "whole"];
   const { string: STRING, dot: DOT, top: TOP } = shape;
@@ -202,8 +207,11 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
   // The whole neck on a wide screen; on a phone or an upright screen, the window and a fret
   // either side, more where a grip is past it.
   const frets = [...(grip?.notes ?? []), ...(ghost?.notes ?? [])].map((note) => note.fret);
-  const from = zoom ? Math.max(NECK_FRETS.low, Math.min(window[0] - 1, ...frets)) : 1;
-  const to = zoom ? Math.min(NECK_FRETS.high, Math.max(window[1] + 1, ...frets)) : NECK_FRETS.high;
+  // The window as it is dragged, so it stays in view while it moves.
+  const from = zoom ? Math.max(NECK_FRETS.low, Math.min(low - 1, ...frets)) : 1;
+  const to = zoom
+    ? Math.min(NECK_FRETS.high, Math.max(low + NECK_FRETS.width, ...frets))
+    : NECK_FRETS.high;
   const span = to - from + 1;
   const width = LEFT + span * FRET + 8;
   const height = TOP + 5 * STRING + shape.bottom;
@@ -211,19 +219,24 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
   /** Strings as the engine counts them, 0 the low E: the high E is drawn on top. */
   const y = (string: number) => TOP + (5 - string) * STRING;
 
-  /** Board units under one pixel of the screen. */
-  const unitsPerPixel = () => {
-    const box = svg.current?.getBoundingClientRect();
-    return box && box.width > 0 ? width / box.width : 1;
+  /**
+   * The board on the screen: where its own zero is, and how many pixels one of its units takes.
+   * Asked of the drawing, not of its box: a board held to a height is drawn smaller than its
+   * box and centred in it.
+   */
+  const drawn = (): { readonly left: number; readonly scale: number } => {
+    const matrix = svg.current?.getScreenCTM();
+    return matrix && matrix.a > 0 ? { left: matrix.e, scale: matrix.a } : { left: 0, scale: 1 };
   };
   const down = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return;
-    const box = svg.current!.getBoundingClientRect();
-    const at = (event.clientX - box.left) * unitsPerPixel();
+    const { left: zero, scale } = drawn();
+    const at = (event.clientX - zero) / scale;
     const left = LEFT + (window[0] - from) * FRET;
     press.current = {
       x: event.clientX,
       low: window[0],
+      to: window[0],
       inWindow: at >= left && at <= left + NECK_FRETS.width * FRET,
       moved: false,
     };
@@ -239,14 +252,16 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
     const dx = event.clientX - p.x;
     if (!p.moved && Math.abs(dx) < DRAG_PX) return;
     p.moved = true;
-    setDragged(clampLow(p.low + Math.round((dx * unitsPerPixel()) / FRET)));
+    // Kept on the press as well as drawn: a release in the same frame reads it from there.
+    p.to = clampLow(p.low + Math.round(dx / drawn().scale / FRET));
+    setDragged(p.to);
   };
   const up = () => {
     const p = press.current;
     press.current = undefined;
     if (p?.moved) {
       // The grips are voiced again where the window comes to rest.
-      if (dragged !== undefined && dragged !== window[0]) move(windowAt(dragged));
+      if (p.to !== window[0]) move(windowAt(p.to));
       setDragged(undefined);
     } else if (p) strum?.();
   };

@@ -185,6 +185,6 @@ export const kept = (grip: Grip, other: Grip): NeckNote[] =>
     other.notes.some((o) => o.string === note.string && o.fret === note.fret),
   );
 
-/** A grip as a guitarist says it: the chord, the tab low string first, and the fingers. */
-export const gripWords = (grip: Grip): string =>
-  `${chordToString(grip.chord)}: ${grip.tab}, fingers ${grip.notes.map((n) => n.finger).join(" ")}`;
+/** A grip as a guitarist says it: the chord (its own name, where the grip is shared), the tab low string first, and the fingers. */
+export const gripWords = (grip: Grip, chord: Chord = grip.chord): string =>
+  `${chordToString(chord)}: ${grip.tab}, fingers ${grip.notes.map((n) => n.finger).join(" ")}`;
