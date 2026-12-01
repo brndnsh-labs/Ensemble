@@ -205,3 +205,10 @@ A fretboard that shows how to finger each chord of a chart, for learning a song.
 - **Four properties** (`test/neck.test.ts`, run once, not once a style: no take is rendered, about half a second), over every library chart and every quality the format has on all twelve roots, the hand in three windows: a grip is on the top four strings and a hand can hold it; a triad plays its three tones, and a seventh chord its 3rd and 7th over a root on the D or G string (and a ♭5 where the chord is named by one); a chord has one grip through a song, and a triad never leaves the window; every chord has a grip, and the same chords give the same grips. Breaks tried, each caught: a shell that plays its 5th for its 3rd, fingers that cross, a m7♭5 as a plain shell, a five-fret hand, a triad on the A string, a grip taken outside the window when one is inside, a second grip for one chord.
 - **Nothing the band plays moved**: no golden, and `pnpm score` says nothing moved in every style.
 - **For his eye**: `node scripts/neck-page.ts` writes `out/neck/index.html`: `acoustic-four-chord-g`, `jazz-two-five-one-c` and `blues-jazz-f`, each at frets 2 to 7 and 7 to 12, every different grip drawn once with what was measured of the song. Not yet seen.
+
+## his word on the neck's grips (2026-12-01, #2377)
+
+Shown the page (`out/neck/`: three charts, the hand at frets 2 to 7 and 7 to 12, 38 grips), asked whether these are grips and fingerings he would take and whether anything about how a grip is drawn should be different on the play screen: "looks good! i think the builder made the right decisions about grips and fingerings".
+
+- **Passed, in his words:** the grips and the fingerings. That takes in the calls logged above: no open string, a m7♭5 and a dim7 on four strings with their ♭5, the window before the nearest grip, frets 2 to 7 to start.
+- **Not spoken to:** how a grip is drawn. Nothing was asked to change, so #2378 draws the board as the page did (the high E on top, colour for the note's job, the finger's number in the dot, a ring on a note kept) and it is his to say again on that issue's page.
