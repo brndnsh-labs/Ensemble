@@ -74,6 +74,8 @@ interface Reading {
   readonly rhythm: ReadonlyMap<number, BarRhythm>;
   /** Phrases the piano comps every bar of, in the order played. */
   readonly phrases: readonly Phrase[];
+  /** The bars of the pump, in any meter: the one thing here read outside 4/4. */
+  readonly pumped: ReadonlySet<number>;
 }
 
 const readings = new WeakMap<Take, Reading>();
@@ -154,7 +156,23 @@ function read(take: Take): Reading {
     .filter((group) => group.length === group[0]!.phrase.length)
     .map((group) => ({ bars: group, rhythm: group.map((bar) => rhythm.get(bar.index)!) }));
 
-  const reading = { bars, hits, strokes, rhythm, phrases };
+  // The pump is told in every bar the hand plays, whatever its meter (#2354): a measure that
+  // leaves the pump out reads bars of three, six and twelve too.
+  const pumped = new Set<number>();
+  for (const bar of all) {
+    if (bar.kind !== "music" || bar.seats.chords === null || bar.ending) continue;
+    const onEighths = struck.filter(
+      (hit) =>
+        !hit.muted &&
+        !hit.picked &&
+        hit.tick >= bar.start &&
+        hit.tick < bar.start + bar.ticks &&
+        (hit.tick - bar.start) % EIGHTH === 0,
+    ).length;
+    if (everyEighth(onEighths, bar.ticks / EIGHTH)) pumped.add(bar.index);
+  }
+
+  const reading = { bars, hits, strokes, rhythm, phrases, pumped };
   readings.set(take, reading);
   return reading;
 }
@@ -164,14 +182,17 @@ const tierAt = (bar: PlanBar) => tierOf(bar.seats.chords ?? bar.energy);
 /**
  * A bar that strikes every eighth is a groove (the boogie pump), not a
  * conversation: it is meant to be the same bar, so the questions about
- * shape are asked of the other bars and the pump has its own.
+ * shape are asked of the other bars and the pump has its own. Every eighth, or
+ * seven in eight of them: seven of a bar of four's, and the same share of any
+ * other bar's (all six of a bar of three or of six-eight, eleven of twelve).
  */
-const hammered = (rhythm: BarRhythm) => rhythm.steps.filter((step) => step % 2 === 0).length >= 7;
+const everyEighth = (struck: number, eighths: number) => struck * 8 >= eighths * 7;
+const hammered = (rhythm: BarRhythm) =>
+  everyEighth(rhythm.steps.filter((step) => step % 2 === 0).length, 8);
 
-/** The bars in which the piano pumps. */
-export function pumping(take: Take): Set<number> {
-  const { bars, rhythm } = read(take);
-  return new Set(bars.filter((bar) => hammered(rhythm.get(bar.index)!)).map((bar) => bar.index));
+/** The bars in which the piano pumps, in any meter. */
+export function pumping(take: Take): ReadonlySet<number> {
+  return read(take).pumped;
 }
 
 /**
