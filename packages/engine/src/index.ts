@@ -25,6 +25,8 @@ export * from "./critic/scorecard.ts";
 export type * from "./critic/types.ts";
 export * from "./midi/export.ts";
 export * from "./midi/smf.ts";
+export * from "./neck/grips.ts";
+export type { GripKind } from "./neck/shapes.ts";
 export * from "./perform/feel.ts";
 export * from "./perform/grid.ts";
 export * from "./perform/harmony.ts";
