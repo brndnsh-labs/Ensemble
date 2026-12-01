@@ -197,9 +197,15 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
   /** The window's low fret while it is dragged; undefined at rest. */
   const [dragged, setDragged] = useState<number>();
   /** A press on the board: where it began on the screen, the window then, and where a drag has it now. */
-  const press = useRef<{ x: number; low: number; to: number; inWindow: boolean; moved: boolean }>(
-    undefined,
-  );
+  const press = useRef<{
+    x: number;
+    /** Pixels to one of the board's units when it was pressed. */
+    scale: number;
+    low: number;
+    to: number;
+    inWindow: boolean;
+    moved: boolean;
+  }>(undefined);
   const low = dragged ?? window[0];
   const shape = SHAPES[short ? "short" : zoom ? "zoom" : "whole"];
   const { string: STRING, dot: DOT, top: TOP } = shape;
@@ -235,6 +241,7 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
     const left = LEFT + (window[0] - from) * FRET;
     press.current = {
       x: event.clientX,
+      scale,
       low: window[0],
       to: window[0],
       inWindow: at >= left && at <= left + NECK_FRETS.width * FRET,
@@ -252,8 +259,10 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
     const dx = event.clientX - p.x;
     if (!p.moved && Math.abs(dx) < DRAG_PX) return;
     p.moved = true;
+    // By the board as it was pressed: a zoomed board shows more frets as its window is dragged
+    // off the grip, and read as it is then drawn the same travel would count for more frets.
     // Kept on the press as well as drawn: a release in the same frame reads it from there.
-    p.to = clampLow(p.low + Math.round(dx / drawn().scale / FRET));
+    p.to = clampLow(p.low + Math.round(dx / p.scale / FRET));
     setDragged(p.to);
   };
   const up = () => {
