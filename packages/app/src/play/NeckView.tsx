@@ -41,21 +41,24 @@ const SAYS: readonly { readonly says: NeckSays; readonly name: string }[] = [
 
 /** A phone, upright or on its side, and any screen taller than it is wide: the board shows the window's frets. */
 const ZOOM = "(orientation: portrait), (max-height: 500px)";
+/** A phone on its side: little height, so the strings are drawn closer. */
+const SHORT = "(max-height: 500px)";
 
-function useZoom(): boolean {
-  const [zoom, setZoom] = useState(() => matchMedia(ZOOM).matches);
+function useMedia(media: string): boolean {
+  const [matches, setMatches] = useState(() => matchMedia(media).matches);
   useEffect(() => {
-    const query = matchMedia(ZOOM);
-    const changed = () => setZoom(query.matches);
+    const query = matchMedia(media);
+    const changed = () => setMatches(query.matches);
     query.addEventListener("change", changed);
     return () => query.removeEventListener("change", changed);
-  }, []);
-  return zoom;
+  }, [media]);
+  return matches;
 }
 
 export function NeckView({ control, song, book, moment, step, setStep, reading }: Props) {
   const { settings, change } = control;
-  const zoom = useZoom();
+  const zoom = useMedia(ZOOM);
+  const short = useMedia(SHORT);
   const playing = moment !== undefined;
   const count = book.steps.length;
 
@@ -83,6 +86,7 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
         window={settings.window}
         says={settings.says}
         zoom={zoom}
+        short={short}
         move={(window) => change({ ...settings, window })}
         strum={!playing && grip ? () => control.strum(grip.notes.map((n) => n.pitch)) : undefined}
       />
@@ -148,10 +152,17 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
 // The board's measures, in its own units: the SVG is scaled to the width it is given.
 const FRET = 40;
 const LEFT = 26;
-const TOP = 16;
-/** Zoomed to the window on a phone, the strings are further apart and the dots larger: the board is narrow there. */
-const STRINGS = { whole: 24, zoom: 29 } as const;
-const DOTS = { whole: 10.5, zoom: 13 } as const;
+/**
+ * The space between strings, a dot's radius, the room over the high E for a ring round a dot
+ * on it, and under the low E for the frets' numbers. Zoomed to the window on an upright phone
+ * the strings are further apart and the dots larger, as the board is narrow; on a phone on its
+ * side they are closer, as the board is low.
+ */
+const SHAPES = {
+  whole: { string: 24, dot: 10.5, top: 20, numbers: 22, bottom: 30 },
+  zoom: { string: 29, dot: 13, top: 20, numbers: 22, bottom: 30 },
+  short: { string: 19, dot: 9.5, top: 15, numbers: 18, bottom: 23 },
+} as const;
 const INLAYS = [3, 5, 7, 9, 12, 15];
 /** How far a press must move, in pixels, before it is a drag of the window and not a tap. */
 const DRAG_PX = 6;
@@ -163,6 +174,7 @@ interface BoardProps {
   readonly window: FretWindow;
   readonly says: NeckSays;
   readonly zoom: boolean;
+  readonly short: boolean;
   readonly move: (window: FretWindow) => void;
   /** Sound the grip: given only while the band is stopped. */
   readonly strum: (() => void) | undefined;
@@ -178,14 +190,14 @@ function label(note: NeckNote, grip: Grip, says: NeckSays): string {
   return String(note.finger);
 }
 
-function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardProps) {
+function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   /** The window's low fret while it is dragged; undefined at rest. */
   const [dragged, setDragged] = useState<number>();
   const press = useRef<{ x: number; low: number; inWindow: boolean; moved: boolean }>(undefined);
   const low = dragged ?? window[0];
-  const STRING = zoom ? STRINGS.zoom : STRINGS.whole;
-  const DOT = zoom ? DOTS.zoom : DOTS.whole;
+  const shape = SHAPES[short ? "short" : zoom ? "zoom" : "whole"];
+  const { string: STRING, dot: DOT, top: TOP } = shape;
 
   // The whole neck on a wide screen; on a phone or an upright screen, the window and a fret
   // either side, more where a grip is past it.
@@ -194,7 +206,7 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
   const to = zoom ? Math.min(NECK_FRETS.high, Math.max(window[1] + 1, ...frets)) : NECK_FRETS.high;
   const span = to - from + 1;
   const width = LEFT + span * FRET + 8;
-  const height = TOP + 5 * STRING + 30;
+  const height = TOP + 5 * STRING + shape.bottom;
   const x = (fret: number) => LEFT + (fret - from) * FRET + FRET / 2;
   /** Strings as the engine counts them, 0 the low E: the high E is drawn on top. */
   const y = (string: number) => TOP + (5 - string) * STRING;
@@ -269,9 +281,9 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
       key="window"
       className="neck-window"
       x={windowLeft}
-      y={TOP - 12}
+      y={TOP - DOT - 1.5}
       width={NECK_FRETS.width * FRET}
-      height={5 * STRING + 24}
+      height={5 * STRING + 2 * DOT + 3}
       rx={5}
       tabIndex={0}
       role="slider"
@@ -319,7 +331,7 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
         key={`n${fret}`}
         className={inlay ? "neck-number inlay" : "neck-number"}
         x={x(fret)}
-        y={TOP + 5 * STRING + 22}
+        y={TOP + 5 * STRING + shape.numbers}
       >
         {fret}
       </text>,
@@ -368,7 +380,7 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
   return (
     <svg
       ref={svg}
-      className={`neck-board${zoom ? " zoom" : ""}${strum ? " hears" : ""}${dragged !== undefined ? " dragging" : ""}`}
+      className={`neck-board${short ? " short" : zoom ? " zoom" : ""}${strum ? " hears" : ""}${dragged !== undefined ? " dragging" : ""}`}
       viewBox={`0 0 ${width} ${height}`}
       onPointerDown={down}
       onPointerMove={drag}
