@@ -198,10 +198,10 @@
     "inTarget": 1
   },
   "chords.colour": {
-    "mean": 0.9293,
-    "p10": 0.8663,
+    "mean": 0.9765,
+    "p10": 0.8798,
     "p90": 1,
-    "inTarget": 0.9372
+    "inTarget": 1
   },
   "chords.flat-13-against-the-fifth": {
     "mean": 0.1138,
