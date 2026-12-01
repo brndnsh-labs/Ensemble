@@ -284,3 +284,12 @@ What follows from it:
 - **Rock and acoustic are read the same way** (the review's count): their hands strike every eighth in most bars, in 4/4 already (rock 87% of its bars, acoustic 42%) and now in six and twelve too (rock 286 bars in 6/8 and 190 in 12/8 over its own charts). Their target is the other way, "at most 15%", and their means are at 0, so nothing moves; but rock in six or twelve is now nearly all left out of the measure. The other six styles have no bar told as the pump in any meter tried.
 - **Not told**: the pump in a made bar whose shape is told (5/4, 7/8, 6/4), which leaves the middle of a group of three out and so strikes fewer than seven in eight. No baseline holds one.
 - **The blues' baseline is accepted in the same change** and waits on his word: changing what a kept measure reads is his.
+
+## his word on the pump told in every meter (2026-12-01, #2354)
+
+Of #2376, told that the blues' `chords.colour` "in target" at 100% is mostly twelve fewer takes read (188 of 200) and that rock and acoustic are read as the pump in six and twelve too, his word:
+
+> merge
+
+- **Merged as `131baefd`.** The blues' baseline is accepted as moved: `chords.colour` mean 0.9293 to 0.9765.
+- **Not by ear**: a measure's reading changed and no note did; there was nothing to play.
