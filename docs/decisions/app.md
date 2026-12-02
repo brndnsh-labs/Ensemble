@@ -688,3 +688,10 @@ The engine's grips (`neckGrips`, #2377, passed by his eye) on a fretboard that f
 - **Remembered** (`settings.ts`, a brake): one new key in the settings object, `neck: { shown: boolean, window: [low, high], says: "fingers" | "degrees" | "notes" }`. Settings kept before it have none and take `{ shown: false, window: [2, 7], says: "fingers" }`; each part is read alone, and a window that is not two whole frets six apart inside 1 to 15 is the default. `stored.ts`, the service worker and `offline.ts` are untouched.
 - **Untested, by `docs/TESTING.md`**: "now" and "soon" are a lookup of the plan the playhead already reads, glue in the app; nothing was added to the engine.
 - **Left out**: a way to hear a grip from the keyboard (the board is not a button; the grip is in words for a screen reader); a second instrument, open strings, anything on the low strings, as the issue said.
+
+## his word on the neck on the play screen (2026-12-01, #2378)
+
+- **Tried on his iPhone, upright, from the branch**: "wow, this works great!" That takes in what could only be driven with made-up events here: a tap strums the grip, and the window drags under a finger.
+- **A phone on its side** was the one thing that did not work for him; his answer is logged above (the neck steps aside there).
+- **Rings** stay as built: only in a preview while the band plays. He did not ask for them after the change.
+- **The seventh chords' rooted shells** he took back the same day ("that's not how the pros play it, and that's not how we should teach it"): #2381.
