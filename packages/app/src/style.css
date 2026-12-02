@@ -3970,14 +3970,6 @@ button.mark[aria-expanded="true"] {
   font-size: 12px;
 }
 
-.neck-board.short .neck-label {
-  font-size: 12px;
-}
-
-.neck-board.short .neck-number {
-  font-size: 11px;
-}
-
 /* Under the board: the chord, the steps while stopped, and what the dots say. */
 .neck-row {
   display: flex;
@@ -4067,39 +4059,15 @@ button.mark[aria-expanded="true"] {
   color: var(--paper);
 }
 
-/* A phone on its side has little height under the top and over the dock: the board and its row
-   take it, and the chart's line has what is left, which may be nothing. */
-@media (max-height: 500px) {
-  .pane-chart.with-neck .chart-frame {
-    display: none;
-  }
-
-  .neck {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .neck-board {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none;
-  }
-
-  .neck-row {
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-  }
-
-  .neck-step,
-  .neck-say {
-    height: 34px;
-  }
-
-  .neck-chord {
-    font-size: 1.25rem;
-  }
+/* A phone on its side has no room for a board that can be read: a line says so over the chart. */
+.neck-away {
+  flex: none;
+  margin: 0;
+  padding: 4px var(--gutter);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 /* The word that shows the neck, pressed while it shows: underlined in the style's ink, not filled. */

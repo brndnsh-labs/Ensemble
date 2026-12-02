@@ -39,12 +39,12 @@ const SAYS: readonly { readonly says: NeckSays; readonly name: string }[] = [
   { says: "notes", name: "Notes" },
 ];
 
-/** A phone, upright or on its side, and any screen taller than it is wide: the board shows the window's frets. */
-const ZOOM = "(orientation: portrait), (max-height: 500px)";
-/** A phone on its side: little height, so the strings are drawn closer. */
-const SHORT = "(max-height: 500px)";
+/** An upright phone, and any screen taller than it is wide: the board shows the window's frets. */
+const ZOOM = "(orientation: portrait)";
+/** A phone on its side: too little height for a board that can be read, so the neck is not shown there. */
+export const NECK_NO_ROOM = "(max-height: 500px)";
 
-function useMedia(media: string): boolean {
+export function useMedia(media: string): boolean {
   const [matches, setMatches] = useState(() => matchMedia(media).matches);
   useEffect(() => {
     const query = matchMedia(media);
@@ -58,7 +58,6 @@ function useMedia(media: string): boolean {
 export function NeckView({ control, song, book, moment, step, setStep, reading }: Props) {
   const { settings, change } = control;
   const zoom = useMedia(ZOOM);
-  const short = useMedia(SHORT);
   const playing = moment !== undefined;
   const count = book.steps.length;
 
@@ -88,7 +87,6 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
         window={settings.window}
         says={settings.says}
         zoom={zoom}
-        short={short}
         move={(window) => change({ ...settings, window })}
         strum={!playing && grip ? () => control.strum(grip.notes.map((n) => n.pitch)) : undefined}
       />
@@ -157,13 +155,11 @@ const LEFT = 26;
 /**
  * The space between strings, a dot's radius, the room over the high E for a ring round a dot
  * on it, and under the low E for the frets' numbers. Zoomed to the window on an upright phone
- * the strings are further apart and the dots larger, as the board is narrow; on a phone on its
- * side they are closer, as the board is low.
+ * the strings are further apart and the dots larger, as the board is narrow.
  */
 const SHAPES = {
   whole: { string: 24, dot: 10.5, top: 20, numbers: 22, bottom: 30 },
   zoom: { string: 29, dot: 13, top: 20, numbers: 22, bottom: 30 },
-  short: { string: 19, dot: 9.5, top: 15, numbers: 18, bottom: 23 },
 } as const;
 const INLAYS = [3, 5, 7, 9, 12, 15];
 /** How far a press must move, in pixels, before it is a drag of the window and not a tap. */
@@ -176,7 +172,6 @@ interface BoardProps {
   readonly window: FretWindow;
   readonly says: NeckSays;
   readonly zoom: boolean;
-  readonly short: boolean;
   readonly move: (window: FretWindow) => void;
   /** Sound the grip: given only while the band is stopped. */
   readonly strum: (() => void) | undefined;
@@ -192,7 +187,7 @@ function label(note: NeckNote, grip: Grip, says: NeckSays): string {
   return String(note.finger);
 }
 
-function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: BoardProps) {
+function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   /** The window's low fret while it is dragged; undefined at rest. */
   const [dragged, setDragged] = useState<number>();
@@ -207,7 +202,7 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
     moved: boolean;
   }>(undefined);
   const low = dragged ?? window[0];
-  const shape = SHAPES[short ? "short" : zoom ? "zoom" : "whole"];
+  const shape = SHAPES[zoom ? "zoom" : "whole"];
   const { string: STRING, dot: DOT, top: TOP } = shape;
 
   // The whole neck on a wide screen; on a phone or an upright screen, the window and a fret
@@ -404,7 +399,7 @@ function Board({ grip, ghost, rings, window, says, zoom, short, move, strum }: B
   return (
     <svg
       ref={svg}
-      className={`neck-board${short ? " short" : zoom ? " zoom" : ""}${strum ? " hears" : ""}${dragged !== undefined ? " dragging" : ""}`}
+      className={`neck-board${zoom ? " zoom" : ""}${strum ? " hears" : ""}${dragged !== undefined ? " dragging" : ""}`}
       viewBox={`0 0 ${width} ${height}`}
       onPointerDown={down}
       onPointerMove={drag}

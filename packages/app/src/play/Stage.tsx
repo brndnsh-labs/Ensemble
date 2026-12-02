@@ -31,7 +31,7 @@ import type { Call, HowPlayed } from "./jam.ts";
 import { homeStretch, nextChange } from "./jam.ts";
 import { useLamps } from "./lamps.ts";
 import type { NeckControl } from "./NeckView.tsx";
-import { NeckView } from "./NeckView.tsx";
+import { NECK_NO_ROOM, NeckView, useMedia } from "./NeckView.tsx";
 import { gripBook, neckAt, songOf, soundOf } from "./neck.ts";
 import { pageBarOf } from "./page.ts";
 import { Sheet } from "./Sheet.tsx";
@@ -244,8 +244,11 @@ export function Stage(props: Props) {
   }
 
   // The neck: the grips for the chart as it is played, the one sounding while the band plays,
-  // and while it is stopped a change stepped to. Not with the pencil down.
-  const neckOn = neck?.settings.shown === true && !editor;
+  // and while it is stopped a change stepped to. Not with the pencil down, and not on a phone on
+  // its side, where a line says so and the chart shows as it would without the neck.
+  const neckAsked = neck?.settings.shown === true && !editor;
+  const noRoom = useMedia(NECK_NO_ROOM);
+  const neckOn = neckAsked && !noRoom;
   const song = useMemo(() => songOf(shown), [shown]);
   const said = song.changes.map((change) => chordToString(change.chord)).join(" ");
   const low = neck?.settings.window[0];
@@ -337,8 +340,8 @@ export function Stage(props: Props) {
             <button
               type="button"
               className="edit-link neck-switch"
-              aria-pressed={neckOn}
-              onClick={() => neck.change({ ...neck.settings, shown: !neckOn })}
+              aria-pressed={neckAsked}
+              onClick={() => neck.change({ ...neck.settings, shown: !neckAsked })}
             >
               Neck
             </button>
@@ -371,6 +374,7 @@ export function Stage(props: Props) {
               reading={reading}
             />
           )}
+          {neckAsked && noRoom && <p className="neck-away">Turn the phone upright for the neck.</p>}
           <ChartView
             chart={editor ? editor.chart : shown}
             reading={reading}
