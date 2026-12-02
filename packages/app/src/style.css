@@ -3811,3 +3811,272 @@ button.mark[aria-expanded="true"] {
   display: flex;
   gap: 10px;
 }
+
+/* ── The neck (#2378) ────────────────────────────────────────────────────── */
+
+/* A dot's colour is its note's job in the chord, the same in every style: root, 3rd (or the
+   4th or 2nd in its place), 5th, 7th (or 6th). The number in it is printed at 4.5 to one or
+   more on its colour; in the dark the dots are lighter and printed in the paper's ink. */
+:root {
+  --neck-root: #b8323f;
+  --neck-third: #1f6f96;
+  --neck-fifth: #3f7a2c;
+  --neck-seventh: #7444a8;
+  --neck-on-dot: #ffffff;
+  --neck-shade: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --neck-root: #ff8f98;
+    --neck-third: #7cc6f0;
+    --neck-fifth: #96d672;
+    --neck-seventh: #c9a6f5;
+    --neck-on-dot: #15132b;
+    --neck-shade: color-mix(in srgb, var(--ink) 11%, transparent);
+  }
+}
+
+/* The neck over the line being played: it keeps to the chart's column. */
+.neck {
+  flex: none;
+  margin-inline: max(var(--gutter), env(safe-area-inset-left), calc((100% - 64rem) / 2))
+    max(var(--gutter), env(safe-area-inset-right), calc((100% - 64rem) / 2));
+  padding-top: 4px;
+}
+
+.neck-board {
+  display: block;
+  width: 100%;
+  max-height: 40vh;
+  font-family: var(--face);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.neck-board.hears {
+  cursor: pointer;
+}
+
+.neck-window {
+  fill: var(--neck-shade);
+  stroke: none;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.neck-board.dragging .neck-window {
+  cursor: grabbing;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.neck-window:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.neck-fret {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.neck-nut {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.neck-string {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.neck-string.low {
+  stroke: var(--rule);
+}
+
+.neck-number {
+  fill: var(--faint);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.neck-number.inlay {
+  fill: var(--ink);
+  font-weight: 750;
+}
+
+.neck-silent {
+  fill: var(--faint);
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.neck-dot.root,
+.neck-ghost.root {
+  --job: var(--neck-root);
+}
+.neck-dot.third,
+.neck-ghost.third {
+  --job: var(--neck-third);
+}
+.neck-dot.fifth,
+.neck-ghost.fifth {
+  --job: var(--neck-fifth);
+}
+.neck-dot.seventh,
+.neck-ghost.seventh {
+  --job: var(--neck-seventh);
+}
+
+.neck-dot circle {
+  fill: var(--job);
+}
+
+.neck-label {
+  fill: var(--neck-on-dot);
+  font-size: 12.5px;
+  font-weight: 750;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.neck-dot .neck-held {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* The next grip, coming: an outline in its colour, its number in the colour on the paper. */
+.neck-ghost circle {
+  fill: var(--paper);
+  stroke: var(--job);
+  stroke-width: 2;
+  stroke-dasharray: 3.5 2.5;
+}
+
+.neck-ghost .neck-label {
+  fill: var(--job);
+}
+
+.neck-board.zoom .neck-label {
+  font-size: 15px;
+}
+
+.neck-board.zoom .neck-number {
+  font-size: 12px;
+}
+
+/* Under the board: the chord, the steps while stopped, and what the dots say. */
+.neck-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.neck-now {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+.neck-chord {
+  font-family: var(--chart-face);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.neck-chord.quiet {
+  color: var(--faint);
+  font-family: var(--face);
+  font-size: 1rem;
+}
+
+.neck-next {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.neck-next .chord {
+  font-family: var(--chart-face);
+  color: var(--ink);
+}
+
+.neck-step {
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  border: 2px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.neck-step:disabled {
+  border-color: var(--rule);
+  color: var(--rule);
+}
+
+.neck-says {
+  display: flex;
+  flex: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.neck-say {
+  height: calc(var(--control) - 6px);
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.neck-say + .neck-say {
+  border-left: 0;
+}
+
+.neck-say[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* A phone on its side has no room for a board that can be read: a line says so over the chart. */
+.neck-away {
+  flex: none;
+  margin: 0;
+  padding: 4px var(--gutter);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The word that shows the neck, pressed while it shows: underlined in the style's ink, not filled. */
+.edit-link.neck-switch[aria-pressed="true"] {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--spot);
+  text-decoration-thickness: 0.3em;
+  text-underline-offset: -0.05em;
+  text-decoration-skip-ink: none;
+}

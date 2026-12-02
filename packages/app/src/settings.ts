@@ -2,7 +2,8 @@
 // and set up a band, and what they changed for each chart. Kept in the
 // browser; nothing here is worth losing sleep over if it is cleared.
 
-import type { Seat } from "@ensemble/engine";
+import type { FretWindow, Seat } from "@ensemble/engine";
+import { NECK_WINDOW } from "@ensemble/engine";
 import type { Reading } from "./play/ChordSymbol.tsx";
 
 export interface ChartChoices {
@@ -50,6 +51,48 @@ export interface Settings {
    */
   readonly breathe: boolean;
   readonly charts: Readonly<Record<string, ChartChoices>>;
+  /** The neck on the play screen (#2378): one guitar, so one for every chart. */
+  readonly neck: NeckSettings;
+}
+
+/** What the dots on the neck say: the finger, the note's degree in the chord, or its name. */
+export type NeckSays = "fingers" | "degrees" | "notes";
+
+export interface NeckSettings {
+  /** The neck is showing in place of the whole chart. */
+  readonly shown: boolean;
+  /** The frets the hand stays in: six, inside 1 to 15. */
+  readonly window: FretWindow;
+  readonly says: NeckSays;
+}
+
+/** The lowest and highest fret the window may reach, and its width. */
+export const NECK_FRETS = { low: 1, high: 15, width: 6 } as const;
+
+const NECK_DEFAULTS: NeckSettings = { shown: false, window: NECK_WINDOW, says: "fingers" };
+
+/** A window as it may be kept: two whole frets, six wide, inside 1 to 15. Anything else is no window. */
+export function isWindow(value: unknown): value is FretWindow {
+  if (!Array.isArray(value) || value.length !== 2) return false;
+  const [low, high] = value as unknown[];
+  return (
+    Number.isInteger(low) &&
+    Number.isInteger(high) &&
+    (low as number) >= NECK_FRETS.low &&
+    (high as number) <= NECK_FRETS.high &&
+    (high as number) - (low as number) === NECK_FRETS.width - 1
+  );
+}
+
+/** The neck's settings as kept, each part read alone: a part missing or not one takes its default. */
+function neckOf(stored: unknown): NeckSettings {
+  if (typeof stored !== "object" || stored === null) return NECK_DEFAULTS;
+  const { shown, window, says } = stored as Record<string, unknown>;
+  return {
+    shown: shown === true,
+    window: isWindow(window) ? [window[0], window[1]] : NECK_DEFAULTS.window,
+    says: says === "degrees" || says === "notes" ? says : "fingers",
+  };
 }
 
 const KEY = "ensemble.settings.1";
@@ -63,6 +106,7 @@ const DEFAULTS: Settings = {
   soloFromTop: false,
   breathe: false,
   charts: {},
+  neck: NECK_DEFAULTS,
 };
 
 export function loadSettings(): Settings {
@@ -80,6 +124,7 @@ export function loadSettings(): Settings {
           : DEFAULTS.soloDensity,
       soloFromTop: stored.soloFromTop === true,
       breathe: stored.breathe === true,
+      neck: neckOf(stored.neck),
     };
   } catch {
     return DEFAULTS;
