@@ -689,3 +689,10 @@ The engine's grips (`neckGrips`, #2377, passed by his eye) on a fretboard that f
 - **Untested, by `docs/TESTING.md`**: "now" and "soon" are a lookup of the plan the playhead already reads, glue in the app; nothing was added to the engine.
 - **Left out**: a way to hear a grip from the keyboard (the board is not a button; the grip is in words for a screen reader); a second instrument, open strings, anything on the low strings, as the issue said.
 - **The root's mark (#2381)**: the engine's `Grip.root` as a hollow diamond on its grey string, as wide as a dot, outlined in the root's colour on the paper, with nothing in it while the dots say fingers (it is not fingered), "R" with degrees and the root's name with notes. A diamond, so it is not read as a dot to finger, a ring on a kept finger, or a ghost. Zoomed, the frets shown widen to take it in; the room under the low E grows for it. A screen reader is told "root on the 5th string, fret 3"; a tap strums only the grip's notes. The next grip's mark is shown in a preview as a dashed diamond, as the ghosts are, where it is not on the same place: the low strings hold nothing else, so it crowds nothing.
+
+## his word on the neck on the play screen (2026-12-01, #2378)
+
+- **Tried on his iPhone, upright, from the branch**: "wow, this works great!" That takes in what could only be driven with made-up events here: a tap strums the grip, and the window drags under a finger.
+- **A phone on its side** was the one thing that did not work for him; his answer is logged above (the neck steps aside there).
+- **Rings** stay as built: only in a preview while the band plays. He did not ask for them after the change.
+- **The seventh chords' rooted shells** he took back the same day ("that's not how the pros play it, and that's not how we should teach it"): #2381.
