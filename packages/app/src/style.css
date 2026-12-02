@@ -3962,8 +3962,31 @@ button.mark[aria-expanded="true"] {
   fill: var(--job);
 }
 
+/* The chord's root on a grey string (#2381): the bass's note, not played. A hollow diamond in
+   the root's colour, its outline whole; the next grip's, coming, dashed as the ghosts are. */
+.neck-root path {
+  fill: var(--paper);
+  stroke: var(--neck-root);
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+}
+
+.neck-root.ghost path {
+  stroke-width: 2;
+  stroke-dasharray: 3.5 2.5;
+}
+
+.neck-root .neck-label {
+  fill: var(--neck-root);
+  font-size: 10.5px;
+}
+
 .neck-board.zoom .neck-label {
   font-size: 15px;
+}
+
+.neck-board.zoom .neck-root .neck-label {
+  font-size: 12.5px;
 }
 
 .neck-board.zoom .neck-number {

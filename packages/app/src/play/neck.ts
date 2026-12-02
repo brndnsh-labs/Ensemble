@@ -179,12 +179,19 @@ export function noteName(note: NeckNote, root: NoteName): string {
   return noteNameToString(name).replace("b", "♭").replace("#", "♯");
 }
 
+/** A chord's root by name, as the dots say a note's: `B♭`. */
+export const rootName = (root: NoteName): string =>
+  noteNameToString(root).replace("b", "♭").replace("#", "♯");
+
 /** The notes of a grip that the other has on the same string at the same fret: the fingers that stay. */
 export const kept = (grip: Grip, other: Grip): NeckNote[] =>
   grip.notes.filter((note) =>
     other.notes.some((o) => o.string === note.string && o.fret === note.fret),
   );
 
-/** A grip as a guitarist says it: the chord (its own name, where the grip is shared), the tab low string first, and the fingers. */
+/**
+ * A grip as a guitarist says it: the chord (its own name, where the grip is shared), the tab low
+ * string first, the fingers, and where the root is on the low strings.
+ */
 export const gripWords = (grip: Grip, chord: Chord = grip.chord): string =>
-  `${chordToString(chord)}: ${grip.tab}, fingers ${grip.notes.map((n) => n.finger).join(" ")}`;
+  `${chordToString(chord)}: ${grip.tab}, fingers ${grip.notes.map((n) => n.finger).join(" ")}, root on the ${grip.root.string === 0 ? "6th" : "5th"} string, fret ${grip.root.fret}`;

@@ -1,9 +1,10 @@
 // The neck on the play screen (#2378): the grip for the chord the band is playing, on the top
 // four strings of a guitar, drawn as `scripts/neck-page.ts` draws it (the page he passed): the
 // high E on top, the two low strings grey, the window shaded, a dot coloured by the note's job
-// with its finger in it, a ring on a finger that stays, an × on a silent string in the grip.
+// with its finger in it, a ring on a finger that stays, an × on a silent string in the grip, and
+// the chord's root on a grey string as a hollow diamond (#2381): the bass's note, not played.
 
-import type { ChartChord, FretWindow, Grip, NeckNote } from "@ensemble/engine";
+import type { ChartChord, FretWindow, Grip, NeckNote, NoteName } from "@ensemble/engine";
 import { degreeName } from "@ensemble/engine";
 import type { KeyboardEvent, ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +13,7 @@ import { NECK_FRETS } from "../settings.ts";
 import type { Reading } from "./ChordSymbol.tsx";
 import { ChordSymbol } from "./ChordSymbol.tsx";
 import type { GripBook, NeckMoment, Song } from "./neck.ts";
-import { gripWords, job, kept, noteName } from "./neck.ts";
+import { gripWords, job, kept, noteName, rootName } from "./neck.ts";
 
 /** What the play screen hands the neck: its settings, and a grip sounded through the chord seat's pack. */
 export interface NeckControl {
@@ -154,12 +155,13 @@ const FRET = 40;
 const LEFT = 26;
 /**
  * The space between strings, a dot's radius, the room over the high E for a ring round a dot
- * on it, and under the low E for the frets' numbers. Zoomed to the window on an upright phone
- * the strings are further apart and the dots larger, as the board is narrow.
+ * on it, and under the low E for the root's mark on it and then the frets' numbers. Zoomed to
+ * the window on an upright phone the strings are further apart and the dots larger, as the
+ * board is narrow.
  */
 const SHAPES = {
-  whole: { string: 24, dot: 10.5, top: 20, numbers: 22, bottom: 30 },
-  zoom: { string: 29, dot: 13, top: 20, numbers: 22, bottom: 30 },
+  whole: { string: 24, dot: 10.5, top: 20, numbers: 26, bottom: 33 },
+  zoom: { string: 29, dot: 13, top: 20, numbers: 29, bottom: 36 },
 } as const;
 const INLAYS = [3, 5, 7, 9, 12, 15];
 /** How far a press must move, in pixels, before it is a drag of the window and not a tap. */
@@ -187,6 +189,17 @@ function label(note: NeckNote, grip: Grip, says: NeckSays): string {
   return String(note.finger);
 }
 
+/** What the root's mark says: nothing with the fingers (it is not fingered), "R", or its name. */
+function rootLabel(root: NoteName, says: NeckSays): string {
+  if (says === "degrees") return "R";
+  if (says === "notes") return rootName(root);
+  return "";
+}
+
+/** A diamond about a point, as wide and tall as a dot. */
+const diamond = (cx: number, cy: number, r: number): string =>
+  `M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z`;
+
 function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   /** The window's low fret while it is dragged; undefined at rest. */
@@ -207,7 +220,11 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
 
   // The whole neck on a wide screen; on a phone or an upright screen, the window and a fret
   // either side, more where a grip is past it.
-  const frets = [...(grip?.notes ?? []), ...(ghost?.notes ?? [])].map((note) => note.fret);
+  // The roots' marks too: the board widens to take one in that is outside the window.
+  const frets = [
+    ...[...(grip?.notes ?? []), ...(ghost?.notes ?? [])].map((note) => note.fret),
+    ...[grip?.root, ghost?.root].flatMap((root) => (root ? [root.fret] : [])),
+  ];
   // The window as it is dragged, so it stays in view while it moves.
   const from = zoom ? Math.max(NECK_FRETS.low, Math.min(low - 1, ...frets)) : 1;
   const to = zoom
@@ -368,6 +385,27 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
         );
       }
     }
+  }
+  // The roots on the low strings: the bass's notes, not played. The next grip's, coming, as a
+  // ghost where it is somewhere else; then the sounding grip's.
+  const roots = [
+    ...(ghost &&
+    !(grip && grip.root.string === ghost.root.string && grip.root.fret === ghost.root.fret)
+      ? [{ of: ghost, ghost: true }]
+      : []),
+    ...(grip ? [{ of: grip, ghost: false }] : []),
+  ];
+  for (const { of, ghost: coming } of roots) {
+    const cx = x(of.root.fret);
+    const cy = y(of.root.string);
+    parts.push(
+      <g key={coming ? "rg" : "r"} className={`neck-root${coming ? " ghost" : ""}`}>
+        <path d={diamond(cx, cy, DOT)} />
+        <text className="neck-label" x={cx} y={cy}>
+          {rootLabel(of.chord.root, says)}
+        </text>
+      </g>,
+    );
   }
   // The next grip, where it is coming: a ghost of each note that is not already held down.
   for (const note of ghost?.notes ?? []) {
