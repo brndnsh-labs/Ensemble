@@ -95,7 +95,7 @@ export const FINGERINGS: Readonly<Record<string, readonly number[]>> = {
   "1 0 2": [2, 1, 3],
   // 5-7-3: a 7sus4 on D-G-B.
   "2 0 3": [3, 1, 4],
-  // 5-7-3: a 7sus4 with a ♭5, on D-G-B and on G-B-E.
+  // 5-7-3: a 7sus4 with a ♭5 on D-G-B (and an 11♯11 on G-B-E); a 7sus4 with a ♭5 on G-B-E.
   "1 0 3": [2, 1, 4],
   "0 0 2": [1, 1, 3],
   // 5-7-3: a 6 on D-G-B.

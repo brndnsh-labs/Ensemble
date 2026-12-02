@@ -7,7 +7,7 @@
 import type { ChartChord, FretWindow, Grip, NeckNote, NoteName } from "@ensemble/engine";
 import { degreeName } from "@ensemble/engine";
 import type { KeyboardEvent, ReactNode, PointerEvent as ReactPointerEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { NeckSays, NeckSettings } from "../settings.ts";
 import { NECK_FRETS } from "../settings.ts";
 import type { Reading } from "./ChordSymbol.tsx";
@@ -75,6 +75,10 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
     grip = book.steps[step];
     rings = grip?.notes.filter((note) => note.held) ?? [];
   }
+  const reach = useMemo(
+    () => book.steps.flatMap((step) => [...step.notes.map((note) => note.fret), step.root.fret]),
+    [book],
+  );
   // A grip is one for every chord of its sound (C and C/E, G♭ and F♯): the name is the chord's own.
   const named = moment?.now ?? grip?.chord;
   const nextChord = moment ? moment.next : song.changes[(step + 1) % Math.max(1, count)]?.chord;
@@ -84,6 +88,7 @@ export function NeckView({ control, song, book, moment, step, setStep, reading }
       <Board
         grip={grip}
         ghost={ghost}
+        reach={reach}
         rings={rings}
         window={settings.window}
         says={settings.says}
@@ -171,6 +176,8 @@ interface BoardProps {
   readonly grip: Grip | undefined;
   readonly ghost: Grip | undefined;
   readonly rings: readonly NeckNote[];
+  /** Every fret the song's grips and their roots' marks are on, with the hand in this window. */
+  readonly reach: readonly number[];
   readonly window: FretWindow;
   readonly says: NeckSays;
   readonly zoom: boolean;
@@ -200,7 +207,7 @@ function rootLabel(root: NoteName, says: NeckSays): string {
 const diamond = (cx: number, cy: number, r: number): string =>
   `M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z`;
 
-function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardProps) {
+function Board({ grip, ghost, rings, reach, window, says, zoom, move, strum }: BoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   /** The window's low fret while it is dragged; undefined at rest. */
   const [dragged, setDragged] = useState<number>();
@@ -219,9 +226,11 @@ function Board({ grip, ghost, rings, window, says, zoom, move, strum }: BoardPro
   const { string: STRING, dot: DOT, top: TOP } = shape;
 
   // The whole neck on a wide screen; on a phone or an upright screen, the window and a fret
-  // either side, more where a grip is past it.
-  // The roots' marks too: the board widens to take one in that is outside the window.
+  // either side, and every fret past those that a grip of the song or its root's mark is on: by
+  // the whole song and not the grip in view, so the board keeps one size while the band plays.
+  // (A chord the song does not write, the band's last where it resolves, may still widen it.)
   const frets = [
+    ...reach,
     ...[...(grip?.notes ?? []), ...(ghost?.notes ?? [])].map((note) => note.fret),
     ...[grip?.root, ghost?.root].flatMap((root) => (root ? [root.fret] : [])),
   ];

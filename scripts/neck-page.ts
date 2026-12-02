@@ -496,7 +496,8 @@ ${TABLE_WINDOWS.map((window) => marksAway(window)).join("\n")}
 <p class="m">The 6th string has the root at some fret and the 5th string seven frets above it or five below,
 so the nearest is never more than three frets from the hand, but at the ends of the neck: with no
 open string and nothing past fret 15, a hand at frets 1 to 3 or 13 to 15 can be four from the
-nearest (an E chord low, a D♭ or D high).</p>
+nearest (an E chord low, a D♭ or D high), and five where it is lowest (an E with a raised 5th at
+frets 1 and 2, which no chart of the library has).</p>
 
 ${CHARTS.map((name) => `<h2>${name}</h2>\n${WINDOWS.map((window) => sideBySide(name, window, old)).join("\n")}`).join("\n")}
 

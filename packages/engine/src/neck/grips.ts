@@ -176,8 +176,8 @@ const LOW_STRINGS: readonly number[] = [0, 1];
 /**
  * The chord's root on the 6th or 5th string nearest the frets a grip holds: the fewest frets
  * outside them, inside frets 1 to 15, no open string. Where two are as near, the 6th string's.
- * The 6th string has the root at some fret r and the 5th at r+7 or r−5, so away from the nut
- * the nearest is never more than three frets from the hand.
+ * The 6th string has the root at some fret r and the 5th at r+7 or r−5, so the nearest is never
+ * more than three frets from the hand, but at either end of the neck, where it can be four or five.
  */
 function rootMark(chord: Chord, low: number, high: number): RootMark {
   const root = pitchClass(chord.root);

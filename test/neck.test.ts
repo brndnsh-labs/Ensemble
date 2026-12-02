@@ -126,7 +126,6 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
   let triads = 0;
   let shells = 0;
   let powers = 0;
-  let marks = 0;
   for (const voiced of VOICED) {
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
@@ -152,19 +151,24 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
       const high = Math.max(...grip.notes.map((note) => note.fret));
       const away = (fret: number) => Math.max(0, low - fret, fret - high);
       // Every fret 1 to 15 on the low E (MIDI 40) and the A (45) that sounds the root.
-      const roots = [40, 45].flatMap((open) =>
-        Array.from({ length: 15 }, (_, i) => i + 1).filter((fret) => mod12(open + fret) === root),
-      );
+      const rootsOn = (open: number) =>
+        Array.from({ length: 15 }, (_, i) => i + 1).filter((fret) => mod12(open + fret) === root);
+      const onLowE = rootsOn(40);
+      const roots = [...onLowE, ...rootsOn(45)];
       assert.equal(
         away(mark.fret),
         Math.min(...roots.map(away)),
         `a root on the low strings is nearer the hand: ${at}`,
       );
+      // Where the 6th string's is as near, the mark is the 6th string's.
+      assert.ok(
+        mark.string === LOW_E || !onLowE.some((fret) => away(fret) === away(mark.fret)),
+        `a root as near on the 6th string is passed over: ${at}`,
+      );
       assert.ok(
         away(mark.fret) <= 3 || low <= 3 || high >= 13,
         `the mark is ${away(mark.fret)} frets from the hand: ${at}`,
       );
-      marks++;
       // A note is named for what it is: its distance above the root, and a job the chord has there.
       for (const note of grip.notes) {
         assert.equal(note.interval, mod12(note.pitch - root), `a note misnamed: ${at}`);
@@ -204,8 +208,8 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
     }
   }
   assert.ok(
-    triads > 1000 && shells > 2000 && marks === triads + shells + powers,
-    `${triads} triads, ${shells} shells, ${powers} power chords and ${marks} marks were read`,
+    triads > 1000 && shells > 2000 && powers > 0,
+    `${triads} triads, ${shells} shells and ${powers} power chords were read`,
   );
 });
 
