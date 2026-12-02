@@ -134,7 +134,8 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
       const sounded = new Set(grip.notes.map((note) => mod12(note.pitch)));
       const root = pitchClass(chord.root);
       // The root's mark: the chord's own root (not a slash bass), on a low string, on the neck,
-      // and no more than three frets from the frets the hand holds.
+      // the nearest there is to the frets the hand holds, and so no more than three frets from
+      // them, but where the neck ends within three frets of the hand and leaves none that near.
       const mark = grip.root;
       assert.equal(mod12(mark.pitch), root, `the mark is not the root: ${at}`);
       assert.ok(
@@ -147,9 +148,22 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
         `the mark's fret is not its pitch: ${at}`,
       );
       assert.ok(mark.fret >= 1 && mark.fret <= 15, `the mark is off the neck: ${at}`);
-      const frets = grip.notes.map((note) => note.fret);
-      const away = Math.max(0, Math.min(...frets) - mark.fret, mark.fret - Math.max(...frets));
-      assert.ok(away <= 3, `the mark is ${away} frets from the hand: ${at}`);
+      const low = Math.min(...grip.notes.map((note) => note.fret));
+      const high = Math.max(...grip.notes.map((note) => note.fret));
+      const away = (fret: number) => Math.max(0, low - fret, fret - high);
+      // Every fret 1 to 15 on the low E (MIDI 40) and the A (45) that sounds the root.
+      const roots = [40, 45].flatMap((open) =>
+        Array.from({ length: 15 }, (_, i) => i + 1).filter((fret) => mod12(open + fret) === root),
+      );
+      assert.equal(
+        away(mark.fret),
+        Math.min(...roots.map(away)),
+        `a root on the low strings is nearer the hand: ${at}`,
+      );
+      assert.ok(
+        away(mark.fret) <= 3 || low <= 3 || high >= 13,
+        `the mark is ${away(mark.fret)} frets from the hand: ${at}`,
+      );
       marks++;
       // A note is named for what it is: its distance above the root, and a job the chord has there.
       for (const note of grip.notes) {
