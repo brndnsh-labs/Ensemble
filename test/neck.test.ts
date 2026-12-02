@@ -30,9 +30,9 @@ const WINDOWS: readonly FretWindow[] = [
   [9, 14],
 ];
 
-/** The D and G strings, and the top four, as the engine counts strings (0 is the low E). */
-const D_STRING = 2;
-const G_STRING = 3;
+/** The low E and A strings, and the top four, as the engine counts strings (0 is the low E). */
+const LOW_E = 0;
+const A_STRING = 1;
 const TOP_FOUR = [2, 3, 4, 5];
 
 /** A song's chords in the order they come, each change once. */
@@ -122,15 +122,35 @@ test("the neck: a grip is on the top four strings, and a hand can hold it", () =
   assert.ok(seen > 3000, `only ${seen} grips were read`);
 });
 
-test("the neck: a triad plays its three tones, and a seventh chord its 3rd and 7th over a root on the D or G string", () => {
+test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 7th and leaves the root to the bass, and every grip marks its root on the 6th or 5th string by the hand", () => {
   let triads = 0;
   let shells = 0;
+  let powers = 0;
+  let marks = 0;
   for (const voiced of VOICED) {
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
       const { chord } = grip;
       const sounded = new Set(grip.notes.map((note) => mod12(note.pitch)));
       const root = pitchClass(chord.root);
+      // The root's mark: the chord's own root (not a slash bass), on a low string, on the neck,
+      // and no more than three frets from the frets the hand holds.
+      const mark = grip.root;
+      assert.equal(mod12(mark.pitch), root, `the mark is not the root: ${at}`);
+      assert.ok(
+        mark.string === LOW_E || mark.string === A_STRING,
+        `the mark is not on the 6th or 5th string: ${at}`,
+      );
+      assert.deepEqual(
+        fretsOf([mark.string], [mark.pitch]),
+        [mark.fret],
+        `the mark's fret is not its pitch: ${at}`,
+      );
+      assert.ok(mark.fret >= 1 && mark.fret <= 15, `the mark is off the neck: ${at}`);
+      const frets = grip.notes.map((note) => note.fret);
+      const away = Math.max(0, Math.min(...frets) - mark.fret, mark.fret - Math.max(...frets));
+      assert.ok(away <= 3, `the mark is ${away} frets from the hand: ${at}`);
+      marks++;
       // A note is named for what it is: its distance above the root, and a job the chord has there.
       for (const note of grip.notes) {
         assert.equal(note.interval, mod12(note.pitch - root), `a note misnamed: ${at}`);
@@ -146,6 +166,7 @@ test("the neck: a triad plays its three tones, and a seventh chord its 3rd and 7
       const seventh = toneOf(chord, "seventh", "sixth");
       if (chordFamily(chord.quality) === "power") {
         assert.deepEqual([...sounded].sort(), [root, fifth].sort(), `not root and 5th: ${at}`);
+        powers++;
       } else if (seventh === null) {
         assert.equal(grip.notes.length, 3, `not three notes: ${at}`);
         assert.deepEqual(
@@ -155,30 +176,23 @@ test("the neck: a triad plays its three tones, and a seventh chord its 3rd and 7
         );
         triads++;
       } else {
-        assert.ok(third !== null && sounded.has(third), `no 3rd: ${at}`);
-        assert.ok(sounded.has(seventh), `no 7th: ${at}`);
-        assert.ok(
-          grip.notes.some(
-            (note) =>
-              mod12(note.pitch) === root && (note.string === D_STRING || note.string === G_STRING),
-          ),
-          `no root on the D or G string: ${at}`,
-        );
-        // A half-diminished or diminished seventh is told from a minor one by its ♭5.
-        const family = chordFamily(chord.quality);
-        if (family === "half-diminished" || family === "diminished") {
-          assert.ok(fifth !== null && sounded.has(fifth), `no ♭5: ${at}`);
-        }
-        const tones = new Set(chordTones(chord.quality).map((tone) => mod12(root + tone.interval)));
-        assert.ok(
-          [...sounded].every((pc) => tones.has(pc)),
-          `a note that is not the chord's: ${at}`,
+        // Three notes, one each: the 3rd (or what sits in its seat), the 5th (a ♭5 tells a m7♭5
+        // from a m7) and the 7th (or 6th). The root is the bass's.
+        assert.equal(grip.notes.length, 3, `not three notes: ${at}`);
+        assert.ok(!sounded.has(root), `the root is played: ${at}`);
+        assert.deepEqual(
+          [...sounded].sort(),
+          [third, fifth, seventh].sort(),
+          `not the 3rd, 5th and 7th: ${at}`,
         );
         shells++;
       }
     }
   }
-  assert.ok(triads > 1000 && shells > 2000, `${triads} triads and ${shells} shells were read`);
+  assert.ok(
+    triads > 1000 && shells > 2000 && marks === triads + shells + powers,
+    `${triads} triads, ${shells} shells, ${powers} power chords and ${marks} marks were read`,
+  );
 });
 
 test("the neck: a chord has one grip through a song, and a triad never leaves the window", () => {
