@@ -8,11 +8,11 @@
 /** Which of a chord's tones a string holds. A sus chord's 4th or 2nd sits in the third's seat, a 6th in the seventh's. */
 export type Seat = "root" | "third" | "fifth" | "seventh";
 
-/** A closed triad, a seventh chord's shell, or a power chord. */
+/** A closed triad, a seventh chord's shell (the triad on its 3rd), or a power chord. */
 export type GripKind = "triad" | "shell" | "power";
 
 export interface NeckShape {
-  /** The tones low to high, as a player says them: `R-3-7`. */
+  /** The tones low to high, as a player says them: `3-5-7`. */
   readonly name: string;
   readonly kind: GripKind;
   /** The strings, low to high, as places in `OPEN_STRINGS`: 2 is the D string, 5 the high E. */
@@ -21,11 +21,9 @@ export interface NeckShape {
   readonly seats: readonly Seat[];
 }
 
-/** The D, G and B strings; the G, B and E; the D, B and E with the G silent between; all four. */
+/** The D, G and B strings; the G, B and E. */
 const DGB = [2, 3, 4];
 const GBE = [3, 4, 5];
-const DBE = [2, 4, 5];
-const DGBE = [2, 3, 4, 5];
 
 /** A closed triad on three neighbouring strings, in its three inversions. */
 const closed = (strings: readonly number[]): NeckShape[] => [
@@ -38,25 +36,17 @@ const closed = (strings: readonly number[]): NeckShape[] => [
 export const TRIADS: readonly NeckShape[] = [...closed(DGB), ...closed(GBE)];
 
 /**
- * What a seventh or sixth chord plays: its root, 3rd and 7th, the root on the
- * D or the G string. With the root on the D string the 3rd is either the next
- * string up or the top string, the G string silent under the first finger.
+ * What a seventh or sixth chord plays: the triad that sits on its 3rd, its 3rd, 5th and 7th
+ * closed, in their three inversions, and no root: the root is the bass's (#2381). C△7 is an E
+ * minor triad, C7 an E diminished, Cm7 an E♭ major, Cm7♭5 an E♭ minor.
  */
-export const SHELLS: readonly NeckShape[] = [
-  { name: "R-3-7", kind: "shell", strings: DGB, seats: ["root", "third", "seventh"] },
-  { name: "R-7-3", kind: "shell", strings: DBE, seats: ["root", "seventh", "third"] },
-  { name: "R-3-7", kind: "shell", strings: GBE, seats: ["root", "third", "seventh"] },
+const rootless = (strings: readonly number[]): NeckShape[] => [
+  { name: "3-5-7", kind: "shell", strings, seats: ["third", "fifth", "seventh"] },
+  { name: "5-7-3", kind: "shell", strings, seats: ["fifth", "seventh", "third"] },
+  { name: "7-3-5", kind: "shell", strings, seats: ["seventh", "third", "fifth"] },
 ];
 
-/**
- * What a half-diminished or diminished seventh plays. Three notes cannot tell
- * a m7♭5 from a m7, so these hold the ♭5 on a fourth string: the root on the
- * D string under the rest, or on the G string with the ♭5 below it.
- */
-export const FLAT_FIVES: readonly NeckShape[] = [
-  { name: "R-5-7-3", kind: "shell", strings: DGBE, seats: ["root", "fifth", "seventh", "third"] },
-  { name: "5-R-3-7", kind: "shell", strings: DGBE, seats: ["fifth", "root", "third", "seventh"] },
-];
+export const SHELLS: readonly NeckShape[] = [...rootless(DGB), ...rootless(GBE)];
 
 /** What a power chord plays: root, 5th and the root again. */
 export const POWERS: readonly NeckShape[] = [
@@ -70,8 +60,9 @@ export const POWERS: readonly NeckShape[] = [
  * silent string inside it; the fingers are 1 (the first) to 4, one to a
  * sounding string. A finger written twice lies across those strings.
  *
- * A shape not written here (a triad with an altered 5th) is fingered a finger
- * to a fret (`grips.ts`).
+ * A shape not written here is fingered a finger to a fret (`grips.ts`): a
+ * triad with an altered 5th, and the shells it gives as a row would (`0 2 1`
+ * as 1 3 2, `0 3 0` as 1 4 1, `0 3 1` as 1 4 2, `3 0 2` as 4 1 3).
  */
 export const FINGERINGS: Readonly<Record<string, readonly number[]>> = {
   // Triads. Major: root position, first inversion, second, on each set of strings.
@@ -99,22 +90,16 @@ export const FINGERINGS: Readonly<Record<string, readonly number[]>> = {
   // Power chords.
   "0 2 3": [1, 3, 4],
   "0 3 3": [1, 3, 4],
-  // Shells, the root on the D string and the 3rd on the G: maj7, 7, m7 (6, m6 and 7sus4 are above).
-  "1 0 3": [2, 1, 4],
+  // Shapes no triad makes, made by the shells (the triad on a seventh chord's 3rd, #2381).
+  // 5-7-3: a 7sus4 (and 11, 9sus4, 13sus4) on G-B-E, and a 7♭5 or 7alt on D-G-B.
   "1 0 2": [2, 1, 3],
+  // 5-7-3: a 7sus4 on D-G-B.
   "2 0 3": [3, 1, 4],
-  // The root on the G string: maj7, 7 (m7, mMaj7, 6, m6 and 7sus4 are above).
+  // 5-7-3: a 7sus4 with a ♭5 on D-G-B (and an 11♯11 on G-B-E); a 7sus4 with a ♭5 on G-B-E.
+  "1 0 3": [2, 1, 4],
   "0 0 2": [1, 1, 3],
-  // The root on the D string, the G string silent: maj7, 7, m7, mMaj7, 6, m6, 7sus4.
-  "0 x 2 2": [1, 3, 4],
-  "0 x 1 2": [1, 2, 3],
-  "0 x 1 1": [1, 2, 3],
-  "0 x 2 1": [1, 3, 2],
-  "0 x 0 2": [1, 2, 4],
-  "0 x 0 1": [1, 2, 3],
-  "0 x 1 3": [1, 2, 4],
-  // Half-diminished, the root on the D string and on the G; the diminished seventh.
-  "0 1 1 1": [1, 3, 3, 3],
-  "0 1 0 2": [1, 2, 1, 3],
-  "0 1 0 1": [1, 3, 2, 4],
+  // 5-7-3: a 6 on D-G-B.
+  "3 0 3": [3, 1, 4],
+  // 3-5-7: a m6 or a 7♯5 on G-B-E.
+  "3 3 0": [3, 4, 1],
 };

@@ -1,7 +1,8 @@
 // The neck (#2377): a chart's chords as grips on the top four strings of a
 // guitar, for a player learning the song. Triads play closed triads, seventh
-// chords their shells with the root on the D or G string, and the low strings
-// are left to the bass. Chords and a window of frets go in, a grip for each
+// chords the triad on their 3rd (their 3rd, 5th and 7th, #2381), and the low
+// strings are left to the bass: a grip marks where its root is on them, and
+// does not play it. Chords and a window of frets go in, a grip for each
 // chord comes out: the same chords and window always give the same grips.
 //
 // This is not the band's guitar (`players/chords/guitar.ts`), which looks for
@@ -12,7 +13,7 @@ import type { Chord, ChordTone, Quality, ToneRole } from "../theory/chord.ts";
 import { chordFamily, chordTones, qualityToString } from "../theory/chord.ts";
 import { mod12, pitchClass } from "../theory/pitch.ts";
 import type { GripKind, NeckShape, Seat } from "./shapes.ts";
-import { FINGERINGS, FLAT_FIVES, POWERS, SHELLS, TRIADS } from "./shapes.ts";
+import { FINGERINGS, POWERS, SHELLS, TRIADS } from "./shapes.ts";
 
 /** The frets the hand stays in, both counted: `[2, 7]`. */
 export type FretWindow = readonly [low: number, high: number];
@@ -37,10 +38,21 @@ export interface NeckNote {
   readonly held: boolean;
 }
 
+/**
+ * Where a chord's root is on the 6th or 5th string near the hand: the bass's note, shown
+ * beside the grip. It is not played, fingered or strummed, and no part of the grip's frets.
+ */
+export interface RootMark {
+  /** The low E or the A string, as a place in `OPEN_STRINGS`: 0 or 1. */
+  readonly string: number;
+  readonly fret: number;
+  readonly pitch: number;
+}
+
 export interface Grip {
   readonly chord: Chord;
   readonly kind: GripKind;
-  /** The grip's tones low to high, as a player says them: `R-3-7`. */
+  /** The grip's tones low to high, as a player says them: `3-5-7`. */
   readonly shape: string;
   /** Low string first. */
   readonly notes: readonly NeckNote[];
@@ -48,6 +60,8 @@ export interface Grip {
   readonly position: number;
   /** As a guitarist writes it, low E string first: `x x 5 5 5 x`. */
   readonly tab: string;
+  /** The chord's root (never a slash bass) on the 6th or 5th string, nearest the hand. */
+  readonly root: RootMark;
 }
 
 /** A place on the neck a chord could be played. */
@@ -80,10 +94,8 @@ function toneIn(quality: Quality, seat: Seat): ChordTone | null {
 
 /** The shapes a chord is played with. A 9th, 11th or 13th chord plays its shell; an add9 its triad. */
 function shapesFor(quality: Quality): readonly NeckShape[] {
-  const family = chordFamily(quality);
-  if (family === "power") return POWERS;
-  if (toneIn(quality, "seventh") === null) return TRIADS;
-  return family === "half-diminished" || family === "diminished" ? FLAT_FIVES : SHELLS;
+  if (chordFamily(quality) === "power") return POWERS;
+  return toneIn(quality, "seventh") === null ? TRIADS : SHELLS;
 }
 
 /** Every place on the neck a chord's shapes fall: fretted notes only, inside a four-fret hand. */
@@ -158,10 +170,36 @@ function change(a: Place, b: Place): number {
   return cost;
 }
 
+/** The low E and A strings, where the root is marked. */
+const LOW_STRINGS: readonly number[] = [0, 1];
+
+/**
+ * The chord's root on the 6th or 5th string nearest the frets a grip holds: the fewest frets
+ * outside them, inside frets 1 to 15, no open string. Where two are as near, the 6th string's.
+ * The 6th string has the root at some fret r and the 5th at r+7 or r−5, so the nearest is never
+ * more than three frets from the hand, but at either end of the neck, where it can be four or five.
+ */
+function rootMark(chord: Chord, low: number, high: number): RootMark {
+  const root = pitchClass(chord.root);
+  let mark: RootMark | undefined;
+  let least = Infinity;
+  for (const string of LOW_STRINGS) {
+    for (let fret = 1; fret <= TOP_FRET; fret++) {
+      const pitch = OPEN_STRINGS[string]! + fret;
+      if (mod12(pitch - root) !== 0) continue;
+      const away = Math.max(0, low - fret, fret - high);
+      if (away < least) {
+        least = away;
+        mark = { string, fret, pitch };
+      }
+    }
+  }
+  return mark!;
+}
+
 /**
  * One finger to a fret from the lowest, the first lying across the lowest fret: for a shape of
- * three notes with no taught fingering. (Four notes could ask one finger for two frets: every
- * shape of four has its fingering written.)
+ * three notes with no taught fingering.
  */
 function fingerToAFret(frets: readonly number[]): number[] {
   const low = Math.min(...frets);
@@ -310,6 +348,7 @@ export function neckGrips(chords: readonly Chord[], window: FretWindow = NECK_WI
       })),
       position: place.low,
       tab: tab(strings, place.pitches),
+      root: rootMark(chord, place.low, place.high),
     };
     before = place;
     return grip;
