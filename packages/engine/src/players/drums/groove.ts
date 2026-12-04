@@ -12,12 +12,10 @@ import { tierOf } from "../../style/types.ts";
 import { drumTimeIn } from "./derive.ts";
 import { type DrumVoice, voiceName } from "./kit.ts";
 import type { DrumStyle, DrumTime, GrooveLayer, GrooveOption, Lines, When } from "./style.ts";
+import { TAKEN } from "./style.ts";
 
 /** One bar of the kit: for each piece, its written level at every sixteenth (0 is a rest). */
 export type BarPart = Partial<Record<DrumVoice, number[]>>;
-
-/** In a groove line, the stick taken off: a stroke from the layers above is taken away. */
-export const TAKEN = "-";
 
 /** What the drummer reads of the chart in a bar, as the pianist would (DR-89). */
 export interface BarHarmony {

@@ -92,6 +92,14 @@ export interface Form {
 export type Contour = "arch" | "fall" | "climb" | "wave";
 export const CONTOURS: readonly Contour[] = ["arch", "fall", "climb", "wave"];
 
+/**
+ * The most the player's setting at its top asks of any style: levels lifted, and
+ * the share of its room given up: every phrase a level busier than its arc asks,
+ * and four fifths of its room given up. A style's own is less, so the top of the
+ * setting is busier than its middle in every style.
+ */
+export const MOST_BUSY = { lift: 1, room: 0.8 } as const;
+
 /** A contour, or one for when the idea it answers rose and one for when it fell. */
 export type ContourAsk = Contour | { readonly rose: Contour; readonly fell: Contour };
 
@@ -368,7 +376,7 @@ export interface SoloStyle {
    * How much busier than its arc the soloist plays, as the style's own: where
    * the player's setting (`soloDensity`) sits at its middle. At the setting's
    * bottom both are none, which is the soloist as first written; at its top
-   * they are the engine's most (`MOST_BUSY` in slots.ts).
+   * they are the engine's most (`MOST_BUSY`).
    */
   readonly busier: {
     /**

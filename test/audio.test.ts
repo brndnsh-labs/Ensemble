@@ -28,6 +28,15 @@ interface Handed {
   readonly now: number;
 }
 
+/**
+ * Tells a scheduler holding the first half of the sounds what is to come: the
+ * whole of them from where the second half starts, as a jam going round again
+ * is told. Sounds that land together across the half are told again, not twice.
+ */
+function tellTheRest(scheduler: Scheduler, sounds: readonly Sound[]): void {
+  scheduler.replace(sounds[sounds.length / 2]!.at, sounds);
+}
+
 /** Runs a scheduler against timer ticks at the given gaps until the performance is over. */
 function run(
   sounds: readonly Sound[],
@@ -36,7 +45,7 @@ function run(
 ) {
   const handed: Handed[] = [];
   let now = 100;
-  // The scheduler starts with the first half; a set-up may append the rest.
+  // The scheduler starts with the first half; a set-up may tell it the rest.
   const scheduler = new Scheduler(sounds.slice(0, sounds.length / 2), (sound, when) =>
     handed.push({ sound, when, now }),
   );
@@ -60,8 +69,8 @@ test("whatever the browser's timers do short of a stall, every note is handed ov
       () => 0.001 + timer.next() * (horizon - 0.002),
       (s) => {
         s.start(100.1);
-        // An open jam is given the rest of its notes as it goes.
-        s.append(sounds.slice(sounds.length / 2));
+        // An open jam is told the rest of its notes as it goes.
+        tellTheRest(s, sounds);
         return 100.1;
       },
     );
@@ -98,7 +107,7 @@ test("after a stall longer than the look-ahead, nothing is played twice or more 
         return 0.025;
       },
       (s) => {
-        s.append(sounds.slice(sounds.length / 2));
+        tellTheRest(s, sounds);
         s.start(100.1);
         return 100.1;
       },
@@ -137,7 +146,7 @@ test("starting part-way through plays nothing from before that point, and stoppi
       },
       (s) => {
         scheduler = s;
-        s.append(sounds.slice(sounds.length / 2));
+        tellTheRest(s, sounds);
         s.start(100.1, from);
         return 100.1 - from;
       },
@@ -183,7 +192,7 @@ test("when what is to come is changed, everything before the change is played as
       (s, soFar) => {
         scheduler = s;
         handedNow = soFar;
-        s.append(sounds.slice(sounds.length / 2));
+        tellTheRest(s, sounds);
         s.start(100.1);
         return 100.1;
       },

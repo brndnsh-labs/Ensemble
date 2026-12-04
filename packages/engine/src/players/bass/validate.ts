@@ -6,7 +6,6 @@ import { cells, STEP } from "../../perform/grid.ts";
 import { barSteps, pulseTicks } from "../../perform/meter.ts";
 import { readMeter } from "../../style/meters.ts";
 import type { Hold, Tier } from "../../style/types.ts";
-import { SHORTEST } from "./line.ts";
 import type { BassLine, BassStyle, ChordCondition, Figure, RootMotion, Tone } from "./style.ts";
 import {
   DEAD_NOTE,
@@ -14,6 +13,7 @@ import {
   LEAD_IN_KINDS,
   RIFF_TONES,
   ROOT_MOTIONS,
+  SHORTEST,
   TONES,
 } from "./style.ts";
 import { HIGHEST_ROOT, LOW_E, TOP } from "./tones.ts";

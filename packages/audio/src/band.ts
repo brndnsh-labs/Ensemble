@@ -80,10 +80,6 @@ export class Player {
     return this.#scheduler.position(this.#context.currentTime);
   }
 
-  get finished(): boolean {
-    return this.#scheduler.finished;
-  }
-
   /** Play from a point in the performance, in seconds. */
   start(from = 0): void {
     this.stop();

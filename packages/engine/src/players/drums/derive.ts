@@ -18,8 +18,6 @@ import { LEVELS } from "../../perform/grid.ts";
 import type { Cut, Symbols } from "../../style/cut.ts";
 import { cutLine, cutTail, partIn } from "../../style/cut.ts";
 import type { PerTier, Tier } from "../../style/types.ts";
-import { shapesFor } from "./fill.ts";
-import { TAKEN } from "./groove.ts";
 import type { DrumVoice } from "./kit.ts";
 import type {
   DrumFills,
@@ -32,6 +30,7 @@ import type {
   Lines,
   Touch,
 } from "./style.ts";
+import { shapesFor, TAKEN } from "./style.ts";
 import { validateTime } from "./validate.ts";
 
 const TIERS: readonly Tier[] = ["low", "mid", "high"];

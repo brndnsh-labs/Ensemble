@@ -6,8 +6,11 @@
 
 import type { LevelSymbol } from "../../perform/grid.ts";
 import type { MeterName } from "../../perform/meter.ts";
-import type { Hold, PerTier } from "../../style/types.ts";
+import type { Hold, PerTier, Tier } from "../../style/types.ts";
 import type { DrumVoice } from "./kit.ts";
+
+/** In a groove line, the stick taken off: a stroke from the layers above is taken away. */
+export const TAKEN = "-";
 
 /** A pattern for each piece that plays. A piece with no line is not touched. */
 export type Lines = Readonly<Partial<Record<DrumVoice, string>>>;
@@ -135,6 +138,15 @@ export interface FillShape {
  * the light head's last bar into the solos still stays off the toms (DR-38).
  */
 export type FillShapes = readonly FillShape[] | PerTier<readonly FillShape[]>;
+
+/** The shapes a vocabulary offers a fill of this tier. */
+export function shapesFor(shapes: FillShapes, tier: Tier): readonly FillShape[] {
+  return isTiered(shapes) ? shapes[tier] : shapes;
+}
+
+function isTiered(shapes: FillShapes): shapes is PerTier<readonly FillShape[]> {
+  return !Array.isArray(shapes);
+}
 
 export interface DrumFills {
   /**
