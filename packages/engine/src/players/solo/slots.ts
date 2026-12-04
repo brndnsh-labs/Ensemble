@@ -145,7 +145,7 @@ export const MOST_BUSY = { lift: 1, room: 0.8 } as const;
  * the middle of the player's setting (or with none set), nothing at its
  * bottom, the engine's most at its top, and in a straight line between.
  */
-export function busyOf(plan: Plan, solo: SoloStyle): { lift: number; room: number } {
+function busyOf(plan: Plan, solo: SoloStyle): { lift: number; room: number } {
   const setting = plan.soloDensity ?? 0.5;
   const own = solo.busier;
   if (setting <= 0.5) return { lift: own.lift * (setting / 0.5), room: own.room * (setting / 0.5) };
@@ -161,7 +161,7 @@ export function busyOf(plan: Plan, solo: SoloStyle): { lift: number; room: numbe
  * chance a phrase that may take a burst is offered one. A style that never plays it does not
  * at any setting.
  */
-export const MOST_DOUBLE = 1;
+const MOST_DOUBLE = 1;
 
 /**
  * How often a phrase that may take a burst in double time is offered one: the style's own at

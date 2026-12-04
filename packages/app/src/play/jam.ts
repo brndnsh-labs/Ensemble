@@ -262,7 +262,7 @@ export function mixOf(style: StylePack, options: HowPlayed): Mix {
 }
 
 /** A take as sounds for the sampler, in the order they start. */
-export function soundsOf(take: Take, style: StylePack, options: HowPlayed): Sound[] {
+function soundsOf(take: Take, style: StylePack, options: HowPlayed): Sound[] {
   const names = new Map(chairsOf(style, options).map((chair) => [chair.channel, chairName(chair)]));
   const sounds: Sound[] = [];
   for (const note of timedNotes(take.plan, take.events)) {

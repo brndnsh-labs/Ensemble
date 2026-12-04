@@ -9,7 +9,7 @@ import type { PlanBar } from "../../plan/types.ts";
 import type { LineNote } from "./line.ts";
 
 /** D3: above it a bass guitar is up the neck on its top string. */
-export const HIGH_NOTE = 50;
+const HIGH_NOTE = 50;
 
 /** Where a walk was played: into the top of a section, into the next line, or inside a line. */
 export type WalkPlace = "top" | "line" | "inside";

@@ -19,7 +19,7 @@ import {
 import { STYLES, styleById, styleIds } from "@ensemble/styles";
 import { reportDiagnostics, UsageError } from "./command.ts";
 
-export const SEAT_NAMES: readonly Seat[] = ["drums", "bass", "chords", "solo"];
+const SEAT_NAMES: readonly Seat[] = ["drums", "bass", "chords", "solo"];
 
 /** The flags that say which take is meant, as `parseArgs` options. */
 export const TAKE_FLAGS = {

@@ -60,10 +60,10 @@ export interface EarCase {
 export const TELLS = 0.25;
 
 /** A mean that moved by less than this did not move: the scorecard's own rule for "no movement". */
-export const MOVED = 0.005;
+const MOVED = 0.005;
 
 /** The measures that are a seat's own, by the start of their names. The band's are everyone's. */
-export const OWN: Readonly<Record<EarCase["seat"], string | null>> = {
+const OWN: Readonly<Record<EarCase["seat"], string | null>> = {
   soloist: "solo.",
   bass: "bass.",
   chords: "chords.",
@@ -136,7 +136,7 @@ export function baselineAt(commit: string, style: string): Baseline | null {
 const times = new Map<string, number>();
 
 /** When a commit was made, in seconds; 0 for one git does not know. */
-export function madeAt(commit: string): number {
+function madeAt(commit: string): number {
   if (!times.has(commit)) times.set(commit, Number(git(["log", "-1", "--format=%ct", commit])));
   return times.get(commit) || 0;
 }

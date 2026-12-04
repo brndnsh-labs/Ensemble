@@ -34,7 +34,6 @@ export function ffmpegVersion(): string {
 }
 
 const dbToGain = (db: number) => 10 ** (db / 20);
-export const gainToDb = (g: number) => 20 * Math.log10(g);
 
 /** A file's channel count and sample rate. */
 export function probe(path: string): { channels: number; rate: number } {

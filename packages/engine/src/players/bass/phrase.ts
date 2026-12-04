@@ -53,7 +53,7 @@ export interface How {
 }
 
 /** Into a change as the style's lead-ins have it, with no walk. */
-export const AS_IT_FALLS: Into = { walk: null, chance: null };
+const AS_IT_FALLS: Into = { walk: null, chance: null };
 
 /** The two steps of playing a piece: arriving on its chord, then playing it. */
 export interface Performer {

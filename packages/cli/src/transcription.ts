@@ -50,7 +50,7 @@ export interface ReadOptions {
 }
 
 /** No line longer than this: a long seat line wraps with a hanging indent. */
-export const LINE_LIMIT = 160;
+const LINE_LIMIT = 160;
 
 const SEATS: readonly Seat[] = ["drums", "bass", "chords", "solo"];
 const LABEL = 7;
@@ -97,7 +97,7 @@ function gcd(a: number, b: number): number {
  * a dotted pulse in 7/8 is not counted la-li). Anything else: the pulse and the
  * fraction of it, `3+5/12`.
  */
-export function position(meter: Meter, tickInBar: number): string {
+function position(meter: Meter, tickInBar: number): string {
   const pulses = pulseTicks(meter);
   let start = 0;
   let beat = 0;
@@ -170,7 +170,7 @@ const PLAIN = ["R", "b9", "9", "b3", "3", "4", "b5", "5", "#5", "6", "b7", "7"];
  * A pitch's role against a chord, by its distance above the root: the tone's
  * name where the symbol has it (`b3`, `#9`, `13`), else the interval with `*`.
  */
-export function role(pitch: number, chord: ChartChord | null): string {
+function role(pitch: number, chord: ChartChord | null): string {
   if (!chord) return "-";
   const interval = mod12(pitch - pitchClass(chord.root));
   const tones = chordTones(chord.quality);

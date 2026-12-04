@@ -35,7 +35,7 @@ export function bassPitchClass(chord: Chord): number {
   return pitchClass(chord.bass ?? chord.root);
 }
 
-export function isSlash(chord: Chord): boolean {
+function isSlash(chord: Chord): boolean {
   return chord.bass !== null && pitchClass(chord.bass) !== pitchClass(chord.root);
 }
 

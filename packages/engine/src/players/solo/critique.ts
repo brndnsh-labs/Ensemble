@@ -192,7 +192,7 @@ const inLaterHalf = (note: Sounding) => (note.tick - note.bar.start) * 2 >= note
  * The idea itself: a phrase's notes without any pickup, into it or inside it.
  * A bar whose only notes are in its later half is a pickup into the next bar.
  */
-export function idea(heard: Heard): Sounding[] {
+function idea(heard: Heard): Sounding[] {
   const notes = body(heard);
   const played = new Set(notes.filter((note) => !inLaterHalf(note)).map((note) => note.bar.index));
   return notes.filter((note) => played.has(note.bar.index));
@@ -503,7 +503,7 @@ export function lineBars(heard: Heard): string[] {
  * ticks, from its first attack to its last: a last note left to ring is not
  * more playing.
  */
-export function longestRun(notes: readonly Sounding[], breath: number): number {
+function longestRun(notes: readonly Sounding[], breath: number): number {
   let longest = 0;
   let from = notes[0]?.tick ?? 0;
   notes.forEach((note, i) => {

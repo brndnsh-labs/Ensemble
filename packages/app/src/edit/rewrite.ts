@@ -139,7 +139,7 @@ const sectionText = (chart: Chart, section: Section): string =>
  * bar was just added to would otherwise be taken for the width its author
  * wanted, so a line of four would grow to five, and then to twelve.
  */
-export function reprinted(
+function reprinted(
   text: string,
   sections: readonly number[],
   widths?: ReadonlyMap<number, number>,
@@ -213,7 +213,7 @@ export function remetered(text: string, meter: string): string {
  * between bar lines. Nothing typed is an empty bar. A word cannot start with
  * `//`, which would turn the rest of the line into a comment.
  */
-export function piecesOf(typed: string): string[] {
+function piecesOf(typed: string): string[] {
   const pieces = typed
     .split("|")
     .map((piece) =>

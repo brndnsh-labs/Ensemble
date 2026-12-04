@@ -72,7 +72,7 @@ export function lineOf(part: BarPart, voice: DrumVoice, steps: number): number[]
  * Lay written lines over a bar from a step on. A stroke replaces what was
  * there, a rest leaves it, and "-" takes it away.
  */
-export function overlay(part: BarPart, lines: Lines, from: number, steps: number): void {
+function overlay(part: BarPart, lines: Lines, from: number, steps: number): void {
   for (const [voice, text] of Object.entries(lines) as [DrumVoice, string][]) {
     const line = lineOf(part, voice, steps);
     const written = levels(text);

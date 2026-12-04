@@ -55,7 +55,7 @@ function grooveBar(bar: PlanBar, kick: NoteEvent[], bass: NoteEvent[], guitar: N
  * 300 seeds read 74 grooves, of the 75 the pool had (five kicks, five riffs,
  * three lines), and the first hundred 57, the gate 4 review's count.
  */
-export function grooveOf(take: Take): string | null {
+function grooveOf(take: Take): string | null {
   const notes = (seat: "drums" | "bass" | "chords") => notesOf(take, seat);
   const kicks = notes("drums").filter((note) => note.voice === "kick");
   const bass = notes("bass");

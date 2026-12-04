@@ -104,7 +104,7 @@ interface LineProps {
   readonly children?: ReactNode;
 }
 
-export function Line({ row, play, yours = false, children }: LineProps) {
+function Line({ row, play, yours = false, children }: LineProps) {
   return (
     <div className="row" data-style={inkOf(row.style)}>
       {row.length !== undefined && <span className="badge">{row.length}</span>}

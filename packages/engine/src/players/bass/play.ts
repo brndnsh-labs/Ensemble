@@ -71,7 +71,7 @@ function sounds(form: readonly Piece[], i: number): boolean {
   return piece.chord !== null && !(piece.ending === "final" && form[i - 1]?.ending === "final");
 }
 
-export function performer(
+function performer(
   form: readonly Piece[],
   bass: BassStyle,
   rng: Rng,
