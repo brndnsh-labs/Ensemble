@@ -6,10 +6,9 @@ import { cells, LEVELS, STEP } from "../../perform/grid.ts";
 import { barSteps, pulseTicks } from "../../perform/meter.ts";
 import { readMeter } from "../../style/meters.ts";
 import type { Tier } from "../../style/types.ts";
-import { shapesFor } from "./fill.ts";
-import { TAKEN } from "./groove.ts";
 import { KIT } from "./kit.ts";
 import type { DrumStyle, DrumTime, FillShape, Lines, Strike } from "./style.ts";
+import { shapesFor, TAKEN } from "./style.ts";
 
 const TIERS: readonly Tier[] = ["low", "mid", "high"];
 const FOUR_FOUR = { beats: 4, unit: 4 } as const;

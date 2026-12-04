@@ -5,11 +5,12 @@
 import type { PlayerContext } from "../../perform/notes.ts";
 import { heldRng } from "../../perform/notes.ts";
 import type { Plan, PlanBar } from "../../plan/types.ts";
-import { type PerTier, type Tier, tierOf } from "../../style/types.ts";
+import { tierOf } from "../../style/types.ts";
 import type { BarPart } from "./groove.ts";
 import { levels, lineOf, pulses, timeOf } from "./groove.ts";
 import type { DrumVoice } from "./kit.ts";
-import type { DrumStyle, FillShape, FillShapes } from "./style.ts";
+import type { DrumStyle, FillShape } from "./style.ts";
+import { shapesFor } from "./style.ts";
 
 /** A fill as it will be played: the last `steps` sixteenths of a written shape. */
 export interface PlayedFill {
@@ -17,15 +18,6 @@ export interface PlayedFill {
   readonly lines: readonly (readonly [DrumVoice, readonly number[]])[];
   /** Steps from the fill's start that a cymbal keeping time under it goes on playing. */
   readonly handOff?: number;
-}
-
-/** The shapes a vocabulary offers a fill of this tier. */
-export function shapesFor(shapes: FillShapes, tier: Tier): readonly FillShape[] {
-  return isTiered(shapes) ? shapes[tier] : shapes;
-}
-
-function isTiered(shapes: FillShapes): shapes is PerTier<readonly FillShape[]> {
-  return !Array.isArray(shapes);
 }
 
 /** The feet keep the groove's part under a fill unless the fill writes its own (DR-12). */

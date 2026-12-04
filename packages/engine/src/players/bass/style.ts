@@ -4,6 +4,7 @@
 // itself (a riff), or tones that are walked. The engine fits the tones to each
 // chord, places the roots, and leads into the changes.
 
+import { STEP } from "../../perform/grid.ts";
 import type { MeterName } from "../../perform/meter.ts";
 import type { Hold, PerTier } from "../../style/types.ts";
 import type { ChordFamily } from "../../theory/chord.ts";
@@ -264,6 +265,9 @@ export interface Turns {
 
 /** Sixteenths in a figure's grid: one bar of 4/4. */
 export const FIGURE_STEPS = 16;
+
+/** No bass note is shorter than half a sixteenth (BA-14). */
+export const SHORTEST = STEP / 2;
 
 export interface BassLine {
   /** Tried in order; the first whose condition the chord meets is played. The last has no condition. */

@@ -17,6 +17,7 @@ import type { Pool } from "./harmony.ts";
 import { EIGHTH, isChordTone, poolOf } from "./harmony.ts";
 import { SOLO_INSTRUMENTS } from "./instruments.ts";
 import type { Density, SoloInstrument, SoloStyle } from "./style.ts";
+import { MOST_BUSY } from "./style.ts";
 
 /** What a bar of a phrase is: a line bar, an end bar, a rest, or the final note of the take. */
 export type Part = "L" | "E" | "R" | "F";
@@ -131,14 +132,6 @@ export function soloIn(solo: SoloStyle, meter: Meter): SoloStyle {
   }
   return style;
 }
-
-/**
- * The most the player's setting at its top asks of any style: levels lifted, and
- * the share of its room given up: every phrase a level busier than its arc asks,
- * and four fifths of its room given up. A style's own is less, so the top of the
- * setting is busier than its middle in every style.
- */
-export const MOST_BUSY = { lift: 1, room: 0.8 } as const;
 
 /**
  * How much busier than its arc the soloist plays in a take: the style's own at

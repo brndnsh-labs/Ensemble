@@ -16,11 +16,9 @@ import { fretsOf, OPEN_STRINGS } from "./guitar.ts";
 import type { InstrumentIdiom } from "./idiom.ts";
 import type { StrikeLine } from "./line.ts";
 import type { Strike, VoicedStrike, Voicing } from "./strike.ts";
-import { LOW_LIMITS } from "./strike.ts";
+import { growls, LOW_LIMITS, RUB_FLOOR } from "./strike.ts";
 import type { ChordRegister, ChordStyle } from "./style.ts";
 import { fitRecipe, identity, readsTheKey, recipeFor, wholeVoices } from "./tones.ts";
-
-export { LOW_LIMITS };
 
 /** A voicing as the critic judges it: where it sits, and what it follows. */
 export interface VoicingCandidate {
@@ -37,9 +35,6 @@ export interface VoicingCandidate {
    */
   readonly away: boolean;
 }
-
-/** E4: below it a dominant's half-step rub on the bottom of the hand is a growl, not a colour (Q-03). */
-export const RUB_FLOOR = 64;
 
 /** A fourth: how far above the bass the bottom of the hand keeps (Q-03, `chords.crowds-the-bass`). */
 const CLEAR_OF_THE_BASS = 5;
@@ -224,16 +219,6 @@ export const VOICING_FEATURES: readonly Feature<VoicingCandidate>[] = [
     },
   },
 ];
-
-/**
- * A half step between the two lowest voices, except on a dominant from E4 up,
- * where the 13th under the 7th is a colour in the middle of the keyboard (CH-66).
- */
-export function growls(voicing: Pick<Voicing, "pitches">, family: ChordFamily): boolean {
-  const [low, next] = voicing.pitches;
-  if (low === undefined || next === undefined || next - low !== 1) return false;
-  return family !== "dominant" || low < RUB_FLOOR;
-}
 
 /** Voices a pitch relation away from the soloist's notes, each by the share of the strike it fills. */
 function doubled(

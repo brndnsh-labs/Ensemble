@@ -16,14 +16,12 @@ import type { Tier } from "../../style/types.ts";
 import type { Piece } from "./form.ts";
 import { pulses } from "./form.ts";
 import type { BassLine, Figure, LineShape, Tone, ToneSequence } from "./style.ts";
-import { DEAD_NOTE, RIFF_TONES } from "./style.ts";
+import { DEAD_NOTE, RIFF_TONES, SHORTEST } from "./style.ts";
 import { isChordTone, LOW_E, remember, sequenceFor, tonePitch } from "./tones.ts";
 
 /** Which of a sequence's shapes a piece plays. Given nothing, the first. */
 export type ShapeChoice = (sequence: ToneSequence, index: number) => LineShape;
 
-/** No bass note is shorter than half a sixteenth (BA-14). */
-export const SHORTEST = STEP / 2;
 /** A note given this much room or more is a held note, and a held note is a chord tone (BA-15). */
 export const HELD = PPQ * 2;
 

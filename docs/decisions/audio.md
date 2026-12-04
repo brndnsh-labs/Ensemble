@@ -206,3 +206,8 @@ Two studies (a page of the same rock, funk and blues takes, with the band and dr
 - **Its click is lifted 18 dB**: a high shelf over 2.5 kHz on the kick alone (`Take.click`). The click now reads 30 to 34 dB under the hit. A 10 dB lift at 4 kHz, tried first, moved it 6 dB and was not put to him.
 - **The room's lows are cut under 200 Hz** (`MixStyle.room.highpass`, a 12 dB an octave high-pass on what the shared reverb returns, set in `DEFAULT_MIX`), so no seat's ring sits under the bass and the kick. Every style spreads the default room, so every style has it.
 - Measured after (`pnpm levels`, against main): drums 0.2 to 0.6 dB quieter (blues -23.4 to -23.6 LUFS, funk -21.9 to -22.5, rock -22.4 to -22.9), the band 0.2 quieter, the soloist 0.2 nearer it. Left as they are: he chose by ear at these levels. No note moves: no golden and no scorecard reads a sound.
+
+## The scheduler is told what is to come one way (2026-12-04, #2388)
+
+- **`Scheduler.append` is gone.** It was the scheduler's first way to feed a jam as it goes; the app has only ever told it through `replace` (a jam going round again, or told to end). Brandon's word. The four set-ups in `test/audio.test.ts` that built their list with it now tell the scheduler the rest through `replace`, from where the second half starts. Checked before `append` was taken out: on 500 seeds, told before the start and after it, both ways hand over the same sounds in the same order (143 of them with sounds landing together across the half). No property was removed or changed in what it asserts.
+- **`Player.finished` and `Scheduler.finished` are gone**: nothing read them.

@@ -6,7 +6,7 @@ import type { EndingMark } from "../../plan/types.ts";
 import type { Piece } from "./form.ts";
 import { pulses } from "./form.ts";
 import type { LineNote } from "./line.ts";
-import { SHORTEST } from "./line.ts";
+import { SHORTEST } from "./style.ts";
 
 const EIGHTH = PPQ / 2;
 /** The button is this much harder than the chord it ends (EN-17). */

@@ -5,9 +5,8 @@ import { cells, STEP } from "../../perform/grid.ts";
 import { barSteps, pulseTicks } from "../../perform/meter.ts";
 import { readMeter } from "../../style/meters.ts";
 import { SOLO_INSTRUMENTS } from "./instruments.ts";
-import { MOST_BUSY } from "./slots.ts";
 import type { Cell, Role, SoloStyle, SoloTime, Way } from "./style.ts";
-import { CONTOURS, ROLES } from "./style.ts";
+import { CONTOURS, MOST_BUSY, ROLES } from "./style.ts";
 
 const STEPS = 16;
 

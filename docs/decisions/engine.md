@@ -352,3 +352,12 @@ The third build step of #2244's design (`meters.md`, "every style in every meter
 - **Something written after a sound grouping** (`7/8 (3+2+2) fast`) is an error that says so, and the grouping is read: its numbers are right, and "not a grouping" would send the writer to count them again.
 
 Tests: eighteen rows in the corpus (a grouping on the header and on a section, the usual one read as the meter alone, loose spacing, six eighths in twos, a section back in the usual shape under a grouped header, a repeated section keeping its grouping, and each way of getting it wrong with its diagnostic). Seventeen of them fail without the change.
+
+## Inside a player the imports run one way (2026-12-04, #2388)
+
+The first fallow sweep (#2387) found seven import cycles in the players. None was a circle in the music: each was closed by a fact about how a style is written that lived in a module that plays.
+
+- **A fact of the format lives in the player's `style.ts`**, which imports nothing that plays: the drums' `TAKEN` and `shapesFor`, the bass's `SHORTEST`, the soloist's `MOST_BUSY` moved there (from `groove.ts`, `fill.ts`, `line.ts`, `slots.ts`). So `validate.ts` and `derive.ts` import no playing module, and the order is `style.ts`, then `validate.ts`, then `derive.ts`, then what plays.
+- **chords:** `growls` and `RUB_FLOOR` sit beside `LOW_LIMITS` in `strike.ts`, the file both sides already meet in, so `guitar.ts` no longer imports `voicing.ts`. The critic reads both from `strike.ts`; `voicing.ts` no longer hands `LOW_LIMITS` on.
+- **No cycle is allowed by name** in `.fallowrc.jsonc`: with none standing, a new one is news on the next sweep.
+- Nothing that runs changed: 282 takes (every library chart on three seeds with a soloist, and every style in five meters) hash the same before and after; no golden and no scorecard moved.

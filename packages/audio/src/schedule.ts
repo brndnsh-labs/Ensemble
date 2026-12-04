@@ -92,11 +92,6 @@ export class Scheduler {
     return this.#origin !== undefined;
   }
 
-  /** True when every sound has been handed over or passed by. */
-  get finished(): boolean {
-    return this.#next >= this.#sounds.length;
-  }
-
   /**
    * Start playing: second `from` of the performance sounds at clock time
    * `at`. Sounds that begin before `from` are not played. Give `at` a moment
@@ -115,11 +110,6 @@ export class Scheduler {
   /** Where the performance is, in its own seconds, at a clock time. Undefined when stopped. */
   position(now: number): number | undefined {
     return this.#origin === undefined ? undefined : now - this.#origin;
-  }
-
-  /** More of the performance, for a jam with no set length. Each must start no earlier than the last. */
-  append(sounds: readonly Sound[]): void {
-    this.#sounds.push(...sounds);
   }
 
   /**

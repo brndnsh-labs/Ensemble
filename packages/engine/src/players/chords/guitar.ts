@@ -16,11 +16,10 @@ import { chordFamily, toneInterval } from "../../theory/chord.ts";
 import { mod12, pitchClass } from "../../theory/pitch.ts";
 import type { InstrumentIdiom } from "./idiom.ts";
 import type { Strike, VoicedStrike, Voicing } from "./strike.ts";
-import { LOW_LIMITS, MUTED, PICKED } from "./strike.ts";
+import { growls, LOW_LIMITS, MUTED, PICKED } from "./strike.ts";
 import type { Guitar, PickPlace } from "./style.ts";
 import type { FittedTone } from "./tones.ts";
 import { alterationsOf } from "./tones.ts";
-import { growls } from "./voicing.ts";
 
 /** Standard tuning, low string first: E2 A2 D3 G3 B3 E4. */
 export const OPEN_STRINGS: readonly number[] = [40, 45, 50, 55, 59, 64];

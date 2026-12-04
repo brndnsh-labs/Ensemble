@@ -3,6 +3,7 @@
 // strikes into notes. Each side knows only this file of the others.
 
 import type { Arrival } from "../../perform/harmony.ts";
+import type { ChordFamily } from "../../theory/chord.ts";
 import type { PickPlace } from "./style.ts";
 import type { FittedTone } from "./tones.ts";
 
@@ -115,3 +116,16 @@ export const LOW_LIMITS: Readonly<Record<number, number>> = {
   10: 41,
   11: 41,
 };
+
+/** E4: below it a dominant's half-step rub on the bottom of the hand is a growl, not a colour (Q-03). */
+export const RUB_FLOOR = 64;
+
+/**
+ * A half step between the two lowest voices, except on a dominant from E4 up,
+ * where the 13th under the 7th is a colour in the middle of the keyboard (CH-66).
+ */
+export function growls(voicing: Pick<Voicing, "pitches">, family: ChordFamily): boolean {
+  const [low, next] = voicing.pitches;
+  if (low === undefined || next === undefined || next - low !== 1) return false;
+  return family !== "dominant" || low < RUB_FLOOR;
+}
