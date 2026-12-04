@@ -72,7 +72,7 @@ export const NECK_FRETS = { low: 1, high: 15, width: 6 } as const;
 const NECK_DEFAULTS: NeckSettings = { shown: false, window: NECK_WINDOW, says: "fingers" };
 
 /** A window as it may be kept: two whole frets, six wide, inside 1 to 15. Anything else is no window. */
-export function isWindow(value: unknown): value is FretWindow {
+function isWindow(value: unknown): value is FretWindow {
   if (!Array.isArray(value) || value.length !== 2) return false;
   const [low, high] = value as unknown[];
   return (

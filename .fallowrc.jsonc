@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // Every script is run by hand (`node scripts/x.ts`) or from a gate's shell script: a root, and not production.
+  "supportEntry": ["scripts/*.ts"],
+  // The machine's own programs, not a package's.
+  "ignoreBinaries": ["7z", "getconf"],
+  // Two files may use one name for two things: the compiler refuses a real clash at a barrel.
+  "rules": { "duplicate-exports": "off" },
+  // CLAUDE.md's standing rule, "Boundaries hold", as zones. A file belongs to the first zone that matches.
+  "boundaries": {
+    "zones": [
+      { "name": "engine", "patterns": ["packages/engine/**"] },
+      { "name": "audio", "patterns": ["packages/audio/**"] },
+      { "name": "styles", "patterns": ["packages/styles/**"] },
+      { "name": "cli", "patterns": ["packages/cli/**"] },
+      { "name": "app", "patterns": ["packages/app/**"] }
+    ],
+    "rules": [
+      { "from": "engine", "allow": [] },
+      { "from": "audio", "allow": [] },
+      { "from": "styles", "allow": ["engine"] },
+      { "from": "cli", "allow": ["engine", "styles"] },
+      { "from": "app", "allow": ["engine", "styles", "audio"] }
+    ]
+  }
+}

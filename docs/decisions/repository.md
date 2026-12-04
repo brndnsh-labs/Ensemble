@@ -251,3 +251,14 @@ Tried and not taken: an rng stream as a class with shared methods (inside the no
 Re-planting: no test file changed and no property reads a different take (the hashes), so the ten dearest properties are the same code on the same takes and a fault planted for them fails as it did. What is new is the caches, so faults were planted there: a guitar's grips kept without the root (country: 11 fail, the goldens and ten properties, among them "a chord keeps its identity" and the open-shape chicks), the touch kept without the pitch (jazz: the goldens), a phrase's line-up found by its slot alone (jazz: 73 of 94 fail).
 
 Where it stands, each read alone: `pnpm check` 198.6, 195.6 and 199.5 (and 193.9, 197.0 and 197.9 beside `main`); `pnpm test:full` 558.0, 565.1, 562.0 and 567.6. Run side by side with `main` at 7e7e411b, alternately, on the same machine at the same hour: `pnpm test` 219.1 and 222.1 on `main` (over its 220) against 193.9 to 197.9 here, about 24 CPU seconds (11%) less on a push; `pnpm test:full` 652.2 against 567.6, about 85 (13%) less. `pnpm score`'s own budget 89.1 of 150. The push gains less than the full run since some of each process's cost is fixed (about a third of its CPU is off the main thread, the compiler's mostly, whatever the seeds).
+
+## fallow for a sweep, not a gate (2026-12-03)
+
+[fallow](https://fallow.tools) reads the whole repository as one import graph in under two seconds: what nothing imports, import cycles, and which package may import which. It is not a dependency and not in CI; `pnpm dlx fallow dead-code` runs it, and `.fallowrc.jsonc` is what it needs to read this repository right (every file in `scripts/` is a root; the packages' boundaries as zones, which adds `styles`, `cli` and `app` to what Biome already holds for `engine` and `audio`).
+
+- **Not a gate**, because its complexity and duplication counts fail on what is meant to be here: long property tests, and styles that are data and share it.
+- **`fallow fix` is not run as it stands.** It removes an unused `export` rightly, but it also answers a name used in two files by writing `ignoreExports: ["*"]` for both into the config, which hides every later finding in them. Run it, then take that block out; the rule it answers is off here, since the compiler refuses a real clash.
+- **It does not see a method called through a typed parameter**: it calls `Scheduler.append` unused, and `test/audio.test.ts` calls it. A class member it names is checked by hand.
+- **It says nothing about the suite's budget**, which is CPU seconds. `--production --include-entry-exports` does list what only tests and scripts use.
+
+The first sweep: 34 exports nothing imported lost the word (two were dead outright and went: `gainToDb`, and `blues` in `test/reading.ts`). No take can differ: no line that runs changed.

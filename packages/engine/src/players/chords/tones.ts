@@ -69,11 +69,7 @@ const NATURAL = new Set([14, 17, 21]);
  * A tone as semitones above the root (0 to 11), or null when the chord cannot
  * give it. Unwritten colour comes only from the chord's scale (X-B-10).
  */
-export function toneOf(
-  tone: Exclude<VoiceTone, "T">,
-  chord: Chord,
-  scale: ChordScale,
-): number | null {
+function toneOf(tone: Exclude<VoiceTone, "T">, chord: Chord, scale: ChordScale): number | null {
   const quality = chord.quality;
   const family = chordFamily(quality);
   const writtenOf = (kind: "9" | "11" | "13") => written(chord).find((t) => t.tone === kind);

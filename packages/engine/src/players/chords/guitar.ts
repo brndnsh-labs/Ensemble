@@ -312,7 +312,7 @@ interface Stinger {
  * on from the bar before: the hand holding its grip moves only where the chord
  * does, so there only a 6th the grip already holds is pulled off.
  */
-export function stingerOf(voicing: Voicing, chord: Chord, frets: boolean): Stinger | null {
+function stingerOf(voicing: Voicing, chord: Chord, frets: boolean): Stinger | null {
   const strings = voicing.strings;
   const fifth = toneInterval(chord.quality, "fifth");
   if (!strings || fifth !== 7) return null;

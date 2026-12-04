@@ -40,7 +40,7 @@ import type { Strike } from "./strike.ts";
 import type { ChordStyle, CompFigure, RhythmBook, RhythmTier } from "./style.ts";
 
 /** The rhythm book a bar is comped from: the style's in 4/4, or the one written for the bar's meter or made for it. */
-export function bookFor(chords: ChordStyle, bar: PlanBar): RhythmBook | null {
+function bookFor(chords: ChordStyle, bar: PlanBar): RhythmBook | null {
   if (meterName(bar.meter) === "4/4") return chords.rhythm;
   return rhythmBookIn(chords, bar.meter) ?? null;
 }
@@ -63,7 +63,7 @@ export function comps(bar: PlanBar | undefined, chords: ChordStyle): bar is Plan
  * A four-bar form fitted to a phrase of any length: a longer phrase plays its
  * first bar again at the front, a shorter one keeps its first bar and its end.
  */
-export function fit(letters: readonly string[], length: number): string[] {
+function fit(letters: readonly string[], length: number): string[] {
   const first = letters[0] ?? "a";
   if (length >= letters.length) {
     return [...new Array<string>(length - letters.length).fill(first), ...letters];

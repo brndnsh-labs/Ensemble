@@ -427,7 +427,7 @@ export const SOLO_SECTION: LibraryChart = testChart("solo-section.chart");
  * low root has no fifth under it (E) and one whose does (C), and from a chord on beat 3 whose
  * root the line has under a landing that has no octave below it (D).
  */
-export const HOME_CHARTS: readonly LibraryChart[] = (
+const HOME_CHARTS: readonly LibraryChart[] = (
   [
     [
       "C",

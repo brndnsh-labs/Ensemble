@@ -147,7 +147,7 @@ function parse(text: string, root: string): SfzRegion[] {
 const STEPS: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 
 /** A MIDI note from an SFZ key value: a number, or a name where C4 is 60 ("c#4", "eb2"). */
-export function sfzNote(value: string): number {
+function sfzNote(value: string): number {
   const n = Number(value);
   if (Number.isFinite(n)) return n;
   const m = /^([a-g])(#|b)?(-?\d+)$/i.exec(value.trim());
@@ -183,7 +183,7 @@ export function alternate(r: SfzRegion): number {
 }
 
 /** The value a controller has before anything moves it: its `set_cc`, else 0. */
-export function controllerDefault(r: SfzRegion, cc: number): number {
+function controllerDefault(r: SfzRegion, cc: number): number {
   const c = r.control;
   if (c[`set_cc${cc}`] !== undefined) return Number(c[`set_cc${cc}`]);
   if (c[`set_hdcc${cc}`] !== undefined) return Number(c[`set_hdcc${cc}`]) * 127;

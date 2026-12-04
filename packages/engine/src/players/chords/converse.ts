@@ -85,7 +85,7 @@ export function hear(
 }
 
 /** Whether a strike comes down while the soloist is sounding a note. */
-export function underTheLine(strike: Strike, line: readonly LineNote[]): boolean {
+function underTheLine(strike: Strike, line: readonly LineNote[]): boolean {
   return line.some((note) => soundsAt(note, strike.tick));
 }
 
@@ -101,11 +101,7 @@ export const inBreath = (breath: Breath, tick: number) => breath.from <= tick &&
  * on, the strike before one left out sounds to where that one was written to:
  * the hand leans back, it does not go silent.
  */
-export function layOut(
-  strikes: readonly Strike[],
-  line: readonly LineNote[],
-  ringsOn = false,
-): Strike[] {
+function layOut(strikes: readonly Strike[], line: readonly LineNote[], ringsOn = false): Strike[] {
   const first = new Set<string>();
   const kept: Strike[] = [];
   for (const strike of strikes) {
@@ -146,7 +142,7 @@ export function layOut(
  * and sounds to where the chord it cut was written to: the hand leans back, it does not go
  * silent.
  */
-export function answer(
+function answer(
   strikes: readonly Strike[],
   bars: readonly PlanBar[],
   hearing: Hearing,
