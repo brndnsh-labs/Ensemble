@@ -377,8 +377,14 @@ export const reggaeSolo: SoloStyle = {
     // the barline is held over it, into a chord it is a tone of; still few are moved (one
     // phrase in two hundred and fifty). Not the opening idea brought back (`b`).
     displace: { chance: 0.2, early: 0, roles: ["r", "v"], holds: true },
-    // A restatement with one thing changed: not played. A push and a split would be a sixteenth, its running note.
-    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 1 },
+    // An idea said again with one thing changed (#2421): every restatement is drawn to be
+    // offered so, beside the idea as it was, and the critic judges both. Mostly a held note
+    // split in two, often a note left out, seldom one pushed early (its cells strike most
+    // "and"s, so a push mostly has no room). By an eighth, not its running sixteenth: its line
+    // is written in eighths but for a few busy cells (ST-reggae-25), and by a sixteenth the
+    // moved idea was played less (`solo.moved-played` 4.6% to none on the card; by an eighth,
+    // 2.2%).
+    vary: { chance: 1, kinds: { add: 2, leave: 2, push: 1 }, by: 2 },
     // No bends (ST-reggae-27): on a guitar too, the line is sung, not bent.
     bend: { third: 0, rootOrFifth: 0, around: 0, elsewhere: 0 },
     // No slide: the notes give reggae none, and the line is sung (ST-reggae-27).

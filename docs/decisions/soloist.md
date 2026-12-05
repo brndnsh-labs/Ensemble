@@ -1105,3 +1105,72 @@ Brandon, of the page `out/solo-pushes/`, while listening: "listening now, i thin
 
 - Eight pairs, `main` beside the build: country and acoustic with a note pushed across the beat. He named no clip and answered the page's question (do the pushes sit in the groove, or do they trip) in his own words only. He said nothing of what the page put first: acoustic's short notes toward the band he once called a little sparse, country's moved ideas and whole-step bends outside what he had passed, country's fewer shaken half notes. They stand as built.
 - Both styles keep their cells and `line.offChordHeldOverBeat` (country 4.5, acoustic 3). The six baseline lines kept back were accepted before this was written (a3e6c48c).
+
+## an idea said again with one thing changed, in jazz, neo-soul and reggae (2026-12-05, #2421)
+
+#2419's device (`habits.vary`), which he passed in the blues and rock, turned on as data in jazz, neo-soul and reggae. Disco is left at `chance: 0`; funk is left (a riff style means to say a thing again), acoustic and country are left to #2420, and the blues and rock are as he passed them. No file under `packages/engine` changed.
+
+- **The values, and why** (no style carries a `rhythm-as-before` weight):
+  - **Jazz**: `chance 0.8, kinds { add: 2, leave: 2, push: 1 }, by: 2`. Rock's strength, without its weight. At chance 1 the card's `chords.on-the-soloists-note` in target fell 29.4% to 23.5% (two of 34 takes), past the tolerance, at every kind weighting tried; at 0.8 it falls to 26.5%. Every weight tried (0.2, 0.4, 0.6) took `solo.cost` in target from 87.0% to 71.7%, 47.8% and 39.1%: the critic chose new statements over the plain idea, as rock's 0.8 did in #2419. Jazz needs none: `note-for-note` (2) already makes the exact repeat dear. `by` is 2: a sixteenth under a swung eighth is refused by the property.
+  - **Reggae**: `chance 1, kinds { add: 2, leave: 2, push: 1 }, by: 2`. By a sixteenth (its running note) the card read further (as before 45.7%, changed once 27.4%), but the moved idea was played in none of the 29 takes that drew one (4.6% on `main`) and one more restatement lost the thread than on `main` (61 against 60). By an eighth, neither; and its line is written in eighths but for a few busy cells (ST-reggae-25).
+  - **Neo-soul**: `chance 1, kinds { add: 2, leave: 2, push: 1 }, by: 2`. By a sixteenth it read furthest of the three (as before 50.5% to 42.5%), but `by` is a sixteenth of the grid in every meter: in six and twelve a split or a push put the line between the triplet's eighths, and "neo-soul: in six and twelve the whole band is on the triplet's eighths" failed (`neosoul-ballad-twelve-db`, seed 1, a note at 91560). By an eighth it holds. A step that follows the meter's grid (an eighth in a compound bar, a sixteenth in four) would be engine work; not done, since an eighth meets the lines.
+  - **Disco, left off**: no setting moved `as before` and `changed once` by 2 points without a cost. Twins are offered in about 80 of its 990 slots: its lines are mostly riff bars and pumped eighths, which take no change. Without a weight the most was as before 52.0% to 50.2% and changed once 5.7% to 7.4% (`{ add: 1, leave: 0, push: 1 }`, by 1). With one, 0.1 reached 49.7% and 7.8% but lost the thread more (99 to 101 of 668) and `thirds-and-sevenths-on-changes` in target fell 98.3% to 94.9%; 0.2 and above took `builds` in target from 74.5% to 69.1% (past tolerance), and at 0.4 restatements that lost the thread rose from 99 to 127.
+- **The grid** (the card, 200 seeds; as before, changed once, phrases related, then restatements that lost the thread: the phrase played in an again, answer or changed slot read by `lost-the-thread` as more than half new, of all such):
+
+  | | chance | kinds (add, leave, push) | by | weight | as before | changed once | related | lost the thread | in target fell |
+  |---|---|---|---|---|---|---|---|---|---|
+  | jazz, main | | | | | 49.6% | 9.9% | 78.2% | 58 of 578 | |
+  | jazz | 1 | 3, 2, 1 | 2 | 0 | 46.3% | 13.8% | 77.6% | 61 | `on-the-soloists-note` 5.9 |
+  | jazz | 1 | 2, 2, 1 | 2 | 0 | 45.7% | 14.3% | 77.7% | 59 | `on-the-soloists-note` 5.9 |
+  | jazz | 1 | 1, 1, 1 | 2 | 0 | 46.5% | 13.8% | 77.6% | 59 | `on-the-soloists-note` 5.9 |
+  | jazz, the seven other kind weightings tried at 1 | 1 | 1, 2, 1; 2, 1, 1; 1, 1, 2; 0, 1, 1; 1, 0, 1; 1, 1, 0; 1, 2, 2 | 2 | 0 | 45.6 to 46.5% | 13.2 to 14.1% | 77.3 to 78.1% | 58 to 61 | `on-the-soloists-note` 2.9 to 5.9 |
+  | jazz | 1 | 2, 2, 1 | 2 | 0.2 | 43.0% | 15.2% | 75.7% | 68 | `solo.cost` 15.2 |
+  | jazz | 1 | 2, 2, 2 | 2 | 0.4 | 39.7% | 16.5% | 74.7% | 75 | `solo.cost` 39.1 |
+  | jazz | 1 | 1, 2, 2 | 2 | 0.6 | 38.3% | 17.5% | 75.0% | 84 | `solo.cost` 47.8 |
+  | **jazz (taken)** | 0.8 | 2, 2, 1 | 2 | 0 | 46.0% | 13.7% | 78.0% | 59 | 2.9 at most |
+  | jazz | 0.8 | 1, 1, 1 | 2 | 0 | 46.5% | 13.3% | 78.1% | 59 | 2.9 at most |
+  | jazz | 0.8 | 3, 2, 1 | 2 | 0 | 46.6% | 13.0% | 77.9% | 60 | 2.9 at most |
+  | jazz | 0.6 | 2, 2, 1 | 2 | 0 | 46.9% | 12.5% | 78.0% | 59 | 2.9 at most |
+  | reggae, main | | | | | 55.6% | 15.7% | 75.5% | 60 of 570 | |
+  | reggae | 1 | 2, 2, 1 | 1 | 0 | 45.7% | 27.4% | 75.5% | 61 | none |
+  | reggae | 1 | 3, 2, 1 | 1 | 0 | 46.1% | 27.2% | 75.6% | 59 | none |
+  | reggae | 0.8 | 2, 2, 1 | 1 | 0 | 47.6% | 25.3% | 75.1% | 62 | none |
+  | **reggae (taken)** | 1 | 2, 2, 1 | 2 | 0 | 49.4% | 23.5% | 75.9% | 54 | none |
+  | reggae | 1 | 3, 2, 1 | 2 | 0 | 49.4% | 23.7% | 76.1% | 54 | none |
+  | reggae | 0.8 | 2, 2, 1 | 2 | 0 | 50.2% | 22.4% | 75.5% | 57 | none |
+  | neo-soul, main | | | | | 50.5% | 9.0% | 66.5% | 65 of 530 | |
+  | neo-soul (fails in twelve) | 1 | 2, 2, 1 | 1 | 0 | 42.5% | 16.8% | 67.0% | 63 | none |
+  | neo-soul (fails in twelve) | 1 | 3, 2, 1 | 1 | 0 | 42.3% | 16.3% | 66.7% | 64 | none |
+  | **neo-soul (taken)** | 1 | 2, 2, 1 | 2 | 0 | 46.6% | 12.7% | 66.6% | 64 | none |
+  | neo-soul | 1 | 3, 2, 1 | 2 | 0 | 46.5% | 12.6% | 66.4% | 65 | `builds` 1.8 |
+  | neo-soul | 1 | 1, 1, 1 | 2 | 0 | 47.1% | 12.1% | 66.4% | 65 | none |
+
+- **Against draws** (800 seeds, `main` beside the setting taken): jazz as before 48.4% to 45.8%, changed once 11.4% to 14.3%, related 77.6% both, lost the thread 343 to 335 of 3,084, `solo.moved-played` 16.8% to 16.2%; reggae 55.8% to 49.9%, 15.7% to 22.3%, 75.5% to 76.2%, 257 to 235 of 2,561, 3.1% to 2.6%; neo-soul 52.7% to 49.4%, 10.1% to 13.1%, 68.7% to 68.8%, 244 to 241 of 2,396, 5.9% both. **Jazz's card reads one more restatement that lost the thread than `main` (59 against 58, the mean of `lost-the-thread` 0.248 to 0.249), and one or two more at every setting tried with chance under 1; on 800 seeds it reads fewer.** As with the blues' moved idea in #2419, a setting is not chosen by which side of one draw the card falls.
+- **Before and after** (the card, the mean of the takes; no share in target in these lines but jazz's `phrases-related`, 97.7% both):
+
+  | line | jazz main | jazz now | reggae main | reggae now | neo-soul main | neo-soul now |
+  |---|---|---|---|---|---|---|
+  | `bar-rhythm-as-phrase-before` | 49.6% | 46.0% | 55.6% | 49.4% | 50.5% | 46.6% |
+  | `bar-rhythm-changed-once` | 9.9% | 13.7% | 15.7% | 23.5% | 9.0% | 12.7% |
+  | `phrases-related` | 78.2% | 78.0% | 75.5% | 75.9% | 66.5% | 66.6% |
+  | `phrase-likeness` | 0.664 | 0.657 | 0.684 | 0.673 | 0.628 | 0.621 |
+  | `moved-played` | 14.3% | 15.5% | 4.6% | 2.2% | 7.9% | 7.9% |
+  | lost the thread | 58 of 578 | 59 | 60 of 570 | 54 | 65 of 530 | 64 |
+
+  Reggae's `repeated-notes` rose 0.28% to 0.95% (no target): an add struck on the split note's own pitch is a note struck again.
+- **Played, offered** (the card's solo takes, the values taken; offered is a slot where a twin of that kind was offered, played a twin chosen):
+
+  | | slots | offered (add, leave, push) | played | add | leave | push |
+  |---|---|---|---|---|---|---|
+  | jazz | 882 | 259 (82, 145, 32) | 50 | 13 | 26 | 11 |
+  | reggae | 852 | 195 (111, 68, 16) | 80 | 49 | 26 | 5 |
+  | neo-soul | 794 | 159 (47, 107, 5) | 47 | 26 | 19 | 2 |
+
+  Jazz's bebop cells are mostly eighths, few held long enough to split: a leave is offered and played most. Neo-soul's and reggae's cells strike most "and"s, so a push an eighth early mostly has no room (neo-soul 5 slots offered of 794, 2 played).
+- **Shares in target that fell, all inside tolerance**: none in reggae or neo-soul. Jazz: `chords.held` 92.4% to 91.6%, `chords.on-the-soloists-note` 29.4% to 26.5%, `chords.overlap-over-chance` 91.2% to 88.2%, `solo.entered-early` 93.5% to 91.3% (the chords hear the solo). These keep `main`'s figures in the baseline: accepting them is his.
+- **Baselines**, written by a scratch script from HEAD's file: each line the card moved from `main`'s live card at 5d0f27d4 to this build's, unless its share in target fell; every other line as it was. Reggae 41 lines, neo-soul 52, jazz 67. Jazz keeps 9 lines at HEAD's figures: the four above, and five whose share is below HEAD's file but not below the live card (`chords.overlap`, `chords.struck-with-the-soloist`, `chords.breaths-over-the-line`, `solo.builds`, `solo.chromatic-approaches`).
+- **Jazz's baseline was already stale, not by this change**: 63 of its lines differ between `main`'s file and `main`'s live card (bass, chords and solo; in-target shares differ in nine: `bass.bars-same-as-last-chorus`, `chords.with-the-drums-over-chance`, `chords.overlap`, `chords.overlap-over-chance`, `chords.struck-with-the-soloist`, `chords.breaths-over-the-line`, `solo.builds`, `solo.chromatic-approaches`, `solo.cost`), all inside tolerance. 17 of them this change did not move (the 15 bass lines, `chords.with-the-drums`, `chords.with-the-drums-over-chance`): left as they were. 46 it moved too: those written take this build's figure, which carries the drift with it. Neo-soul's file differs from its live card in five bass lines this change did not move: left as they were.
+- **The property**: `VARIED` gains jazz 25, neo-soul 26 and reggae 63, half the changed restatements seen on six seeds (jazz 21 on two seeds and 51 on six, neo-soul 17 and 52, reggae 47 and 127), as the blues' 24 and rock's 63 were set. Every other clause held for the three.
+- **Goldens**: `jazz-rhythm-changes-bb-solo.mid` and `reggae-three-chord-d-solo.mid` rewritten (their solos play a changed restatement now); `neosoul-four-chord-d-solo.mid` plays none and did not move.
+- **Every other style is byte for byte**: `ensemble score --style <s> --json` for the blues, funk, rock, disco, acoustic and country is `main`'s (5d0f27d4), and no other golden moved.
+- **For his ear** (`out/solo-varied-rest/`, ten pairs, six jazz and four reggae, `main` beside this build): the two questions of #2419's page. `pnpm score` sorts all three outside what he has passed, by the rhythm lines no pass of his covers; in reggae also `solo.notes-per-second-last` 1.25 to 1.24, toward the 0.98 he refused (on 800 seeds 1.259 to 1.260).

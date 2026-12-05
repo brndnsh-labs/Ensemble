@@ -1265,11 +1265,15 @@ test("an idea comes back a beat early or late: in the styles that do it most som
 /**
  * The least count of restatements played with one thing changed, on six seeds, over a style's
  * own takes with the soloist and the charts written to stress it, in the styles that change one
- * (#2419): about half what they play (blues 22 on two seeds and 49 on six, rock 38 and 127).
+ * (#2419, #2421): about half what they play (blues 22 on two seeds and 49 on six, rock 38 and
+ * 127, jazz 21 and 51, neo-soul 17 and 52, reggae 47 and 127).
  */
 const VARIED: Readonly<Record<string, number>> = {
   blues: 24,
   rock: 63,
+  jazz: 25,
+  neosoul: 26,
+  reggae: 63,
 };
 
 /** What a changed restatement's name says of the change, for each kind (`habits.vary`). */

@@ -414,8 +414,14 @@ export const neosoulSolo: SoloStyle = {
     // chord it is a tone of; about one phrase in a hundred is moved. Not the opening idea
     // brought back (`b`).
     displace: { chance: 0.35, early: 0.2, roles: ["r", "v"], holds: true },
-    // A restatement with one thing changed: not played. A push and a split would be a sixteenth, its running note.
-    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 1 },
+    // An idea said again with one thing changed (#2421): every restatement is drawn to be
+    // offered so, beside the idea as it was, and the critic judges both. Mostly a held note
+    // split in two (its long notes take one), often a note left out, seldom one pushed early
+    // (its cells strike most "and"s, so a push an eighth early mostly has no room).
+    // By an eighth, not its running sixteenth: a sixteenth is a step of the grid in every
+    // meter, and in six and twelve it would put the line between the triplet's eighths. No
+    // weight against an unchanged rhythm: the changed idea wins often enough without one.
+    vary: { chance: 1, kinds: { add: 2, leave: 2, push: 1 }, by: 2 },
     // On a guitar, a bend into the root 0.08 (ST-neosoul-33, SO-53), in phrases the hand gets
     // lyrical in, as every guitar style has it. Its move into the 3rd is not a bend: the notes
     // write it as a half-step slide (below), which was played as a bend while there was none.
