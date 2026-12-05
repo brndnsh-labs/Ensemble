@@ -1,641 +1,748 @@
 {
   "drums.kick-on-one": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.backbeat": {
+    "takes": 150,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.same-groove": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.fills-that-repeat": {
+    "takes": 200,
     "mean": 0.0025,
     "p10": 0,
     "p90": 0,
     "inTarget": 0.99
   },
   "drums.cymbal-under-backbeat": {
+    "takes": 150,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.ghosts": {
+    "takes": 168,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.answer-bars": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "drums.turn-held": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "bass.changes-stated": {
+    "takes": 175,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "bass.half-step-approaches": {
+    "takes": 175,
     "mean": 0.1589,
     "p10": 0,
     "p90": 0.3333,
     "inTarget": 0.9143
   },
   "bass.lead-ins-that-leap": {
+    "takes": 165,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "bass.semitones-per-move": {
+    "takes": 200,
     "mean": 8.0003,
     "p10": 5.4359,
     "p90": 10.1826,
     "inTarget": null
   },
   "bass.register": {
+    "takes": 200,
     "mean": 37.4046,
     "p10": 34.7184,
     "p90": 41.9099,
     "inTarget": 0.995
   },
   "bass.high-notes": {
+    "takes": 200,
     "mean": 0.0263,
     "p10": 0,
     "p90": 0.1096,
     "inTarget": 1
   },
   "bass.chorus-same-as-last": {
+    "takes": 105,
     "mean": 0.034,
     "p10": 0,
     "p90": 0.1111,
     "inTarget": null
   },
   "bass.bars-same-as-last-chorus": {
+    "takes": 105,
     "mean": 0.6513,
     "p10": 0.1667,
     "p90": 0.8936,
     "inTarget": null
   },
   "bass.walks-into-the-top": {
+    "takes": 147,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "bass.steps-into-the-top": {
+    "takes": 147,
     "mean": 0.3618,
     "p10": 0,
     "p90": 0.6667,
     "inTarget": null
   },
   "bass.steps-into-a-line": {
+    "takes": 147,
     "mean": 0.3714,
     "p10": 0,
     "p90": 0.8,
     "inTarget": null
   },
   "bass.changes-by-step": {
+    "takes": 175,
     "mean": 0.4183,
     "p10": 0.1739,
     "p90": 0.7368,
     "inTarget": null
   },
   "bass.syncopated-sixteenths": {
+    "takes": 200,
     "mean": 0.2693,
     "p10": 0,
     "p90": 0.4781,
     "inTarget": 0.75
   },
   "bass.kicks-doubled": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "bass.on-the-one": {
+    "takes": 200,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "bass.riff-held": {
+    "takes": 150,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "bass.dead-notes": {
+    "takes": 168,
     "mean": 0.1442,
     "p10": 0.063,
     "p90": 0.2248,
     "inTarget": 1
   },
   "bass.note-length": {
+    "takes": 200,
     "mean": 1.4715,
     "p10": 1.2029,
     "p90": 1.8106,
     "inTarget": 1
   },
   "chords.top-holds": {
+    "takes": 175,
     "mean": 0.373,
     "p10": 0.0833,
     "p90": 0.9841,
     "inTarget": null
   },
   "chords.top-steps": {
+    "takes": 175,
     "mean": 0.4317,
     "p10": 0.0159,
     "p90": 0.6939,
     "inTarget": null
   },
   "chords.top-small-leaps": {
+    "takes": 175,
     "mean": 0.1832,
     "p10": 0,
     "p90": 0.5417,
     "inTarget": null
   },
   "chords.top-leaps": {
+    "takes": 175,
     "mean": 0.0121,
     "p10": 0,
     "p90": 0.0678,
     "inTarget": 1
   },
   "chords.top-movement": {
+    "takes": 175,
     "mean": 1.2942,
     "p10": 0.0159,
     "p90": 3.1667,
     "inTarget": 1
   },
   "chords.floor-clearance": {
+    "takes": 200,
     "mean": 4.625,
     "p10": 1,
     "p90": 7,
     "inTarget": 1
   },
   "chords.crowds-the-bass": {
+    "takes": 200,
     "mean": 0.0208,
     "p10": 0,
     "p90": 0.0567,
     "inTarget": 0.875
   },
   "chords.closest-to-bass": {
+    "takes": 200,
     "mean": 9.075,
     "p10": 4,
     "p90": 16,
     "inTarget": 1
   },
   "chords.lowest-note": {
+    "takes": 200,
     "mean": 57.5545,
     "p10": 56,
     "p90": 59.6364,
     "inTarget": 1
   },
   "chords.colour": {
+    "takes": 200,
     "mean": 0.8454,
     "p10": 0.4473,
     "p90": 1,
     "inTarget": 1
   },
   "chords.written-tensions": {
+    "takes": 200,
     "mean": 0.9713,
     "p10": 0.8647,
     "p90": 1,
     "inTarget": 1
   },
   "chords.voicing-faults": {
+    "takes": 200,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "chords.width-jumps": {
+    "takes": 200,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "chords.neck-movement": {
+    "takes": 175,
     "mean": 1.1177,
     "p10": 0.5783,
     "p90": 1.7931,
     "inTarget": 1
   },
   "chords.neck-jumps": {
+    "takes": 175,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "chords.with-the-drums": {
+    "takes": 150,
     "mean": 0.4156,
     "p10": 0.2218,
     "p90": 0.5526,
     "inTarget": null
   },
   "chords.drums-by-chance": {
+    "takes": 150,
     "mean": 0.3835,
     "p10": 0.3488,
     "p90": 0.4152,
     "inTarget": null
   },
   "chords.with-the-drums-over-chance": {
+    "takes": 150,
     "mean": 0.0321,
     "p10": -0.1341,
     "p90": 0.1753,
     "inTarget": null
   },
   "chords.off-the-beat": {
+    "takes": 150,
     "mean": 0.7791,
     "p10": 0.6769,
     "p90": 1,
     "inTarget": 1
   },
   "chords.changes-anticipated": {
+    "takes": 125,
     "mean": 0.1123,
     "p10": 0,
     "p90": 0.1875,
     "inTarget": 1
   },
   "chords.strokes-per-bar": {
+    "takes": 126,
     "mean": 12.8701,
     "p10": 11.1746,
     "p90": 15.6129,
     "inTarget": 1
   },
   "chords.strokes-per-bar-quiet": {
+    "takes": 24,
     "mean": 6.1102,
     "p10": 5,
     "p90": 6.9014,
     "inTarget": 1
   },
   "chords.strokes-per-bar-hot": {
+    "takes": 122,
     "mean": 15.6727,
     "p10": 15.3333,
     "p90": 16,
     "inTarget": 1
   },
   "chords.scratches": {
+    "takes": 126,
     "mean": 0.519,
     "p10": 0.4444,
     "p90": 0.6049,
     "inTarget": 1
   },
   "chords.scratches-quiet": {
+    "takes": 41,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "chords.short-stabs": {
+    "takes": 150,
     "mean": 0.9886,
     "p10": 0.976,
     "p90": 1,
     "inTarget": 1
   },
   "chords.line-kept": {
+    "takes": 150,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "chords.bars-on-the-line": {
+    "takes": 150,
     "mean": 0.9399,
     "p10": 0.7619,
     "p90": 1,
     "inTarget": 1
   },
   "chords.on-the-soloists-note": {
+    "takes": 48,
     "mean": 0.2114,
     "p10": 0.1408,
     "p90": 0.327,
     "inTarget": null
   },
   "chords.in-the-soloists-register-with-room": {
+    "takes": 48,
     "mean": 0.1444,
     "p10": 0.0996,
     "p90": 0.1927,
     "inTarget": null
   },
   "chords.over-the-line": {
+    "takes": 48,
     "mean": 0.0038,
     "p10": 0,
     "p90": 0.0176,
     "inTarget": null
   },
   "chords.overlap": {
+    "takes": 48,
     "mean": 0.4609,
     "p10": 0.3782,
     "p90": 0.5433,
     "inTarget": null
   },
   "chords.overlap-over-chance": {
+    "takes": 48,
     "mean": 0.0723,
     "p10": 0.0149,
     "p90": 0.1386,
     "inTarget": null
   },
   "chords.struck-with-the-soloist": {
+    "takes": 48,
     "mean": 0.367,
     "p10": 0.2822,
     "p90": 0.4737,
     "inTarget": null
   },
   "chords.breaths-over-the-line": {
+    "takes": 48,
     "mean": 0.9201,
     "p10": 0.7703,
     "p90": 1.1002,
     "inTarget": 1
   },
   "chords.top-leaps-under-the-solo": {
+    "takes": 48,
     "mean": 0.0011,
     "p10": 0,
     "p90": 0.0068,
     "inTarget": null
   },
   "solo.changes-on-chord-tones": {
+    "takes": 56,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "solo.thirds-and-sevenths-on-changes": {
+    "takes": 56,
     "mean": 0.423,
     "p10": 0.2564,
     "p90": 0.5556,
     "inTarget": null
   },
   "solo.beats-on-chord-tones": {
+    "takes": 64,
     "mean": 0.939,
     "p10": 0.8644,
     "p90": 1,
     "inTarget": 1
   },
   "solo.phrase-ends-on-chord-tones": {
+    "takes": 64,
     "mean": 0.9995,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "solo.phrases-related": {
+    "takes": 60,
     "mean": 0.7845,
     "p10": 0.6364,
     "p90": 0.9412,
     "inTarget": 1
   },
   "solo.phrase-likeness": {
+    "takes": 64,
     "mean": 0.6956,
     "p10": 0.5939,
     "p90": 0.7791,
     "inTarget": null
   },
   "solo.phrase-same-as-last": {
+    "takes": 60,
     "mean": 0.3034,
     "p10": 0.1765,
     "p90": 0.4545,
     "inTarget": 0.9667
   },
   "solo.displaced": {
+    "takes": 64,
     "mean": 0.0093,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "solo.bursts": {
+    "takes": 64,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "solo.displaced-early": {
+    "takes": 5,
     "mean": 0.2,
     "p10": 0,
     "p90": 1,
     "inTarget": null
   },
   "solo.moved-played": {
+    "takes": 38,
     "mean": 0.1053,
     "p10": 0,
     "p90": 0.5,
     "inTarget": null
   },
   "solo.bars-that-rhyme": {
+    "takes": 64,
     "mean": 0.8912,
     "p10": 0.7647,
     "p90": 1,
     "inTarget": 1
   },
   "solo.empty-bars": {
+    "takes": 64,
     "mean": 0.1403,
     "p10": 0.0417,
     "p90": 0.2292,
     "inTarget": 0.8906
   },
   "solo.long-breaths": {
+    "takes": 64,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "solo.breath": {
+    "takes": 64,
     "mean": 1.2622,
     "p10": 0.8103,
     "p90": 2.2768,
     "inTarget": 1
   },
   "solo.phrases-breathe": {
+    "takes": 64,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "solo.longest-silence": {
+    "takes": 64,
     "mean": 3.3057,
     "p10": 2.2857,
     "p90": 3.9,
     "inTarget": null
   },
   "solo.notes-per-second-first": {
+    "takes": 60,
     "mean": 1.3056,
     "p10": 0.9375,
     "p90": 1.75,
     "inTarget": null
   },
   "solo.notes-per-second-last": {
+    "takes": 60,
     "mean": 2.1873,
     "p10": 1.7986,
     "p90": 2.5212,
     "inTarget": null
   },
   "solo.builds": {
+    "takes": 60,
     "mean": 1.7625,
     "p10": 1.2474,
     "p90": 2.3611,
     "inTarget": 0.65
   },
   "solo.rises": {
+    "takes": 60,
     "mean": 4.7671,
     "p10": 3.1854,
     "p90": 6.5657,
     "inTarget": 1
   },
   "solo.top-in-last-chorus": {
+    "takes": 60,
     "mean": 1,
     "p10": 1,
     "p90": 1,
     "inTarget": 1
   },
   "solo.top-falls": {
+    "takes": 64,
     "mean": 0.8805,
     "p10": 0.8023,
     "p90": 0.9296,
     "inTarget": null
   },
   "solo.high-points-deserved": {
+    "takes": 64,
     "mean": 0.6447,
     "p10": 0.4167,
     "p90": 0.8333,
     "inTarget": 0.9219
   },
   "solo.range": {
+    "takes": 64,
     "mean": 17.1737,
     "p10": 14.6667,
     "p90": 19,
     "inTarget": 1
   },
   "solo.steps": {
+    "takes": 64,
     "mean": 0.8928,
     "p10": 0.8457,
     "p90": 0.9293,
     "inTarget": null
   },
   "solo.wide-leaps": {
+    "takes": 64,
     "mean": 0.0032,
     "p10": 0,
     "p90": 0.0112,
     "inTarget": 1
   },
   "solo.leaps-resolved": {
+    "takes": 22,
     "mean": 0.2348,
     "p10": 0,
     "p90": 0.6667,
     "inTarget": null
   },
   "solo.trills": {
+    "takes": 64,
     "mean": 0.0108,
     "p10": 0,
     "p90": 0.0253,
     "inTarget": 1
   },
   "solo.repeated-notes": {
+    "takes": 64,
     "mean": 0.161,
     "p10": 0.0283,
     "p90": 0.2772,
     "inTarget": 0.9063
   },
   "solo.roots-and-fifths-on-changes": {
+    "takes": 54,
     "mean": 0.546,
     "p10": 0.4333,
     "p90": 0.697,
     "inTarget": 0.963
   },
   "solo.short-notes": {
+    "takes": 64,
     "mean": 0.9128,
     "p10": 0.8873,
     "p90": 0.9324,
     "inTarget": 1
   },
   "solo.silent-sixteenths": {
+    "takes": 64,
     "mean": 0.5621,
     "p10": 0.5229,
     "p90": 0.6192,
     "inTarget": 1
   },
   "solo.barlines-tied": {
+    "takes": 39,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": 1
   },
   "solo.entered-early": {
+    "takes": 64,
     "mean": 0.1847,
     "p10": 0,
     "p90": 0.3333,
     "inTarget": 0.9531
   },
   "solo.cost": {
+    "takes": 64,
     "mean": 2.047,
     "p10": 1.5994,
     "p90": 2.7199,
     "inTarget": 0.8594
   },
   "solo.worst-phrase": {
+    "takes": 64,
     "mean": 3.4328,
     "p10": 2.8523,
     "p90": 4.0886,
     "inTarget": null
   },
   "drums.laid-out": {
+    "takes": 200,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "bass.laid-out": {
+    "takes": 200,
     "mean": 0,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "chords.laid-out": {
+    "takes": 200,
     "mean": 0.0065,
     "p10": 0,
     "p90": 0,
     "inTarget": null
   },
   "band.takes-thinned": {
+    "cases": 118,
     "mean": 0.0847,
     "p10": 0.0847,
     "p90": 0.0847,
     "inTarget": 1
   },
   "band.new-grooves": {
+    "cases": 100,
     "mean": 0.92,
     "p10": 0.92,
     "p90": 0.92,
     "inTarget": 1
   },
   "band.backbeat-swell": {
+    "takes": 102,
     "mean": 8.3683,
     "p10": 7.2637,
     "p90": 8.8571,
     "inTarget": null
   },
   "band.backbeat-level": {
+    "takes": 150,
     "mean": 96.8521,
     "p10": 84.1098,
     "p90": 105.9024,
     "inTarget": null
   },
   "band.notes-near-the-top": {
+    "takes": 200,
     "mean": 0,
     "p10": 0,
     "p90": 0,
