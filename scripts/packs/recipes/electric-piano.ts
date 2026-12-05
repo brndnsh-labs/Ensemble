@@ -1,8 +1,8 @@
 // The electric piano, from jRhodes3d: Jeff Learman's 1977 Rhodes Mark I Stage 73,
 // recorded from the harp connector every fourth white key (fifteen notes, F1
 // to C7) at up to five dynamics, each a full-length recording. The pack keeps
-// every note and every dynamic the mapping has, at the mapping's own velocity
-// tops, from the mono files (the library's stereo folders are the same takes
+// every note and every dynamic the mapping has, split where the band plays
+// (`TOPS`), from the mono files (the library's stereo folders are the same takes
 // with a doubling added).
 //
 // The library is licensed CC BY-NC 4.0: not permissive. Its text is the
@@ -11,7 +11,8 @@
 //
 // The mapping used is the one without crossfades, for which file serves which
 // keys and velocities. Where it gives one recording to two dynamics (the
-// upper notes), both layers are kept and each carries its own copy of the file.
+// upper notes: B4 and E5 have four, A5 to C7 three), both layers are kept and
+// name the one file (`cut.ts` cuts a take once).
 
 import { join } from "node:path";
 import { byVelocity, capByNote, type Recipe } from "../recipe.ts";
@@ -28,6 +29,17 @@ const CAP_HIGH: readonly [number, number] = [96, 3.5];
  * is up) that is the release a note gets. 0.3 is the middle of them.
  */
 const RELEASE = 0.3;
+/**
+ * The five dynamics' tops, split where the band plays (#2395); the mapping's are 47, 72, 95
+ * and 111. Counted over every neo-soul chart in the library, seeds 1 to 3, as the sampler is
+ * handed them: the chords play 39 to 62 held quiet (median 50), 46 to 81 at the working level
+ * (median 65, 95% under 74) and 59 to 82 held hot (median 73); a grip strummed on the neck 84.
+ * The mapping's tops put all of that on its second and third dynamics. The softest keeps the
+ * mapping's 47 and plays the bottom of the quiet passes (34% held quiet); the second the rest
+ * of them (60%); the third and fourth the working level (48% and 38%, the second 10%); the
+ * fourth and the hardest the loud passes (51% and 40% held hot).
+ */
+const TOPS = [47, 57, 66, 74, 127];
 
 export const electricPiano: Recipe = {
   id: "electric-piano",
@@ -42,7 +54,7 @@ export const electricPiano: Recipe = {
     {
       source: "jrhodes3d",
       changes:
-        "Every recorded note, F1 to C7 (fifteen notes, every fourth white key), at every dynamic the source maps (up to five, at the source's velocity tops); " +
+        "Every recorded note, F1 to C7 (fifteen notes, every fourth white key), at every dynamic the source maps (up to five); " +
         "the full-length mono recordings, trimmed to the onset, cut at a length cap and faded; " +
         "each levelled to one loudness; roots measured; encoded as Opus.",
     },
@@ -53,12 +65,11 @@ export const electricPiano: Recipe = {
     const byNote = notes.map((note) =>
       byVelocity(regions.filter((r) => keys(r).center === note)).map((g) => g[0]!),
     );
-    const tops = [47, 72, 95, 111, 127];
     return [
       {
         name: "",
         release: RELEASE,
-        layers: tops.map((top, i) => ({
+        layers: TOPS.map((top, i) => ({
           top,
           zones: byNote.map((layers, n) => ({
             takes: [
