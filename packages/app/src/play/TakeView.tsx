@@ -179,7 +179,7 @@ function TakeStage({
       read={read}
       // What was played, said and not offered: a take is a recording, not a setup.
       sentence={
-        <p className="sentence told take-told">
+        <p className="sentence told take-told" data-move="feather">
           A take kept {dayOf(take.kept)}: {heard.style.name} in {keyToString(heard.chart.key)}
           {meterWords(heard.chart.meter)}, {Math.round(plan.tempo)} bpm, {clock(seconds(plan))}
           {soloWords(recipe.options) && `, ${soloWords(recipe.options)}`}

@@ -375,7 +375,8 @@ export function PlayView(props: Props) {
   const soloShown = soloWords(options);
 
   const sentence = (
-    <p className={`sentence${idle ? "" : " told"}`}>
+    // As the screen arrives it comes in first, a line above the chart's (not in the editing mode).
+    <p className={`sentence${idle ? "" : " told"}`} data-move={editing ? undefined : "feather"}>
       {part("style", "Style", style.name)} in {part("key", "Key", keyShown)}
       {meterShown && `, ${meterShown},`} at {part("tempo", "Tempo", `${shownTempo} bpm`)},{" "}
       {part("length", "Length", length)}

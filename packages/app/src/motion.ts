@@ -17,7 +17,8 @@
 //            poster, the bills, the tiles and a style's head (and the strip on
 //            the way home).
 //   feather  Comes in from the right as its screen arrives or its sheet opens,
-//            a line after another. Asked by a list's rows and a sheet's
+//            a line after another. Asked by a list's rows, a chart's lines and
+//            section names and the sentence under its title, and a sheet's
 //            options, lines and tempo controls. A thing printed is not also
 //            feathered.
 //   lead     Words that lead to another screen, inside the link that does:
@@ -29,6 +30,13 @@
 //   plays    Not a move: a button that opens its screen with the band
 //            starting. A press on it never flies, so the band is not held
 //            back a frame. Asked by a row's and the poster's play buttons.
+//
+// Only the pieces in view are staged, so a long screen moves no more than a
+// short one (each piece is measured, once). A screen's turn starts as it is
+// drawn; its pieces are staged at the end of the task that drew it (still
+// before its first frame), so a screen that measures itself and is drawn again
+// in that task (a chart sets its type to the room it has) is staged where its
+// pieces will stay.
 //
 // Two moves are not asked in markup: a screen's turn (its root, by `arrived`)
 // and the dock's flood (`flood`, at the press of Play). A sheet staggers in what
@@ -146,16 +154,15 @@ const LINES = 5;
 /** How faint a piece is at the start of its arrival, or a field of ink as it is printed: enough to read from the first frame. */
 const ARRIVING_FROM = 0.5;
 
-const inView = (element: Element): boolean => {
-  const box = element.getBoundingClientRect();
-  return (
-    box.height > 0 &&
-    box.bottom > 0 &&
-    box.top < innerHeight &&
-    box.right > 0 &&
-    box.left < innerWidth
-  );
-};
+/** A box that is on the screen, at least in part. */
+const shown = (box: DOMRect): boolean =>
+  box.height > 0 &&
+  box.bottom > 0 &&
+  box.top < innerHeight &&
+  box.right > 0 &&
+  box.left < innerWidth;
+
+const inView = (element: Element): boolean => shown(element.getBoundingClientRect());
 
 /**
  * The pieces in view, one line after another: pieces at the same height come
@@ -164,12 +171,14 @@ const inView = (element: Element): boolean => {
  * first frame.
  */
 function feather(root: ParentNode, selector: string, skip = ""): void {
-  const pieces = [...root.querySelectorAll<HTMLElement>(selector)].filter(
-    (piece) => inView(piece) && !(skip && piece.matches(skip)),
-  );
-  const heights = pieces.map((piece) => Math.round(piece.getBoundingClientRect().top / 8));
+  // Each piece measured once, a long chart's lines among them.
+  const pieces = [...root.querySelectorAll<HTMLElement>(selector)]
+    .filter((piece) => !(skip && piece.matches(skip)))
+    .map((piece) => ({ piece, box: piece.getBoundingClientRect() }))
+    .filter(({ box }) => shown(box));
+  const heights = pieces.map(({ box }) => Math.round(box.top / 8));
   const lines = [...new Set(heights)].sort((a, b) => a - b);
-  pieces.forEach((piece, at) => {
+  pieces.forEach(({ piece }, at) => {
     const line = lines.indexOf(heights[at] ?? 0);
     piece.animate(
       [
@@ -222,7 +231,9 @@ export function screenOf(
  * A screen arrived at, before its first frame: its content turned in from the
  * right going forward and from the left going back, with nothing leaving, and
  * its pieces in view printed or feathered. Not into the editing mode, where the
- * keyboard may be coming up and the frame holds still for it.
+ * keyboard may be coming up and the frame holds still for it. The pieces are
+ * found at the end of the task that drew the screen: a screen drawn again in it,
+ * to fit the room it found, is staged as it will stay.
  */
 export function arrived(root: HTMLElement, route: Route, back: boolean | undefined): void {
   if (still() || route.screen === "edit") return;
@@ -231,8 +242,11 @@ export function arrived(root: HTMLElement, route: Route, back: boolean | undefin
       [{ transform: `translateX(${back ? -token("turn-in") : token("turn-in")}px)` }, {}],
       { duration: token("turn"), easing: ease("out") },
     );
-  print([...root.querySelectorAll<HTMLElement>(INK)].filter(inView), 1.03);
-  feather(root, PIECES, INK);
+  queueMicrotask(() => {
+    if (!root.isConnected) return;
+    print([...root.querySelectorAll<HTMLElement>(INK)].filter(inView), 1.03);
+    feather(root, PIECES, INK);
+  });
 }
 
 /** A sheet's options, as it opens. Its owner does not ask while the band plays over the chart. */
@@ -336,8 +350,12 @@ function continuum(from: string, to: string, show: () => void): boolean {
     }
     landing.style.viewTransitionName = "continuum";
     // What it lands in is not also staged: it is already moving.
-    for (const piece of [landing, landing.closest<HTMLElement>(PIECES)])
-      for (const animation of piece?.getAnimations() ?? []) animation.cancel();
+    // (After the arrival has staged its pieces, which it does at the end of this task.)
+    const flying = landing;
+    queueMicrotask(() => {
+      for (const piece of [flying, flying.closest<HTMLElement>(PIECES)])
+        for (const animation of piece?.getAnimations() ?? []) animation.cancel();
+    });
   });
   running = { transition, reveal };
   const done = () => {

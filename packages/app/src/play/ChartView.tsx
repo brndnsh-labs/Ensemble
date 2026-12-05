@@ -302,7 +302,10 @@ export function ChartView({ chart, reading, playhead, focus, edit }: Props) {
           // biome-ignore lint/suspicious/noArrayIndexKey: in focus the same section can be shown twice
           <section key={i} className="section">
             {showLabels && (
-              <header className={`label${edit?.section === section.index ? " chosen" : ""}`}>
+              <header
+                className={`label${edit?.section === section.index ? " chosen" : ""}`}
+                data-move={edit ? undefined : "feather"}
+              >
                 {edit ? (
                   <button
                     type="button"
@@ -325,7 +328,12 @@ export function ChartView({ chart, reading, playhead, focus, edit }: Props) {
               // A bar's name is its place in the text, which every edit above it moves. While
               // editing, a bar is known by its place on the page, so it is the same button
               // before and after the change that a press on it brings about.
-              <div key={edit ? l : line[0]!.id} className="line">
+              <div
+                key={edit ? l : line[0]!.id}
+                className="line"
+                // A line comes in after the one above it as the screen arrives; not in the editing mode.
+                data-move={edit ? undefined : "feather"}
+              >
                 {line.map((bar, b) => (
                   <Bar
                     key={edit ? b : bar.id}
