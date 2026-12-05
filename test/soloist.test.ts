@@ -1265,11 +1265,15 @@ test("an idea comes back a beat early or late: in the styles that do it most som
 /**
  * The least count of restatements played with one thing changed, on six seeds, over a style's
  * own takes with the soloist and the charts written to stress it, in the styles that change one
- * (#2419): about half what they play (blues 22 on two seeds and 49 on six, rock 38 and 127).
+ * (#2419, #2421): about half what they play (blues 22 on two seeds and 49 on six, rock 38 and
+ * 127, jazz 21 and 51, neo-soul 17 and 52, reggae 47 and 127).
  */
 const VARIED: Readonly<Record<string, number>> = {
   blues: 24,
   rock: 63,
+  jazz: 25,
+  neosoul: 26,
+  reggae: 63,
 };
 
 /** What a changed restatement's name says of the change, for each kind (`habits.vary`). */
@@ -1300,7 +1304,7 @@ function choicesOf(take: Take, style: Jam["style"], seed: number | string): Solo
   return played ? choices : null;
 }
 
-test("a restatement changes one thing at most: where an idea said again is played with a figure changed, the phrase it was made from was offered beside it, and each of its bars is that phrase's bar or that bar changed alike at one place, by one of the kinds its style plays (a note left out, one pushed early by the style's step onto the off-beat, one added off the beat in a held note, walking into the note after it from within a third), every note it keeps at the pitch it had, nothing it strikes or holds longer a rub held, and a note left out on a pulse leaving a tone of the chord over it; never at the phrase's first or last note, a downbeat, or where a chord arrives, and never with more empty bars; never in a solo's first or last phrase, the climb, or where the tune ends, nor straight after a phrase that was itself changed; not also moved a beat or doubled; none in a style that does not ask, some in the blues and rock; and a step of a sixteenth is never asked under a swung eighth", () => {
+test("a restatement changes one thing at most: where an idea said again is played with a figure changed, the phrase it was made from was offered beside it, and each of its bars is that phrase's bar or that bar changed alike at one place, by one of the kinds its style plays (a note left out, one pushed early by the style's step onto the off-beat, one added off the beat in a held note, walking into the note after it from within a third), every note it keeps at the pitch it had, nothing it strikes or holds longer a rub held, and a note left out on a pulse leaving a tone of the chord over it; never at the phrase's first or last note, a downbeat, or where a chord arrives, and never with more empty bars; never in a solo's first or last phrase, the climb, or where the tune ends, nor straight after a phrase that was itself changed; not also moved a beat or doubled; none in a style that does not ask, some in each style that does; and a step of a sixteenth is never asked under a swung eighth", () => {
   const failures = new Map<string, string[]>();
   const fail = (clause: string, where: string) =>
     failures.set(clause, [...(failures.get(clause) ?? []), where]);

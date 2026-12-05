@@ -630,8 +630,15 @@ export const jazzSolo: SoloStyle = {
     // (Held so only where main's rules would not move the idea: the ideas they move are
     // played as they were.)
     displace: { chance: 0.6, early: 0.5, roles: ["r", "v"], holds: true },
-    // A restatement with one thing changed: not played. A push and a split would be an eighth.
-    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 2 },
+    // An idea said again with one thing changed (#2421): eight restatements in ten are drawn to
+    // be offered so, beside the idea as it was, and the critic judges both. A note left out or
+    // a held note split in two drawn as often as each other, now and then one pushed an eighth early
+    // onto the swung "and" (an eighth, never a sixteenth, under a swung eighth). A bebop line's
+    // cells are mostly eighths, so few notes are held long enough to split and a leave is played
+    // most. No weight against an unchanged rhythm: `note-for-note` already makes the exact
+    // repeat dear here, and at every weight tried the critic chose new statements over the
+    // plain idea (`solo.cost` in target 87% to 72% at 0.2).
+    vary: { chance: 0.8, kinds: { add: 2, leave: 2, push: 1 }, by: 2 },
     // No bends (ST-jazz-37); a guitar shakes a note held a half note or longer (SO-52).
     bend: { third: 0, rootOrFifth: 0, around: 0, elsewhere: 0 },
     // No slide: the notes give jazz none, as they give it no bend (ST-jazz-37).
