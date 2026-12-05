@@ -80,6 +80,7 @@ function read(take: Take, style: StylePack): Reading | null {
         tick: event.tick,
         ends: event.tick + event.duration,
         pitch: event.pitch,
+        velocity: event.velocity,
       };
     });
     const struck = notes.filter((_, i) => !sorted[i]!.slur);

@@ -1730,17 +1730,34 @@ const GROUPED: Readonly<Record<string, number>> = {
   rock: 3,
 };
 
-test("a figure in threes is late, rare and lands: the line's running notes in groups of three across the beat, only in a style that plays it, only where every note of the span is struck at the line's own unit; in a solo's later half, never its first or last phrase, the climb or where the tune ends, at the busiest level its arc asks for or busier; three groups or more, each a run one way (no step wider than a major third), the same way in every group, each starting further on than the last and the line turning into it, come to by a fourth at most and no move wider than a fifth; each group's first note struck louder than the rest; in the phrase's register and the instrument's; a chord tone on every pulse, landing on a chord tone on a pulse, further on than any note of it and held a pulse; one at most a solo, never with a run in double time or a changed restatement in its phrase, and offered beside the phrase it was made from; and some in the styles that play it", () => {
+test("a figure in threes is late, rare and lands: the line's running notes in groups of three across the beat, only in a style that plays it, only where every note of the span is struck at the line's own unit; in a solo's later half, never its first or last phrase, the climb or where the tune ends, at the busiest level its arc asks for or busier; three groups or more, each a run one way (no step wider than a major third), the same way in every group, each starting further on than the last and the line turning into it, come to by a fourth at most and no move wider than a fifth; each group's first note struck louder than every other note of its group; read as written, from its first note to its landing; in the phrase's register and the instrument's; a chord tone on every pulse, landing on a chord tone on a pulse, further on than any note of it and held a pulse, and where it ends its phrase on a tone the phrase was asked to end on (an answer's settling tones, a question's open ones); one at most a solo, never with a run in double time or a changed restatement in its phrase, and offered beside the phrase it was made from; and some in the styles that play it", () => {
   const failures = new Map<string, string[]>();
   const fail = (clause: string, where: string) =>
     failures.set(clause, [...(failures.get(clause) ?? []), where]);
   for (const style of STYLES) {
     const { threes, arc, levels } = style.solo;
     const plays = (threes?.chance ?? 0) > 0;
-    const named = [...arc.stages.map((stage) => stage.density), arc.peak.density];
-    const busiest = Math.max(...named.map((name) => levels.findIndex((one) => one.name === name)));
+    const asked = [...arc.stages.map((stage) => stage.density), arc.peak.density];
+    const busiest = Math.max(...asked.map((name) => levels.findIndex((one) => one.name === name)));
     let seen = 0;
-    for (const { chart, options, take } of soloTakes().filter((jam) => jam.style === style)) {
+    // Two takes where a figure was once read wrong (#2422): the alto's, where the reader took in
+    // the three plain notes before it as a fourth group; the guitar's, where a group's second
+    // note was struck louder than its first.
+    const named =
+      style.id === "rock"
+        ? [
+            { seed: 28, soloInstrument: "alto-sax" },
+            { seed: 26, soloInstrument: style.solo.instrument },
+          ].map(({ seed, soloInstrument }) => {
+            const chart = LIBRARY.find((one) => one.file === "rock-song-a.chart")!;
+            const options = { mode: "jam", passes: 4, seed, solo: true, soloInstrument } as const;
+            return { chart, options, take: render(chart.text, style, options) };
+          })
+        : [];
+    for (const { chart, options, take } of [
+      ...soloTakes().filter((jam) => jam.style === style),
+      ...named,
+    ]) {
       const found = threesPhrases(take, style);
       // Where the style plays none, nothing is read; where it does, each take is played again.
       if (found.length === 0 && !plays) continue;
@@ -1750,14 +1767,17 @@ test("a figure in threes is late, rare and lands: the line's running notes in gr
       const voice = notesOf(take, "solo")[0]!.voice ?? "";
       const [lowest, highest] = SOLO_INSTRUMENTS[voice]!.range;
       const harmony = harmonyOf(take);
-      const toneAt = (note: { tick: number; pitch: number }) => {
+      const roleAt = (note: { tick: number; pitch: number }) => {
         const chord = harmony.findLast((arrival) => arrival.tick <= note.tick)?.chord;
-        if (!chord) return true;
+        if (!chord) return undefined;
         const root = pitchClass(chord.root);
-        return chordTones(chord.quality).some(
+        return chordTones(chord.quality).find(
           (tone) => (root + tone.interval) % 12 === note.pitch % 12,
-        );
+        )?.role;
       };
+      const toneAt = (note: { tick: number; pitch: number }) =>
+        !harmony.findLast((arrival) => arrival.tick <= note.tick)?.chord ||
+        roleAt(note) !== undefined;
       const onBeat = (note: { bar: PlanBar; tick: number }) =>
         onPulse(note.bar.meter, note.tick - note.bar.start);
       const loud = new Map(notesOf(take, "solo").map((note) => [note.tick, note.velocity]));
@@ -1800,17 +1820,16 @@ test("a figure in threes is late, rare and lands: the line's running notes in gr
         if (all.slice(1).some((note, j) => Math.abs(note.pitch - all[j]!.pitch) > 7)) {
           fail("leaps inside", where);
         }
-        // Each group's first note louder than the rest of it, on the whole.
-        const level = (picked: readonly { tick: number }[]) =>
-          picked.reduce((sum, note) => sum + (loud.get(note.tick) ?? 0), 0) / picked.length;
-        const firsts = groups.map((these) => these[0]!);
-        const rest = groups.flatMap((these) => these.slice(1));
-        if (level(firsts) <= level(rest)) {
-          fail(
-            "its groups' first notes not louder",
-            `${where}: ${level(firsts)} to ${level(rest)}`,
-          );
-        }
+        // Each group's first note louder than every other note of its group.
+        groups.forEach((these, g) => {
+          const [first, ...others] = these.map((note) => loud.get(note.tick) ?? 0);
+          if (others.some((other) => other >= first!)) {
+            fail(
+              "a group's first note not the loudest",
+              `${where}, group ${g}: ${these.map((note) => loud.get(note.tick)).join("/")}`,
+            );
+          }
+        });
         // In its register, a chord tone on every pulse, and landing.
         if (all.some((note) => note.pitch < slot.low || note.pitch > slot.high)) {
           fail("out of the phrase's register", where);
@@ -1857,8 +1876,49 @@ test("a figure in threes is late, rare and lands: the line's running notes in gr
         const { slot } = choice;
         const where = `${said}, bar index ${slot.bars[0]!.index}`;
         perPlayed.set(slot.solo, (perPlayed.get(slot.solo) ?? 0) + 1);
-        if (!found.some(({ phrase }) => phrase.slot.bars[0] === slot.bars[0])) {
+        // Read as written: from its first note to the note it lands on.
+        const written = choice.chosen.threes;
+        const read = found.find(({ phrase }) => phrase.slot.bars[0] === slot.bars[0]);
+        if (!read || !written) {
           fail("played and not read as a figure", where);
+        } else if (
+          read.threes.notes[0]!.tick !== written.from ||
+          read.threes.landing.tick !== written.lands
+        ) {
+          fail(
+            "read as another figure than the one written",
+            `${where}: read from ${read.threes.notes[0]!.tick} to ${read.threes.landing.tick}, written ${written.from} to ${written.lands}`,
+          );
+        }
+        // Struck as written: in the take, each group's first note the loudest of its group.
+        if (written) {
+          const figure = notesOf(take, "solo").filter(
+            (note) => note.tick >= written.from && note.tick < written.lands,
+          );
+          const group = threes!.group;
+          for (let g = 0; g + group <= figure.length; g += group) {
+            const [first, ...others] = figure.slice(g, g + group).map((note) => note.velocity);
+            if (others.some((other) => other >= first!)) {
+              fail(
+                "a group struck with its first note not the loudest",
+                `${where}: ${[first, ...others].join("/")}`,
+              );
+            }
+          }
+          // A landing that ends the phrase rests as the phrase was asked to: an answer on the
+          // style's settling tones, anything else on those it leaves open on.
+          const chosenNotes = choice.chosen.notes;
+          const landing = chosenNotes.find((note) => note.tick === written.lands);
+          if (landing && chosenNotes.at(-1) === landing) {
+            const endsOn = choice.role === "a" ? style.solo.settle : style.solo.hang;
+            const role = roleAt(landing);
+            if (role === undefined || !endsOn.includes(role)) {
+              fail(
+                "a landing that ends its phrase not on a tone it was asked to end on",
+                `${where}: ${role} for ${choice.role}`,
+              );
+            }
+          }
         }
         // Late, and at the busiest.
         if (2 * (slot.chorus * slot.count + slot.index) < slot.of * slot.count) {

@@ -9,6 +9,8 @@
 
 import { onPulse, pulseTicks } from "../../perform/meter.ts";
 import type { Rng } from "../../rng.ts";
+import type { ToneRole } from "../../theory/chord.ts";
+import { mod12 } from "../../theory/pitch.ts";
 import { RUN_STEP } from "./critique.ts";
 import { isChordTone } from "./harmony.ts";
 import type { Spot } from "./line.ts";
@@ -69,11 +71,26 @@ function opening(spot: Spot, from: number, way: 1 | -1): number | undefined {
   );
 }
 
-/** The next chord tone of a spot's chord from a pitch, one way: where a figure lands. */
-function nextTone(spot: Spot, from: number, way: 1 | -1): number | undefined {
+/**
+ * The next chord tone of a spot's chord from a pitch, one way: where a figure lands. Where the
+ * landing is the phrase's last note, one of the tones the phrase was asked to end on (`ending`):
+ * an answer comes to rest, a question is left open, as the phrase it was made from.
+ */
+function nextTone(
+  spot: Spot,
+  from: number,
+  way: 1 | -1,
+  ending: readonly ToneRole[] | undefined,
+): number | undefined {
   const ladder = spot.pool.ladder;
   const rungs = way > 0 ? ladder.filter((p) => p > from) : ladder.filter((p) => p < from).reverse();
-  return rungs.find((pitch) => isChordTone(spot.pool, pitch) && allowed(spot, pitch));
+  const role = (pitch: number) => spot.pool.tones.find((tone) => tone.pc === mod12(pitch))?.role;
+  return rungs.find(
+    (pitch) =>
+      isChordTone(spot.pool, pitch) &&
+      allowed(spot, pitch) &&
+      (ending === undefined || ending.includes(role(pitch)!)),
+  );
 }
 
 /**
@@ -149,6 +166,9 @@ export function threesOf(world: World, phrase: Phrase, rng: Rng): Phrase | null 
   // A length drawn from those the style allows, then each shorter one; the way drawn, then the
   // other; each group running against the way the figure goes first (3 2 1, 4 3 2: no note goes
   // back to the one two before it, SO-25), then with it (1 2 3, 2 3 4: the shape players run).
+  // Run with the way, every join of two groups is a four-note trill (2 3 | 2 3): that is the
+  // scale in threes itself, and it is kept, an exemption from SO-02's share of trills and from
+  // SO-25. Without it about half the figures would go (#2422: 21 of 43 left in its scan).
   const draw = rng.fork("threes");
   const drawn = fewest + draw.fork("length").int(most - fewest + 1);
   const ways: (1 | -1)[] = draw.fork("way").chance(0.5) ? [1, -1] : [-1, 1];
@@ -222,7 +242,7 @@ function figure(
     if (!turns) continue;
     // It lands further on than every note of it: on the chord tone after the furthest.
     const furthest = way > 0 ? Math.max(...pitches) : Math.min(...pitches);
-    const landed = nextTone(lands.spot, furthest, way);
+    const landed = nextTone(lands.spot, furthest, way, after ? undefined : phrase.ending);
     if (landed === undefined || !inside(landed)) continue;
     // Nothing struck twice running, and no move wider than a fifth: into it, inside it, into
     // its landing, and on to the note after, where that follows without a breath.

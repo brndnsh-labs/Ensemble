@@ -98,6 +98,12 @@ export interface Phrase {
   /** Where its figure in threes starts, and the tick of the note it lands on. */
   readonly threes?: { readonly from: number; readonly lands: number };
   /**
+   * The tones its last note was asked to rest on: the style's `settle` for an answer or a solo's
+   * last phrase, its `hang` for anything left open, the tune's home where the tune ends. A
+   * figure in threes that lands on the last note lands on one of these too.
+   */
+  readonly ending?: readonly ToneRole[];
+  /**
    * An idea said a beat away is played with the lengths its notes sounded where it was:
    * one for each note of `line`, in order.
    */
@@ -363,13 +369,14 @@ export function phrasesFor(
       }
     });
     if (led !== null && lines[0]?.spots[0]?.tick === slot.bars[0]!.start) given.set(0, led);
+    // The last note of the take rests, whatever the phrase was for, and comes home: a
+    // phrase may float on a colour (ST-neosoul-29), the tune ends on its root, 3rd or 5th.
+    const ending = final ? home(solo.settle) : ask.ending;
     const pitches = writeLine(world, lines, {
       low,
       high,
       contour: ask.contour,
-      // The last note of the take rests, whatever the phrase was for, and comes home: a
-      // phrase may float on a colour (ST-neosoul-29), the tune ends on its root, 3rd or 5th.
-      ending: final ? home(solo.settle) : ask.ending,
+      ending,
       final,
       from: memory.rest,
       notOn: memory.rest,
@@ -409,7 +416,7 @@ export function phrasesFor(
           ...(bends[i]! > 0 ? { bend: bends[i]! } : {}),
         }),
       );
-    return { kind, slot, bars: written, line, pickup: [], fresh, lyrical };
+    return { kind, slot, bars: written, line, pickup: [], fresh, lyrical, ending };
   };
 
   // An answer comes to rest, and so does the last phrase of a solo; anything else is

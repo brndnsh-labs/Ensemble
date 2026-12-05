@@ -457,7 +457,7 @@ export const bluesSolo: SoloStyle = {
   // groups of three over a bar to two, each group's first note struck louder. Offered at every
   // slot that may take one: where it goes is already rare (a phrase at the busiest level in the
   // solo's later half, a span of running eighths into a held note on a pulse, pitches that fit),
-  // and the critic keeps it in about one solo in thirty in rock and one in eighty in blues.
+  // and the critic keeps it in about one solo in thirty in rock and one in a hundred in blues.
   threes: { chance: 1, group: 3, bars: { shortest: 1, longest: 2 }, accent: 12 },
 
   habits: {

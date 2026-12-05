@@ -80,8 +80,8 @@ interface SoloNote {
   readonly lasts?: number;
   /** A note of a pickup into the phrase. */
   readonly lead: boolean;
-  /** The first note of a group of a figure in threes: struck, never slurred to. */
-  readonly accent?: boolean;
+  /** The first note of a group of a figure in threes, and how much louder it is struck than the rest of its group: struck, never slurred to. */
+  readonly accent?: number;
 }
 
 /** A soloist's note as the band is given it. */
@@ -307,6 +307,7 @@ export function soloPart(
         earlier,
         ...(phrase.inPlace && { moved: true }),
         ...(plain && { heardAs: heardOf(realise(world, plain, accent, from)) }),
+        ...(phrase.threes && { threes: phrase.threes }),
         world,
       };
     });
@@ -637,7 +638,13 @@ function soundsFor(world: World, bar: PlanBar, tick: number, duration: number): 
 /** A written note as it will sound once the band's swing has bent it. */
 function sounding(world: World, note: SoloNote): Sounding {
   const length = soundsFor(world, note.bar, note.tick, note.duration);
-  return { bar: note.bar, tick: note.tick, ends: note.tick + length, pitch: note.pitch };
+  return {
+    bar: note.bar,
+    tick: note.tick,
+    ends: note.tick + length,
+    pitch: note.pitch,
+    velocity: note.velocity,
+  };
 }
 
 /**
@@ -937,11 +944,37 @@ function realiseBreathing(
         lasts: value,
         ends,
         lead: lead === true,
-        ...(stress ? { accent: true } : {}),
+        ...(stress ? { accent: stress } : {}),
       },
     ];
   });
-  return { notes, reach, blown };
+  return { notes: grouped(notes, solo.threes?.group ?? 0, touch), reach, blown };
+}
+
+/**
+ * A figure in threes' groups as struck: each group's first note `accent` louder than the
+ * loudest of the rest of its group (the line's own levels, the pitch's and the off-beat's, may
+ * put a later note above it), within the touch's ceiling, the rest let down where the ceiling
+ * leaves no room. Played at any energy, with the player's own touch, it stays the loudest.
+ */
+function grouped(notes: SoloNote[], group: number, touch: World["solo"]["touch"]): SoloNote[] {
+  if (group === 0 || !notes.some((note) => note.accent !== undefined)) return notes;
+  const out = [...notes];
+  for (let i = 0; i < out.length; i++) {
+    const first = out[i]!;
+    if (first.accent === undefined) continue;
+    const rest = out.slice(i + 1, i + group);
+    const stress = first.accent;
+    const top = Math.min(
+      touch.ceiling,
+      Math.max(first.velocity, ...rest.map((note) => note.velocity + stress)),
+    );
+    out[i] = { ...first, velocity: top };
+    rest.forEach((note, k) => {
+      out[i + 1 + k] = { ...note, velocity: Math.min(note.velocity, top - stress) };
+    });
+  }
+  return out;
 }
 
 /**

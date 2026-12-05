@@ -24,6 +24,8 @@ export interface Sounding {
   readonly tick: number;
   readonly ends: number;
   readonly pitch: number;
+  /** How hard it is struck, where that is known: a figure in threes' groups are heard by it. */
+  readonly velocity?: number;
 }
 
 /** A phrase as it was heard: its slot and its notes, a pickup into it included. */
@@ -65,6 +67,8 @@ export interface SoloCandidate extends Heard {
    * its unchanged twin (`lost-the-thread`); every other feature hears the phrase itself.
    */
   readonly heardAs?: Heard;
+  /** Where its figure in threes starts and the tick it lands on, for a report: no feature reads it. */
+  readonly threes?: { readonly from: number; readonly lands: number };
   readonly world: World;
 }
 
@@ -212,7 +216,8 @@ export const RUN_STEP = 4;
  * none is read in threes): three groups or more of the same number of notes, every note struck
  * the same distance after the last, a distance inside the pulse whose groups fall across it;
  * every move inside a group one way by a step of a run (a major third at most), the same way in
- * every group, and the line turning at each group's first note, each further on than the last;
+ * every group, and the line turning at each group's first note, each further on than the last
+ * and struck louder than the rest of its group (where how hard is known);
  * then the note it lands on, on a pulse, further on than every note of it. Each figure is read once, as long as it runs.
  */
 export function threesIn(world: World, notes: readonly Sounding[]): Threes[] {
@@ -248,7 +253,11 @@ export function threesIn(world: World, notes: readonly Sounding[]): Threes[] {
       const on = last ? Math.sign(these[0]!.pitch - last.pitch) : 0;
       const turns = !last || Math.sign(these[0]!.pitch - notes[g - 1]!.pitch) === -inner;
       const further = !last || (on !== 0 && (outer === 0 || on === outer));
-      if (!oneWay || !turns || !further) break;
+      // Its first note the loudest of the group: the accent is what makes it a group.
+      const loudest = these
+        .slice(1)
+        .every((note) => (these[0]!.velocity ?? 1) > (note.velocity ?? 0));
+      if (!oneWay || !turns || !further || !loudest) break;
       if (last) outer = on;
       groups++;
     }

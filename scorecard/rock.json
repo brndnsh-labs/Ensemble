@@ -211,7 +211,7 @@
   },
   "chords.lowest-note": {
     "takes": 200,
-    "mean": 58.533,
+    "mean": 58.5331,
     "p10": 56.213,
     "p90": 60.9088,
     "inTarget": 1
@@ -330,7 +330,7 @@
   },
   "chords.struck-with-the-soloist": {
     "takes": 48,
-    "mean": 0.5417,
+    "mean": 0.5416,
     "p10": 0.4963,
     "p90": 0.6023,
     "inTarget": null
@@ -421,7 +421,7 @@
   },
   "solo.phrase-same-as-last": {
     "takes": 48,
-    "mean": 0.1304,
+    "mean": 0.1298,
     "p10": 0,
     "p90": 0.2727,
     "inTarget": 0.9792
@@ -456,7 +456,7 @@
   },
   "solo.bars-that-rhyme": {
     "takes": 63,
-    "mean": 0.8522,
+    "mean": 0.8521,
     "p10": 0.6897,
     "p90": 1,
     "inTarget": 1
@@ -505,21 +505,21 @@
   },
   "solo.notes-per-second-last": {
     "takes": 52,
-    "mean": 2.5638,
+    "mean": 2.564,
     "p10": 1.8562,
     "p90": 3.2083,
     "inTarget": null
   },
   "solo.builds": {
     "takes": 52,
-    "mean": 1.7144,
+    "mean": 1.7145,
     "p10": 1.1985,
     "p90": 2.2609,
     "inTarget": 0.6154
   },
   "solo.rises": {
     "takes": 52,
-    "mean": 3.8805,
+    "mean": 3.8812,
     "p10": 2.4773,
     "p90": 5.1368,
     "inTarget": 0.9423
@@ -567,8 +567,8 @@
     "inTarget": 1
   },
   "solo.leaps-resolved": {
-    "takes": 23,
-    "mean": 0.3478,
+    "takes": 22,
+    "mean": 0.3182,
     "p10": 0,
     "p90": 1,
     "inTarget": null
@@ -596,7 +596,7 @@
   },
   "solo.chromatic-approaches": {
     "takes": 55,
-    "mean": 0.0814,
+    "mean": 0.0818,
     "p10": 0,
     "p90": 0.1875,
     "inTarget": 0.9273
@@ -610,7 +610,7 @@
   },
   "solo.bends": {
     "takes": 64,
-    "mean": 0.1133,
+    "mean": 0.1131,
     "p10": 0.0469,
     "p90": 0.1875,
     "inTarget": 1
@@ -631,7 +631,7 @@
   },
   "solo.cost": {
     "takes": 64,
-    "mean": 2.2029,
+    "mean": 2.2031,
     "p10": 1.8952,
     "p90": 2.6745,
     "inTarget": 0.8125
@@ -701,7 +701,7 @@
   },
   "solo.top-five-bar-rhythms": {
     "takes": 64,
-    "mean": 0.7339,
+    "mean": 0.7338,
     "p10": 0.6136,
     "p90": 0.8571,
     "inTarget": null
