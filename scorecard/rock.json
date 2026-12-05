@@ -304,7 +304,7 @@
     "takes": 48,
     "mean": 0.0172,
     "p10": 0.0051,
-    "p90": 0.0312,
+    "p90": 0.0313,
     "inTarget": null
   },
   "chords.over-the-line": {
@@ -388,7 +388,7 @@
     "takes": 64,
     "mean": 0.8493,
     "p10": 0.7838,
-    "p90": 0.9062,
+    "p90": 0.9063,
     "inTarget": null
   },
   "solo.held-across-beats-avoid-notes": {
@@ -464,7 +464,7 @@
   "solo.empty-bars": {
     "takes": 64,
     "mean": 0.1189,
-    "p10": 0.0312,
+    "p10": 0.0313,
     "p90": 0.2031,
     "inTarget": 0.8281
   },
@@ -506,7 +506,7 @@
   "solo.notes-per-second-last": {
     "takes": 52,
     "mean": 2.564,
-    "p10": 1.8562,
+    "p10": 1.8563,
     "p90": 3.2083,
     "inTarget": null
   },
@@ -540,10 +540,10 @@
   },
   "solo.high-points-deserved": {
     "takes": 64,
-    "mean": 0.8415,
+    "mean": 0.841,
     "p10": 0.6667,
     "p90": 1,
-    "inTarget": 0.9688
+    "inTarget": 0.9531
   },
   "solo.range": {
     "takes": 64,
