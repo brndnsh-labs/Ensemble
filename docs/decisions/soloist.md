@@ -969,3 +969,10 @@ Step 1 counted it; this gives a style the word. **The concept, as data**: `line.
 ## rock's seven lines, accepted after his pass on the restatements (2026-12-05, #2419)
 
 #2419 left seven of rock's baseline lines at `main`'s figures: each had lost in-target share inside tolerance, and accepting a drop is Brandon's. He has passed the page by ear (his words are in the entry after this one), so the baseline now holds what the band he heard measures: `solo.beats-on-chord-tones` in target 100% → 96.9%, `phrase-ends-on-chord-tones` 93.8% → 92.2%, `phrases-related` 95.8% → 93.8% (mean 69.2% → 66.4%), `empty-bars` 84.4% → 82.8%, `trills` 98.4% → 96.9%, `shakes` 87.5% → 85.9%, `cost` 82.8% → 79.7% (mean 2.13 → 2.21). Written by `score --update` into a scratch file; the file differs from `main`'s in those seven lines and no other.
+
+## his ear on the restatements and the horn's breath (2026-12-05, #2419, #2425)
+
+Brandon, of both pages at once: "Restatements and horn breath sound good". Passed.
+
+- **#2419** (`out/solo-varied/`: ten pairs in the blues and rock, `main` beside the build, the phrase restated and the one that says it again with one thing changed). He named no clip and answered neither question in its own words (is the second phrase still the first said again; does the change sit well where it falls). Blues and rock keep `habits.vary` as built; rock keeps its `rhythm-as-before` weight of 0.2, and its seven baseline lines were accepted before this was written (763a7269). #2421 (the same device for jazz and the rest) is unblocked.
+- **#2425** (`out/horn-breath/`: four pairs, the alto at 50). He named no clip and did not speak of the second question (a note given up shaken mid-phrase, before the phrase's own shaken last note): it stands as built. No baseline holds a take the change reaches, so the pass vouches for no measure.
