@@ -514,9 +514,12 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
 }
 
 /* A style's name on the way back is its bill, small. The bill is 28 px tall and is
-   pressed over a fingertip's height. */
+   pressed over a fingertip's height. Where the row is short of room the bill gives way,
+   not the words after it: its name is cut short. */
 .crumb.style {
   position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
   height: 28px;
   min-height: 0;
   margin-left: 0;
@@ -527,6 +530,39 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
   line-height: 1;
   text-decoration: none;
   --focus: var(--ink);
+}
+
+.crumb.style span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone, Neck makes the chart's row too short for the whole bill beside the word
+   Home: the way home is its arrow alone, still named Home to a screen reader and a
+   fingertip wide, and the bill stands whole after it. 409 px: the widest bill is cut up
+   to 403 px wide without this. */
+@media (max-width: 409px) {
+  .bar-top:has(.neck-switch) .crumb.to-home {
+    min-width: 44px;
+  }
+
+  .bar-top:has(.neck-switch) .crumb.to-home span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bar-top:has(.neck-switch) .crumb-sep {
+    display: none;
+  }
+
+  .bar-top:has(.neck-switch) .crumb.style {
+    margin-left: 4px;
+  }
 }
 
 .crumb.style::after {
