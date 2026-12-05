@@ -440,6 +440,8 @@ export const acousticSolo: SoloStyle = {
     // phrase in eight hundred is moved, since a sung line mostly breathes before the barline
     // and its moved notes must keep the idea's lengths. Not the opening idea brought back (`b`).
     displace: { chance: 0.2, early: 0.4, roles: ["r", "v"], holds: true },
+    // A restatement with one thing changed: not played. A push and a split would be an eighth.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 2 },
     // No whole-step bends and no scoops (ST-acoustic-28); the acoustic guitars' hands do not bend,
     // and on an instrument that can the line is still sung, not bent.
     bend: { third: 0, rootOrFifth: 0, around: 0, elsewhere: 0 },

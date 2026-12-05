@@ -3,13 +3,14 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { PlanBar, Seat, Take, TakeOptions } from "@ensemble/engine";
+import type { PlanBar, Seat, SoloChoice, Take, TakeOptions, WrittenNote } from "@ensemble/engine";
 import {
   burstPhrases,
   chordFamily,
   chordScale,
   chordTones,
   contextOf,
+  createRng,
   displacedPhrases,
   isCompound,
   MEASURES,
@@ -23,6 +24,7 @@ import {
   pulseTicks,
   render,
   SOLO_INSTRUMENTS,
+  soloPart,
   soloRoles,
   swing,
   tierOf,
@@ -1193,6 +1195,252 @@ test("an idea comes back a beat early or late: in the styles that do it most som
         "some displaced",
         `${style.id}: ${moved} of ${phrases} (${((100 * moved) / phrases).toFixed(1)}%), under ${100 * floor}%`,
       );
+    }
+  }
+  const said = [...failures].map(
+    ([clause, wheres]) => `${clause}: ${wheres.length}, e.g. ${wheres.slice(0, 2).join("; ")}`,
+  );
+  assert.equal(said.length, 0, said.join("\n"));
+});
+
+/**
+ * The least count of restatements played with one thing changed, on six seeds, over a style's
+ * own takes with the soloist and the charts written to stress it, in the styles that change one
+ * (#2419): about half what they play (blues 22 on two seeds and 49 on six, rock 38 and 127).
+ */
+const VARIED: Readonly<Record<string, number>> = {
+  blues: 24,
+  rock: 63,
+};
+
+/** What a changed restatement's name says of the change, for each kind (`habits.vary`). */
+const CHANGED = { leave: ", a note left out", push: ", pushed", add: ", a note added" } as const;
+type ChangeKind = keyof typeof CHANGED;
+const changeOf = (kind: string): ChangeKind | undefined =>
+  (Object.keys(CHANGED) as ChangeKind[]).find((one) => kind.includes(CHANGED[one]));
+
+/**
+ * The soloist of a take played again with each phrase's choice told (`soloPart`'s report): the
+ * phrases it was offered and the one it played. The same seed's stream, the band's bass as heard.
+ */
+function choicesOf(take: Take, style: Jam["style"], seed: number | string): SoloChoice[] | null {
+  const bars: WrittenNote[][] = take.plan.bars.map(() => []);
+  for (const note of notesOf(take, "bass")) {
+    const bar = barAt(take.plan.bars, note.tick)!;
+    bars[bar.index]!.push({ ...note, bar: bar.index });
+  }
+  const choices: SoloChoice[] = [];
+  const replayed = soloPart(
+    { plan: take.plan, style, rng: createRng(seed).fork("seat", "solo"), heard: { bass: bars } },
+    undefined,
+    (choice) => choices.push(choice),
+  );
+  // Only a replay that plays what the take played says what the take chose.
+  const again = new Set(replayed.map((note) => `${note.tick}:${note.pitch}`));
+  const played = notesOf(take, "solo").every((note) => again.has(`${note.tick}:${note.pitch}`));
+  return played ? choices : null;
+}
+
+test("a restatement changes one thing at most: where an idea said again is played with a figure changed, the phrase it was made from was offered beside it, and each of its bars is that phrase's bar or that bar changed alike at one place, by one of the kinds its style plays (a note left out, one pushed early by the style's step onto the off-beat, one added off the beat in a held note, walking into the note after it from within a third), every note it keeps at the pitch it had, nothing it strikes or holds longer a rub held, and a note left out on a pulse leaving a tone of the chord over it; never at the phrase's first or last note, a downbeat, or where a chord arrives, and never with more empty bars; never in a solo's first or last phrase, the climb, or where the tune ends, nor straight after a phrase that was itself changed; not also moved a beat or doubled; none in a style that does not ask, some in the blues and rock; and a step of a sixteenth is never asked under a swung eighth", () => {
+  const failures = new Map<string, string[]>();
+  const fail = (clause: string, where: string) =>
+    failures.set(clause, [...(failures.get(clause) ?? []), where]);
+  for (const style of STYLES) {
+    const { vary } = style.solo.habits;
+    const { swing: swung } = style.feel;
+    if (vary.by === 1 && swung.unit === "eighth" && swung.amount > 0) {
+      fail("a sixteenth's step under a swung eighth", style.id);
+    }
+    const asks = vary.chance > 0;
+    const step = (vary.by * PPQ) / 4;
+    // A style that does not ask is read on a few of its takes; one that does, on its own
+    // charts and the charts written to stress it (chords an eighth long, rests inside bars).
+    const jams = soloTakes().filter((jam) => jam.style === style);
+    const read = asks
+      ? jams.filter(
+          ({ chart }) =>
+            chart.file.startsWith(`${style.id}-`) ||
+            !LIBRARY.some(({ file }) => file === chart.file),
+        )
+      : jams.slice(0, 4);
+    let changed = 0;
+    for (const { chart, options, take } of read) {
+      // The soloist on the instrument the take asked for, as the take played it.
+      const played = options.soloInstrument
+        ? { ...style, solo: { ...style.solo, instrument: options.soloInstrument } }
+        : style;
+      const choices = choicesOf(take, played, options.seed ?? 0);
+      const where = `${style.id}, ${chart.file} ${JSON.stringify(options)}`;
+      if (!choices) {
+        fail("the soloist played again is not the take", where);
+        continue;
+      }
+      const arrives = new Set(harmonyOf(take).map((arrival) => arrival.tick));
+      // The chord's tones where a tick falls, as pitch classes: a note struck within an eighth
+      // before a change and held over it is the new chord's (X-B-07).
+      const tonesAt = (tick: number, ends = tick) => {
+        const harmony = harmonyOf(take);
+        const at = harmony.findLastIndex((arrival) => arrival.tick <= tick);
+        const next = harmony[at + 1];
+        const leans = next && next.tick - tick <= PPQ / 2 && ends > next.tick;
+        const chord = (leans ? next : harmony[at])?.chord;
+        if (!chord) return null;
+        const root = pitchClass(chord.root);
+        return chordTones(chord.quality).map((tone) => (root + tone.interval) % 12);
+      };
+      // A half step from a chord tone, and not one (X-B-08).
+      const rub = (tick: number, ends: number, pitch: number) => {
+        const tones = tonesAt(tick, ends);
+        const pc = pitch % 12;
+        return (
+          tones !== null &&
+          !tones.includes(pc) &&
+          (tones.includes((pc + 1) % 12) || tones.includes((pc + 11) % 12))
+        );
+      };
+      let before: SoloChoice | undefined;
+      for (const choice of choices) {
+        const { slot, chosen, candidates } = choice;
+        const at = `${where}, bar ${slot.bars[0]!.index + 1}`;
+        const after = before?.slot.solo === slot.solo ? before : undefined;
+        before = choice;
+        if (!asks && candidates.some(({ candidate }) => changeOf(candidate.kind))) {
+          fail("offered in a style that does not ask", at);
+        }
+        if (changeOf(chosen.kind)) changed++;
+        // Every phrase offered changed, played or not: the critic's choice is not the guard.
+        for (const { candidate } of candidates) {
+          const kind = changeOf(candidate.kind);
+          if (!kind) continue;
+          const what = `${at}, ${candidate.kind}`;
+          if (!asks || vary.kinds[kind] <= 0) fail("a kind the style does not play", what);
+          if (slot.first || slot.last || slot.peak || slot.bars.at(-1)!.ending !== null) {
+            fail("in a solo's first or last phrase, the climb, or where the tune ends", what);
+          }
+          if (after && changeOf(after.chosen.kind)) fail("straight after a changed phrase", what);
+          if (/, a beat (early|late)/.test(candidate.kind) || candidate.run) {
+            fail("moved or doubled too", what);
+          }
+          // The idea as it was, found by its notes: a phrase the same note for note as another
+          // is offered once, under the other's name.
+          const said = (notes: readonly { tick: number; pitch: number }[]) =>
+            notes.map((note) => `${note.tick}:${note.pitch}`).join(" ");
+          const unchanged = candidate.heardAs && said(candidate.heardAs.notes);
+          const plain = candidates.find(
+            (one) => !changeOf(one.candidate.kind) && said(one.candidate.notes) === unchanged,
+          )?.candidate;
+          if (!plain) {
+            fail("the phrase it was made from not offered", what);
+            continue;
+          }
+          // Each bar's onsets in it, the phrase's own (not a pickup into it).
+          const opens = slot.bars[0]!.start;
+          const onsets = (notes: readonly { tick: number }[], bar: PlanBar) =>
+            new Set(
+              notes
+                .filter(
+                  (note) =>
+                    note.tick >= Math.max(opens, bar.start) && note.tick < bar.start + bar.ticks,
+                )
+                .map((note) => note.tick - bar.start),
+            );
+          const [was, now] = [
+            plain.notes.filter((n) => n.tick >= opens),
+            candidate.notes.filter((n) => n.tick >= opens),
+          ];
+          const ends = [was[0]?.tick, now[0]?.tick, was.at(-1)?.tick, now.at(-1)?.tick];
+          const places = new Set<number>();
+          let empty = 0;
+          for (const bar of slot.bars) {
+            const [a, b] = [onsets(was, bar), onsets(now, bar)];
+            empty += (b.size === 0 ? 1 : 0) - (a.size === 0 ? 1 : 0);
+            const added = [...b].filter((tick) => !a.has(tick));
+            const gone = [...a].filter((tick) => !b.has(tick));
+            // Every note it keeps has the pitch it had: struck where it was, or pushed.
+            const pitchAt = (notes: typeof was, tick: number) =>
+              notes.find((note) => note.tick === bar.start + tick)?.pitch;
+            const kept = [...a].filter((tick) => b.has(tick)).map((tick) => [tick, tick]);
+            if (gone.length === 1 && added.length === 1) kept.push([gone[0]!, added[0]!]);
+            for (const [then, there] of kept) {
+              if (pitchAt(was, then!) !== pitchAt(now, there!)) {
+                fail(
+                  "a note kept with another pitch",
+                  `${what}, bar ${bar.index + 1} at ${there}: ${pitchAt(was, then!)} to ${pitchAt(now, there!)}`,
+                );
+              }
+            }
+            if (added.length === 0 && gone.length === 0) continue;
+            const made =
+              gone.length === 1 && added.length === 0
+                ? { kind: "leave", place: gone[0]!, struck: [] as number[] }
+                : gone.length === 0 && added.length === 1
+                  ? { kind: "add", place: added[0]!, struck: [added[0]!] }
+                  : gone.length === 1 && added.length === 1 && added[0] === gone[0]! - step
+                    ? { kind: "push", place: gone[0]!, struck: [added[0]!] }
+                    : null;
+            if (!made || made.kind !== kind) {
+              fail(
+                "a bar changed more than once, or not as its kind",
+                `${what}, bar ${bar.index + 1}: ${gone} out, ${added} in`,
+              );
+              continue;
+            }
+            places.add(made.place);
+            // A note on a pulse left out: what sounds over the pulse then is a tone of its chord.
+            if (kind === "leave" && onPulse(bar.meter, made.place)) {
+              const pulse = bar.start + made.place;
+              const over = now.find((note) => note.tick < pulse && note.ends > pulse);
+              const tones = tonesAt(pulse);
+              if (over && tones && !tones.includes(over.pitch % 12)) {
+                fail(
+                  "a note left out on a pulse leaves a note not of the chord over it",
+                  `${what}, bar ${bar.index + 1}: ${over.pitch}`,
+                );
+              }
+            }
+            // A note added walks into the next: within a third of it, no leap.
+            if (kind === "add") {
+              const at = now.findIndex((note) => note.tick === bar.start + made.place);
+              const [added, next] = [now[at], now[at + 1]];
+              if (!added || !next || Math.abs(added.pitch - next.pitch) > 4) {
+                fail(
+                  "a note added more than a third from the note it leads to",
+                  `${what}, bar ${bar.index + 1}: ${added?.pitch} to ${next?.pitch}`,
+                );
+              }
+            }
+            const ticks = [made.place, ...made.struck].map((tick) => bar.start + tick);
+            const onBeat = onPulse(bar.meter, made.place);
+            if (
+              made.place === 0 ||
+              (kind === "push" && !onBeat) ||
+              (kind === "add" && onBeat) ||
+              ticks.some((tick) => arrives.has(tick) || ends.includes(tick))
+            ) {
+              fail(
+                "at the first or last note, a downbeat, off its pulse, or where a chord arrives",
+                `${what}, bar ${bar.index + 1} at ${made.place}`,
+              );
+            }
+          }
+          if (places.size !== 1) fail("not one figure changed alike", `${what}: ${places.size}`);
+          // Nothing it strikes anew or holds longer rubs held, unless the idea held that pitch
+          // there as long. Held as the wrong-note property reads it, a dotted eighth sounding: a
+          // swung eighth on the beat sounds longer than an eighth and is not held.
+          for (const note of now) {
+            const length = note.ends - note.tick;
+            if (length < PPQ * 0.75 || !rub(note.tick, note.ends, note.pitch)) continue;
+            const then = was.find((other) => other.tick === note.tick);
+            if (then?.pitch === note.pitch && then.ends - then.tick >= length) continue;
+            fail("a rub the change made, held", `${what}: ${note.pitch} at ${note.tick}`);
+          }
+          if (empty > 0) fail("more empty bars", what);
+        }
+      }
+    }
+    const floor = VARIED[style.id];
+    if (floor !== undefined && changed < Math.max(1, enough(floor))) {
+      fail("some changed", `${style.id}: ${changed}`);
     }
   }
   const said = [...failures].map(

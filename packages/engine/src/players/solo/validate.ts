@@ -271,6 +271,21 @@ export function validateSoloStyle(solo: SoloStyle): string[] {
   for (const role of displace.roles ?? []) {
     say(ROLES.includes(role), `habits, displace: "${role}" is not a letter of a form.`);
   }
+  const { vary } = solo.habits;
+  chance(vary.chance, "habits, vary");
+  const kinds = Object.values(vary.kinds);
+  say(
+    kinds.every((weight) => weight >= 0) &&
+      (vary.chance <= 0 || kinds.some((weight) => weight > 0)),
+    "habits, vary: each kind of change has a weight of none or more, and one has some where the chance is not none.",
+  );
+  say(
+    vary.by === 1 || vary.by === 2,
+    "habits, vary: a push and a split are a sixteenth or an eighth.",
+  );
+  for (const role of vary.roles ?? []) {
+    say(ROLES.includes(role), `habits, vary: "${role}" is not a letter of a form.`);
+  }
   const double = solo.doubleTime;
   say(
     Number.isInteger(double.perPulse) && double.perPulse >= 2 && double.perPulse % 2 === 0,

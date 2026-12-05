@@ -153,6 +153,9 @@ export const rockCritic: CriticStyle = {
       "rests-where-the-last-did": 0.5,
       "runs-on": 0.3,
       "bars-in-a-row": 0.75,
+      // A phrase's rhythm said again bar for bar, unchanged (#2419): light, so that a lick said with
+      // one thing changed wins where it is as good, and new statements do not win for it.
+      "rhythm-as-before": 0.2,
       "changes-down-the-list": 0.5,
       "beats-off-the-chord": 1,
     },

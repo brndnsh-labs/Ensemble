@@ -441,6 +441,8 @@ export const funkSolo: SoloStyle = {
     // early would cross the barline, a pickup's ground. Not the opening riff brought back (`b`).
     // Nothing is held over the barline (ST-funk-33), a moved riff no more than any other.
     displace: { chance: 0.25, early: 0.5, roles: ["r", "v"], holds: false },
+    // A restatement with one thing changed: not played. A push and a split would be a sixteenth, its running note.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 1 },
     // No bends (ST-funk-32); a guitar shakes a note held a dotted half or longer (SO-52).
     bend: { third: 0, rootOrFifth: 0, around: 0, elsewhere: 0 },
     // No slide: the notes give funk none, as they give it no bend (ST-funk-32).

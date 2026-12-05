@@ -251,9 +251,16 @@ export function soloPart(
     });
     const phrases = offered.filter((_, i) => keeps[i]);
     const notes = realised.filter((_, i) => keeps[i]);
-    const candidates = phrases.map((phrase, i): SoloCandidate => {
-      const heard = [...leading, ...notes[i]!].map((note) => sounding(world, note));
+    /** A phrase's notes as heard, the pass before's pickup into it included. */
+    const heardOf = (played: readonly SoloNote[]) => {
+      const heard = [...leading, ...played].map((note) => sounding(world, note));
       const run = runOf(world, heard);
+      return { slot, notes: heard, ...(run && { run }) };
+    };
+    const candidates = phrases.map((phrase, i): SoloCandidate => {
+      const { notes: heard, run } = heardOf(notes[i]!);
+      // A changed restatement is heard against the thread as the idea unchanged.
+      const plain = phrase.unchanged;
       return {
         kind: phrase.kind,
         slot,
@@ -261,6 +268,7 @@ export function soloPart(
         ...(run && { run }),
         earlier,
         ...(phrase.inPlace && { moved: true }),
+        ...(plain && { heardAs: heardOf(realise(world, plain, accent, from)) }),
         world,
       };
     });
@@ -322,8 +330,9 @@ export function soloPart(
     // what was played where the form asked for one stated, changed, set apart or brought
     // back. Said again or answered, the idea stays what it was.
     const stated = memory.motif === null || phrase.fresh || "svcb".includes(role);
-    // A phrase with a run in double time is remembered as the line it doubles.
-    const kept = phrase.plain ?? phrase;
+    // A phrase with a run in double time is remembered as the line it doubles; one said with
+    // a figure changed, as the idea unchanged, so that changes do not drift.
+    const kept = phrase.plain ?? phrase.unchanged ?? phrase;
     earlier = [...earlier, candidates[at]!];
     memory = {
       // The climb to the top note is a use of the idea, not a new one. An idea said a beat
@@ -335,6 +344,7 @@ export function soloPart(
       highest: Math.max(memory.highest, ...played.map((note) => note.pitch)),
       restEnds: last ? last.tick + last.duration : memory.restEnds,
       endedEmpty: phrase.bars.at(-1)?.part === "R",
+      varied: phrase.unchanged !== undefined,
     };
   });
   // An open jam's next pass is not played, but a pickup into it is the last pass's to play:
@@ -542,6 +552,7 @@ const NOTHING: Memory = {
   highest: 0,
   restEnds: 0,
   endedEmpty: false,
+  varied: false,
 };
 
 /** The ticks a written note sounds for once the band's swing has bent it. */

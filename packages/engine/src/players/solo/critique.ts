@@ -58,6 +58,13 @@ export interface SoloCandidate extends Heard {
   readonly earlier: readonly Heard[];
   /** It says an idea a pulse early or late, and is matched to what came before as that. */
   readonly moved?: boolean;
+  /**
+   * It says an idea again with one figure changed (`habits.vary`), and this is the idea as it
+   * was, said here unchanged: what it is heard against the thread as. A changed restatement
+   * is the same idea said again, so the question "does this come from earlier" is asked of
+   * its unchanged twin (`lost-the-thread`); every other feature hears the phrase itself.
+   */
+  readonly heardAs?: Heard;
   readonly world: World;
 }
 
@@ -524,7 +531,7 @@ export const SOLO_FEATURES: readonly Feature<SoloCandidate>[] = [
     id: "lost-the-thread",
     says: "How little of the phrase comes from anything played earlier in the solo: a new idea every time is wandering. The top of a chorus is where a new idea may start, so there it counts half.",
     of: (candidate) =>
-      (1 - (closest(candidate, candidate.earlier, candidate.moved) ?? 1)) *
+      (1 - (closest(candidate.heardAs ?? candidate, candidate.earlier, candidate.moved) ?? 1)) *
       (candidate.slot.index === 0 ? 0.5 : 1),
   },
   {
@@ -628,6 +635,41 @@ export const SOLO_FEATURES: readonly Feature<SoloCandidate>[] = [
       if (bars.length < 2) return 0;
       const alone = bars.filter((bar, i) => !bars.some((other, j) => j !== i && other === bar));
       return alone.length / bars.length;
+    },
+  },
+  {
+    id: "rhythm-as-before",
+    says: "The share of the phrase's sounded bars whose notes are struck exactly where the same bar of the phrase before struck its own: the rhythm said again bar for bar, unchanged. None with no phrase before, or one of another length; a bar a run in double time goes through is left out.",
+    of: (candidate) => {
+      const before = candidate.earlier.at(-1);
+      const { bars } = candidate.slot;
+      if (!before || before.slot.bars.length !== bars.length) return 0;
+      const onsets = (heard: Heard): Map<number, string> => {
+        const struck = new Map<number, number[]>();
+        for (const note of body(heard)) {
+          struck.set(note.bar.index, [
+            ...(struck.get(note.bar.index) ?? []),
+            note.tick - note.bar.start,
+          ]);
+        }
+        return new Map([...struck].map(([bar, ticks]) => [bar, ticks.join(" ")]));
+      };
+      const [here, there] = [onsets(candidate), onsets(before)];
+      let sounded = 0;
+      let same = 0;
+      bars.forEach((bar, k) => {
+        const other = before.slot.bars[k]!;
+        const rhythm = here.get(bar.index);
+        if (rhythm === undefined || candidate.run?.bars.has(bar.index)) return;
+        if (before.run?.bars.has(other.index)) return;
+        sounded++;
+        const alike =
+          bar.ticks === other.ticks &&
+          bar.meter.beats === other.meter.beats &&
+          bar.meter.unit === other.meter.unit;
+        if (alike && there.get(other.index) === rhythm) same++;
+      });
+      return sounded === 0 ? 0 : same / sounded;
     },
   },
   {

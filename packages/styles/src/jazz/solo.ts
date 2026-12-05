@@ -628,6 +628,8 @@ export const jazzSolo: SoloStyle = {
     // (Held so only where main's rules would not move the idea: the ideas they move are
     // played as they were.)
     displace: { chance: 0.6, early: 0.5, roles: ["r", "v"], holds: true },
+    // A restatement with one thing changed: not played. A push and a split would be an eighth.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 2 },
     // No bends (ST-jazz-37); a guitar shakes a note held a half note or longer (SO-52).
     bend: { third: 0, rootOrFifth: 0, around: 0, elsewhere: 0 },
     // No slide: the notes give jazz none, as they give it no bend (ST-jazz-37).

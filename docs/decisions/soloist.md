@@ -761,3 +761,103 @@ Brandon wants the soloist's rhythm "more interesting (without becoming chaotic)"
 
   They differ from the survey's by the takes and by how they are put together: the survey pooled every case of the four-pass jam; the card is the mean of the takes, and half its takes are the three-minute jam, whose second solo is a single chorus (more of its sounded bars in its five commonest rhythms: blues 88.9% here against 85.6%). Rock's and country's repeats read lowest on both (rock 35.6% here, pooled 38.7%, 41.0% in the survey).
 - **Nothing is changed or judged by them.** No player and no style changed; no golden and no other figure of any baseline moved. The six lines were written into the nine baselines alone by a one-off script, in the card's place and the form `--update` writes, each baseline checked without them against the one in git, since the current scorecard sits off the stored figures elsewhere (#2398). Whether the soloist's rhythm should change is the next step of the milestone, and his ear's.
+
+## an idea said again with one thing changed (2026-12-05, #2419)
+
+The card #2417 added showed it: half of a blues solo's bars (50.5%) and a third of rock's (35.6%) strike exactly where the same bar of the phrase before struck, and only 6.8% and 14.7% differ by one onset. A restatement was said again exactly or not at all. A player restates with one thing changed: a note added, one left out, one pushed early.
+
+- **The device** (`habits.vary`, data in every style; on in the blues and rock only): where the form asks for an idea said again whole (`again`, an answer's or a tail's ending, a turned idea), the phrase is drawn, by its place, to be offered a twin with one figure changed, beside the idea as it was. The critic judges both. The change is one of three kinds, weighted by the style:
+  - `leave`: a note between two others left out. The note before holds through where it ran into it, never over a change of chord. The two notes now side by side are a step to a major third apart as written. A note on a pulse is left out only where the note held through it is a tone of the chord at the pulse (SO-03, SO-25); where the note before stops and a rest is left, the rule does not apply. The finding (Brandon's coordinator, from the ear review): of the leaves of a note on a pulse played, 5 of 21 in the blues and 14 of 36 in rock left a note not of the chord sounding over the pulse, as in `rock-riff-d --minutes 3 --solo --seed 15`, bar 37.
+  - `push`: a note on a pulse struck `by` sixteenths early, onto the off-beat.
+  - `add`: a note held twice `by` or more split off the pulse, only where the note goes on to another of the phrase (in its bar, or the next bar with nothing tied over). The note added is given its pitch: the step of the scale beside the note it leads to, on the split note's side (`climb` on the pool, as the line writer steps). Where the split note is already a step of the scale from that note, it is the split note struck again, a rearticulation. After fitting, the twin is refused unless the added note is 1 to 4 semitones from the next, or is the split note's own pitch with the next within 4 of it: an add makes no leap.
+  - One thing changed and nothing else: after the twin is composed, it is refused unless every note it keeps has the pitch its plain twin has there, a pushed note included, and is bent where the plain twin bent it and nowhere else. The fit of a remembered pitch to the line (the pool, two remembered notes kept off one pitch) moved some.
+  - Nothing the change strikes anew or holds longer rubs: the note added, the note before a leave where it holds through, and a pushed note. One that sounds longer than an eighth and is a half step from a chord tone, not one itself, is refused by the line writer's own test (`rubs` and `long` in the solo's harmony and line, X-B-08), unless the idea held that pitch there at least as long. The finding (the same review): 13 of 431 such notes in the blues and 7 of 565 in rock rubbed, as in `rock-minor-am --minutes 3 --solo --seed 19`, bar 22 (an E added under F, held 1.38 quarters), and `blues-intro-outro-d --passes 4 --solo --seed 60`, bar 25 (a leave that held C over A7 for 1.25); pushes did so at `blues-intro-outro-d` seed 32, bar 25, and `blues-12-bar-a` seed 36, bar 21. The property reads held as the wrong-note property does (sounding at least a dotted eighth), which a swung eighth on the beat does not reach; the line writer's test, by the written length, is the stricter, so every note the property would call held the engine has tested.
+  - One line-bar cell is changed at one place, alike in every bar of the phrase that plays it. Two ways of one slot that play the figure in different bars may change it at different places. Other pitches come from the idea, remapped by onset as a moved idea's are. A figure is changed only where each bar that plays it has a written pitch for every attack of its cell (none under N.C.), so the remapping lines up. A bar the twin leaves alone is still read by the index `remembered()` uses, which is wrong under a partly N.C. bar (an existing pattern; no such bar is in the blues' or rock's charts).
+- **Guards** (the issue's, none loosened): at most two twins in a slot, in the book's order; never straight after a changed phrase (`Memory.varied`); never a solo's first or last phrase, the climb, or where the tune ends; never the bar's first or last eighth, a chord's arrival (at the note or where a push lands), the phrase's first or last note; not a stabbed bar. A twin is never also moved a beat or doubled: a run in double time is drawn by its place among the phrases that are not twins, so the plain phrases' runs are drawn as before. `by: 1` (a sixteenth) is for the styles that run sixteenths (funk, disco, neo-soul, reggae), and the property holds it away from a swung eighth (the validator does not see the feel). A style that does not ask draws nothing: byte for byte the same (below).
+- **First call, the thread** (Brandon's coordinator, after a stop on the issue's acceptance): `lost-the-thread` asks how much of a phrase comes from earlier in the solo. A twin scored lower there than its plain twin by 0.26 (blues) and 0.32 (rock) of cost before any other feature spoke, so the critic refused most twins for being less like the idea they restate. The twin is now heard against the thread as its plain twin: `SoloCandidate.heardAs`, a typed field beside `moved`, holds the idea said unchanged, and only `lost-the-thread` asks it.
+  - Every other feature that reads earlier phrases hears the twin itself, as it is played: `rhythm-as-before` and `bars-in-a-row` (the rhythm said again is the point), `note-for-note` (said again too soon, note for note), and `rests-where-the-last-did` (where it ends).
+  - The read-back on the card (`solo.cost`) has no plain twin and reads every phrase as played.
+  - A phrase played goes into `earlier` as played.
+- **Second call, a light weight against an unchanged rhythm**: the critic gains `rhythm-as-before`, the share of a phrase's sounded bars that strike exactly where the same bar of the phrase before struck (0 with no phrase before or one of another length; bars a run goes through left out). Weighted in rock only; weight 0 elsewhere, so it is not computed there.
+- **Third call, rock's weight is 0.2, not the issue's 0.6 to 0.8**: it is the lightest that meets the lines. Heavier, the critic refuses plain ideas in favour of new statements more than it chooses twins: at 0.8 rock's `solo.cost` in target fell from 82.8% to 65.6%.
+- **Why the blues carries no weight**: at 0.05 the blues' moved idea escaped "as before" (a rhythm a beat away is not the same bar) and won twice as often, `solo.moved-played` 5% to 11%. That is outside the 4% to 7% he has passed by ear. At weight 0 it stays at 5%.
+- **The values, and why**:
+  - **Blues**: `chance 1, kinds { add: 3, leave: 2, push: 1 }, by: 2`, no `rhythm-as-before`. The blues is weighted toward `add` because its shuffle cells hold notes long enough to split (`no figure` refused about a quarter of its adds and two thirds of its pushes). Once an add had to walk into its next note, chance 0.8 with `leave` at 1 took `as before` down only 4.0. Chance 1 with `leave` at 2 takes it down 5.9 (5.3 with the rub and the pulse guarded), and no share in target falls.
+  - **Blues' moved idea**: with the kept notes held, every blues setting tried that takes `as before` down 5 plays one more moved idea in the card's 37 takes that have one, `solo.moved-played` 5.4% to 8.1%. That is outside the 4% to 7% he has passed. The settings that keep it at 5.4% take `as before` down 4.1 to 4.9: `{ 4, 3, 2 }` 4.9, `{ 3, 2, 2 }` 4.8, chance 0.9 4.3, `{ 3, 3, 1 }` 4.1. **The call: `{ 3, 2, 1 }` stays, and the kind weights are not tuned to this line.** The difference is one phrase (2 moved ideas played of 37 against 3), and on 800 seeds the blues plays a moved idea no more often than main: `solo.moved-played` 15.03% → 14.05% over the 153 takes that have one, `solo.displaced` 1.10% → 1.01% of phrases (`score --style blues --seeds 800`, main beside this build). The same run reads `as before` 49.4% → 45.8%, `changed once` 10.6%, and `phrases-related` 69.8% → 70.0%. Choosing weights by which side of one draw the card falls would be choosing seeds; the card's figure is printed in the by-ear sort as outside, and said so in the pull request.
+  - **Rock**: `chance 0.8, kinds { add: 2, leave: 2, push: 1 }, by: 2`, `rhythm-as-before: 0.2`.
+  - No fallback to the next kind where the drawn kind has no figure: which figures a slot has differs from way to way, so a fallback would change one slot's ways by different kinds. The weights were moved instead.
+- **The sweep** (blues; `as before`, `changed once` and `related` are the card's means, `likeness` too). Sources:
+  - **Card**: the issue's row was read on the card at the issue's values (chance 0.6, its kinds, weight 0.8), with the thread on the twin.
+  - **Scan**: the rows "thread heard as the plain twin" were run at the same first values (chance 0.6, the issue's kinds), on the card's 60 solo takes replayed with the report.
+  - **Before the walk rule**: the next two rows are the card at chance 0.8, `{ add: 3, leave: 1, push: 1 }`, with no walk rule for an added note.
+  - **Last two rows**: the card with it.
+
+  | | as before | changed once | related | likeness |
+  |---|---|---|---|---|
+  | main | 50.5% | 6.8% | 69.5% | 0.617 |
+  | the issue's values, thread on the twin (card) | 32.0% | 11.0% | 61.9% | 0.568 |
+  | thread heard as the plain twin, weight 0 (scan) | 47.5% | 9.9% | 68.8% | |
+  | the same, weight 0.2 (scan) | 42.8% | 11.0% | 66.5% | 0.598 |
+  | the same, weight 0.4 (scan) | | | 64.4% | |
+  | chance 0.8, weight 0.05, before the walk rule (refused: `moved-played`) | 42.4% | 13.0% | 67.9% | 0.600 |
+  | chance 0.8, weight 0, before the walk rule | 45.3% | 12.3% | 69.1% | 0.608 |
+  | chance 0.8, weight 0, with it (refused: `as before` down 4.0) | 46.5% | 11.0% | 68.8% | 0.610 |
+  | chance 1, `leave` 2, weight 0, with it, before the kept notes were held | 44.8% | 12.5% | 68.4% | 0.607 |
+  | the same, kept notes held | 44.5% | 12.5% | 68.6% | 0.604 |
+  | the same, the rub and the pulse guarded (taken) | 45.1% | 11.8% | 68.5% | 0.606 |
+
+- **Why weight 0.8 was refused**: at the issue's weight the rhythm counted for more than the thread. `solo.cost` in target fell from 91.7% to 45% of blues takes and from 82.8% to 65.6% of rock's, and `phrases-related` fell 7.6 points in the blues. The critic was refusing the plain idea for repeating itself more than it was choosing a twin: it played 21 twins of the 238 slots that drew one, while `as before` fell 18.5 points, so the rest of the fall came from other phrases winning.
+- **Drawn, offered, played** (the card's 60 solo takes, the final values; drawn is a slot that drew the change, offered is a slot where a twin was offered, played is a twin chosen):
+
+  | | slots | drawn | offered | played | add (drawn, offered, played) | leave | push |
+  |---|---|---|---|---|---|---|---|
+  | blues | 693 | 388 | 178 | 40 | 206, 105, 30 | 118, 59, 5 | 64, 14, 5 |
+  | rock | 1,000 | 500 | 214 | 68 | 204, 123, 42 | 198, 65, 14 | 98, 26, 12 |
+
+- **Refused, for each way asked** (a way of a slot that drew a change, asking for its twin; a twin is refused at the first rule it fails, in this order):
+
+  | | asked | no figure takes it | two already | a kept note moved | a kept note bent otherwise | a rub held | made |
+  |---|---|---|---|---|---|---|---|
+  | blues add | 976 | 250 | 224 | 76 | 0 | 22 | 404 |
+  | blues leave | 604 | 264 | 78 | 58 | 0 | 4 | 200 |
+  | blues push | 306 | 210 | 12 | 32 | 0 | 6 | 46 |
+  | rock add | 890 | 174 | 154 | 56 | 38 | 2 | 466 |
+  | rock leave | 842 | 548 | 42 | 24 | 0 | 4 | 224 |
+  | rock push | 384 | 236 | 42 | 0 | 4 | 0 | 102 |
+
+  A leave on a pulse over a note not of the chord is refused while the figure is sought, so it is counted in "no figure takes it": the leaves no figure took rose from 226 to 264 in the blues and from 490 to 548 in rock. No twin now fails the later checks (a note added that leaps, the two notes a leave leaves side by side too far apart): with every kept pitch as the idea has it, those hold as written.
+- **The notes added** (every twin offered with a note added, on the blues' and rock's own charts, a jam of four passes with the soloist, seeds 1 to 3): 340 notes, by distance from the note each leads to: 0 semitones 4, 1 semitone 78, 2 semitones 168, 3 semitones 90; none further. 204 of the 340 are the split note struck again. The 0s are three of one pitch in a row: the split note, the added note, and the next note all the same. Left as it is. The reviewer's count before the walk rule was over other takes: three-pass jams in 4/4 on seeds 1 to 3, where 7 of about 163 added notes were more than 7 semitones from the next.
+- **Before and after** (the card, 200 seeds; the mean of the takes, then the share of takes in target where the style sets one):
+
+  | line | blues main | blues now | rock main | rock now |
+  |---|---|---|---|---|
+  | `bar-rhythm-as-phrase-before` | 50.5% | 45.1% | 35.6% | 29.8% |
+  | `bar-rhythm-near-phrase-before` | 6.8% | 11.2% | 14.7% | 17.0% |
+  | `bar-rhythms-per-bar` | 0.262 | 0.275 | 0.360 | 0.375 |
+  | `top-five-bar-rhythms` | 88.9% | 86.8% | 75.1% | 73.2% |
+  | `pushed` | 4.99% | 5.25% | 2.29% | 2.59% |
+  | `phrases-begun-on-one` | 51.2% | 50.9% | 64.3% | 65.1% |
+  | `bar-rhythm-changed-once` (new) | 6.8% | 11.8% | 15.5% | 18.8% |
+  | `phrases-related` | 69.5% (100%) | 68.5% (100%) | 69.2% (95.8%) | 66.4% (93.8%) |
+  | `phrase-likeness` | 0.617 | 0.606 | 0.622 | 0.604 |
+  | `phrase-same-as-last` | 13.1% (98.2%) | 10.9% (98.2%) | 17.5% (95.8%) | 12.9% (97.9%) |
+  | `bars-that-rhyme` | 87.1% (100%) | 87.2% (100%) | 84.8% (100%) | 85.0% (100%) |
+  | `empty-bars` | 9.1% (75.0%) | 9.1% (76.7%) | 12.5% (84.4%) | 12.0% (82.8%) |
+  | `builds` | 2.09 (80.0%) | 2.08 (80.0%) | 1.80 (61.5%) | 1.71 (61.5%) |
+
+  No share in target fell past the tolerance. In the blues none fell (`empty-bars` 75.0% to 76.7%, `high-points-deserved` 90.0% to 91.7% and `solo.cost` 91.7% to 95.0% rose). Rock's largest falls:
+  - `beats-on-chord-tones` 100% to 96.9%: the cost of rock's weight. The two takes that leave the target play no changed phrase: `rock-riff-d --passes 4 --solo`, seed 45 (0.761 to 0.675) and seed 141 (0.750 to 0.709), against the 0.72 floor. Each offered a twin in two slots and chose none; the weight re-picks among the plain phrases. Rechecked after the rub and the pulse were guarded: still these two, and no other take crossed the floor.
+  - `solo.cost` 82.8% to 79.7%
+  - `phrases-related` 95.8% to 93.8%
+  - `phrase-ends-on-chord-tones` 93.8% to 92.2%
+  - `shakes` 87.5% to 85.9%
+  - `trills` 98.4% to 96.9%
+  - `empty-bars` 84.4% to 82.8% (new with the rub and the pulse guarded)
+- **A new line on every card**, `solo.bar-rhythm-changed-once`: of the bars `bar-rhythm-as-phrase-before` reads, the share that differ from the same bar of the phrase before by one onset added or taken away, or by one moved no more than two sixteenths. Every bar `near` counts is counted here too, and a bar with one onset moved besides. It is reported and not judged.
+- **Byte for byte where nothing asks**: every style at `chance: 0` and no `rhythm-as-before` weight gave no golden change, and all nine cards equal main's but for the new line, the thread field, the walk rule and the rub and pulse guards included. The blues and rock baselines take every line that moved between main and this build on the same takes, written by a scratch script; every other line is as it was. The blues has 57 lines moved (37 of the soloist's, 20 of the chords') and rock 51 (39 and 12): most are solo lines, and the chord lines that moved hear the solo. Each has the new line added. **Seven of rock's are not taken into its baseline**: the lines whose share of takes in target fell (`solo.beats-on-chord-tones`, `phrase-ends-on-chord-tones`, `phrases-related`, `empty-bars`, `trills`, `shakes`, `cost`; each inside tolerance, the largest 3.1 points) keep main's figures, so `pnpm score` goes on reporting them as movement. Writing a lower share in would be accepting a drop, which is his to do: they are taken, or the weight goes, on his verdict by ear. So rock's baseline takes 44 moved lines and the blues' all 57 (none of its shares fell). The other seven baselines gained the new line alone.
+- **Goldens**: none moved. `blues-12-bar-a-solo.mid` plays no changed restatement now.
+- **The property** finds the idea a twin was made from by its notes, not its name: a phrase the same note for note as another is offered once, under the other's name. Each guard has a clause and was planted as a fault: with the rub guard taken out it fails in the blues (3 takes) and rock (4); with the pulse guard taken out it fails in rock (7 takes; the blues' two seeds hold no such leave). It reads the blues and rock at about 4 CPU seconds each on two seeds, 8 to 9 on six.
+- **For his ear** (`out/solo-varied/`, 10 pairs, main beside this build): whether a changed restatement is still heard as the idea said again, and whether the change sits well where it falls. No pass of his covers the rhythm lines yet, and the card's blues `solo.moved-played` reads 8.1%, above the 4% to 7% he has passed: one phrase in 37 takes, and no more often than main on 800 seeds (see the values).
+  - Of the twins the blues plays on the card, 30 of 40 add a note; rock's, 42 of 68.
+  - In the blues' own charts (seeds 1 to 3), 6 of the 26 notes added and played (23%) are the split note struck again, and none is three of one pitch in a row. In rock's, 23 of 39 (59%) are, and 1 is three in a row.
+  - No note describes a soloist's push inside the bar, in either style: SO-38 and ST-blues-42 are a note tied over the barline into the downbeat, and ST-rock-27 and 28 are the band's hits, not the soloist's. A push is the change with no note behind it.
