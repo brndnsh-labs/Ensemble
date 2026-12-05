@@ -50,7 +50,7 @@ export function Trail({ place, here }: Props) {
             data-style={place.style}
             href={place.href}
           >
-            {place.name}
+            <span>{place.name}</span>
           </a>
         </>
       )}
