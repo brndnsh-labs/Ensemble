@@ -78,14 +78,14 @@
   },
   "bass.semitones-per-move": {
     "takes": 200,
-    "mean": 3.8382,
+    "mean": 3.8383,
     "p10": 3.0986,
     "p90": 5.1531,
     "inTarget": null
   },
   "bass.register": {
     "takes": 200,
-    "mean": 37.0769,
+    "mean": 37.0754,
     "p10": 34.8421,
     "p90": 39.7304,
     "inTarget": 0.98
@@ -99,7 +99,7 @@
   },
   "bass.bar-shapes-per-chorus": {
     "takes": 130,
-    "mean": 7.1216,
+    "mean": 7.1254,
     "p10": 5.3333,
     "p90": 9.3333,
     "inTarget": 0.9846
@@ -120,7 +120,7 @@
   },
   "bass.bars-same-as-last-chorus": {
     "takes": 165,
-    "mean": 0.4212,
+    "mean": 0.4205,
     "p10": 0.0857,
     "p90": 0.6957,
     "inTarget": 0.9818
@@ -141,14 +141,14 @@
   },
   "bass.walks-into-a-line": {
     "takes": 151,
-    "mean": 0.0755,
+    "mean": 0.0766,
     "p10": 0,
     "p90": 0.25,
     "inTarget": 0.9735
   },
   "bass.steps-into-a-line": {
     "takes": 165,
-    "mean": 0.5858,
+    "mean": 0.5848,
     "p10": 0.2,
     "p90": 1,
     "inTarget": null

@@ -57,7 +57,7 @@
   },
   "bass.half-step-approaches": {
     "takes": 200,
-    "mean": 0.3115,
+    "mean": 0.3113,
     "p10": 0.1277,
     "p90": 0.4909,
     "inTarget": null
@@ -71,14 +71,14 @@
   },
   "bass.semitones-per-move": {
     "takes": 200,
-    "mean": 4.501,
+    "mean": 4.5013,
     "p10": 3.99,
     "p90": 5.028,
     "inTarget": null
   },
   "bass.register": {
     "takes": 200,
-    "mean": 35.3365,
+    "mean": 35.3363,
     "p10": 33.7547,
     "p90": 37.3821,
     "inTarget": 0.955
@@ -127,7 +127,7 @@
   },
   "bass.changes-by-step": {
     "takes": 200,
-    "mean": 0.7291,
+    "mean": 0.7284,
     "p10": 0.5217,
     "p90": 0.9365,
     "inTarget": null
@@ -155,7 +155,7 @@
   },
   "bass.approaches-from-below": {
     "takes": 181,
-    "mean": 0.8072,
+    "mean": 0.8082,
     "p10": 0.5714,
     "p90": 1,
     "inTarget": 0.8729
