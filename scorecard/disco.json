@@ -615,6 +615,34 @@
     "p90": 3.8417,
     "inTarget": null
   },
+  "solo.struck-through-fills": {
+    "takes": 60,
+    "mean": 0.1147,
+    "p10": 0,
+    "p90": 0.2857,
+    "inTarget": null
+  },
+  "solo.notes-per-beat-through-fills": {
+    "takes": 60,
+    "mean": 0.1128,
+    "p10": 0,
+    "p90": 0.3333,
+    "inTarget": null
+  },
+  "solo.struck-at-unfilled-phrase-ends": {
+    "takes": 60,
+    "mean": 0.1354,
+    "p10": 0,
+    "p90": 0.3333,
+    "inTarget": null
+  },
+  "solo.struck-in-unfilled-bars": {
+    "takes": 60,
+    "mean": 0.4767,
+    "p10": 0.322,
+    "p90": 0.6136,
+    "inTarget": null
+  },
   "drums.laid-out": {
     "takes": 200,
     "mean": 0,
