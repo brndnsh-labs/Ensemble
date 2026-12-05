@@ -6,6 +6,7 @@ import { test } from "node:test";
 import type { PlanBar, StylePack, Take } from "@ensemble/engine";
 import {
   arrivals,
+  chordFamily,
   chordScale,
   chordTones,
   chordToString,
@@ -856,6 +857,50 @@ test(
       walked >= seeds.length / 2,
       `a walk into the top in only ${walked} of ${seeds.length} takes`,
     );
+  },
+);
+
+test(
+  "blues: in four, a bar the bass strikes on every beat under one chord with its own third (no slash) strikes no pitch on two beats running (BA-31: only a lope strikes a pitch twice): a shape that walks through a tone is not played where the chord cannot give that tone, as the walk through the fourth over a dominant whose scale has the #11 in place of the 4th (X-B-10)",
+  only("blues"),
+  () => {
+    let judged = 0;
+    let sharpEleven = 0;
+    const wrong: string[] = [];
+    for (const { chart, options, take } of takes((jam) => jam.style.id === "blues")) {
+      const bass = notesOf(take, "bass");
+      const harmony = harmonyOf(take);
+      for (const bar of take.plan.bars) {
+        if (bar.kind !== "music" || bar.meter.beats !== 4 || bar.meter.unit !== 4) continue;
+        if (bar.spans.length !== 1) continue;
+        const chord = bar.spans[0]!.chord;
+        // A slash chord's pedal stands on its note; a sus chord's 4th stands in for its third.
+        if (!chord || chord.bass !== null) continue;
+        if (!chordTones(chord.quality).some((tone) => tone.role === "third")) continue;
+        const beats = [0, 1, 2, 3].map((beat) =>
+          bass.find((note) => note.tick === bar.start + beat * PPQ),
+        );
+        if (beats.some((note) => note === undefined)) continue;
+        judged++;
+        const arrival = harmony.findLast((at) => at.tick <= bar.start);
+        if (
+          arrival?.chord &&
+          chordFamily(chord.quality) === "dominant" &&
+          scaleHas(chordScale(arrival.chord, contextOf(harmony, arrival)), 6)
+        ) {
+          sharpEleven++;
+        }
+        beats.forEach((note, i) => {
+          if (i > 0 && note!.pitch === beats[i - 1]!.pitch) {
+            wrong.push(
+              `${chart.file} ${JSON.stringify(options)} bar ${bar.index} (${chordToString(chord)}): ${beats.map((one) => one!.pitch).join(" ")}`,
+            );
+          }
+        });
+      }
+    }
+    assert.equal(wrong.length, 0, `${wrong.length} of ${judged}:\n${wrong.slice(0, 6).join("\n")}`);
+    assert.ok(judged > 0 && sharpEleven > 0, `${judged} bars, ${sharpEleven} over a #11`);
   },
 );
 

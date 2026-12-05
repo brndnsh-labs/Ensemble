@@ -181,6 +181,7 @@ export function validateBassStyle(
       checkCondition(sequence.when, at);
       [sequence, ...(sequence.others ?? [])].forEach((shape, n) => {
         const named = `${at}, shape ${shape.name ?? n + 1}`;
+        if (n > 0) checkCondition(shape.when, named);
         if (shape.home !== undefined && !(shape.home >= 0))
           problems.push(`${named}: its home weight is negative or not a number.`);
         if (shape.answer !== undefined && !(shape.answer >= 0))
