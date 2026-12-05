@@ -1313,7 +1313,7 @@ function choicesOf(take: Take, style: Jam["style"], seed: number | string): Solo
   return played ? choices : null;
 }
 
-test("a restatement changes one thing at most: where an idea said again is played with a figure changed, the phrase it was made from was offered beside it, and each of its bars is that phrase's bar or that bar changed alike at one place, by one of the kinds its style plays (a note left out, one pushed early by the style's step onto the off-beat, one added off the beat in a held note, walking into the note after it from within a third), every note it keeps at the pitch it had, nothing it strikes or holds longer a rub held, and a note left out on a pulse leaving a tone of the chord over it; never at the phrase's first or last note, a downbeat, or where a chord arrives, and never with more empty bars; never in a solo's first or last phrase, the climb, or where the tune ends, nor straight after a phrase that was itself changed; not also moved a beat or doubled; none in a style that does not ask, some in each style that does; and a step of a sixteenth is never asked under a swung eighth", () => {
+test("a restatement changes one thing at most: where an idea said again is played with a figure changed, the phrase it was made from was offered beside it, and each of its bars is that phrase's bar or that bar changed alike at one place, by one of the kinds its style plays (a note left out, one pushed early by the style's step onto the off-beat, one added off the beat in a held note while it sounds as heard, walking into the note after it from within a third and from the held note's side), every note it keeps at the pitch it had, nothing it strikes or holds longer a rub held, and a note left out on a pulse leaving a tone of the chord over it; never at the phrase's first or last note, a downbeat, or where a chord arrives, and never with more empty bars; never in a solo's first or last phrase, the climb, or where the tune ends, nor straight after a phrase that was itself changed; not also moved a beat or doubled; none in a style that does not ask, some in each style that does; and a step of a sixteenth is never asked under a swung eighth", () => {
   const failures = new Map<string, string[]>();
   const fail = (clause: string, where: string) =>
     failures.set(clause, [...(failures.get(clause) ?? []), where]);
@@ -1335,8 +1335,18 @@ test("a restatement changes one thing at most: where an idea said again is playe
             !LIBRARY.some(({ file }) => file === chart.file),
         )
       : jams.slice(0, 4);
+    // A take known to have offered a note added after the note it splits had stopped, at a
+    // chord it is not a tone of (#2441): none of the takes above meets one on two seeds.
+    const known: Readonly<Record<string, readonly [string, number][]>> = {
+      reggae: [["reggae-three-chord-d.chart", 6]],
+    };
+    const named = (known[style.id] ?? []).map(([file, seed]) => {
+      const chart = LIBRARY.find((one) => one.file === file)!;
+      const options: TakeOptions = { mode: "jam", passes: 4, seed, solo: true };
+      return { chart, options, take: render(chart.text, style, options) };
+    });
     let changed = 0;
-    for (const { chart, options, take } of read) {
+    for (const { chart, options, take } of [...read, ...named]) {
       // The soloist on the instrument the take asked for, as the take played it.
       const played = options.soloInstrument
         ? { ...style, solo: { ...style.solo, instrument: options.soloInstrument } }
@@ -1479,6 +1489,28 @@ test("a restatement changes one thing at most: where an idea said again is playe
                   "a note added more than a third from the note it leads to",
                   `${what}, bar ${bar.index + 1}: ${added?.pitch} to ${next?.pitch}`,
                 );
+              }
+              // It splits a note that is sounding: struck before the note it splits, as the
+              // idea is heard (stopped where a chord it is not a tone of arrives), has stopped.
+              // And it walks from the split note's side: between it and the note after, or it.
+              const split = was.findLast((note) => note.tick < bar.start + made.place);
+              if (added && split && added.tick >= split.ends) {
+                fail(
+                  "a note added after the note it splits has stopped",
+                  `${what}, bar ${bar.index + 1}: ${split.pitch} stops at ${split.ends}, ${added.pitch} at ${added.tick}`,
+                );
+              }
+              if (added && next && split && added.pitch !== split.pitch) {
+                const [low, high] = [
+                  Math.min(split.pitch, next.pitch),
+                  Math.max(split.pitch, next.pitch),
+                ];
+                if (added.pitch < low || added.pitch > high) {
+                  fail(
+                    "a note added from the far side of the note it leads to",
+                    `${what}, bar ${bar.index + 1}: ${split.pitch}, ${added.pitch}, ${next.pitch}`,
+                  );
+                }
               }
             }
             const ticks = [made.place, ...made.struck].map((tick) => bar.start + tick);

@@ -1247,3 +1247,45 @@ Late in a solo, over one or two bars of the line's own running unit, the pitches
 
   It costs under 1 CPU s in rock and about 0.5 s in the blues (the named blues take is about 0.3 of it), little elsewhere. "A horn breathes" and the #2427 rule hold in rock and blues on the alto.
 - **For his ear** (`out/solo-threes/`): eight pairs, `main` beside this build, the same 4-pass take: five rock (one on the alto), three blues (one on the alto). Each clip names the figure's notes and the chord under each group, with bar numbers as `ensemble read` gives them. The main clips were rendered at d3500e8e, and their takes are identical by MIDI at ff87784e. One question: does it sit as a climax, or sound like an exercise.
+
+## a changed restatement's added note splits a note that is sounding, and walks from its side (2026-12-05, #2441)
+
+The ear review of #2421 read 45 adds as transcriptions and found two faults in #2419's `add` ("a note held twice `by` or more split off the pulse, the new note walking into the note after it"):
+
+- **Into a rest.** `reggae-three-chord-d --passes 4 --solo --seed 6`, bar 15 (`A G@3`): the cell holds C#5 from 2 past 3; the line stops it at the G on 3 (C# is not of G, X-B-07), and the add split the written hold at 3&, after the note had stopped: C#5, a rest, B4, a rest, and the held note's shake gone.
+- **From the far side.** `reggae-one-four-g --passes 4 --solo`, seeds 2 and 6, bar 23: C5 split, A4 next. The rule gives B4 (the step beside the next note on the split note's side); the line writer refits it to G4, a fourth under the split note and under the note it walks to. The no-leap check read only added to next. The rule's own pitch is always between the split note and the next or the split note itself, so every far-side add is the line writer moving it (off a rub, X-B-08, or another of its fits).
+
+- **The count** (the card's solo takes, 200 seeds; replayed with the soloist's report as the property does; an add is late where it is struck at or after the plain twin's split note stops sounding as heard, after the line's cuts, and far where its pitch is outside the split note to the next and not the split note's own):
+
+  | | solo takes | adds offered, `main` (late, far) | played, `main` (late, far) | offered now (late, far) | played now |
+  |---|---|---|---|---|---|
+  | blues | 60 | 202 (2, 2) | 30 (0, 0) | 198 (0, 0) | 30 |
+  | rock | 64 | 233 (0, 9) | 42 (0, 5) | 228 (0, 0) | 39 |
+  | jazz | 46 | 150 (0, 15) | 13 (0, 1) | 145 (0, 0) | 12 |
+  | neo-soul | 60 | 85 (0, 1) | 26 (0, 0) | 85 (0, 0) | 27 |
+  | reggae | 60 | 200 (1, 3) | 49 (0, 0) | 196 (0, 0) | 49 |
+
+  The blues offers both and plays neither on the card; rock plays five far adds (`rock-ballad-six-d` seeds 41 and 185, `rock-minor-am` 132, `rock-riff-d` 181, `rock-song-a` 191). No played add on the card was late: the issue's three are on other takes.
+- **The rule**: a twin whose add breaks either is not offered; the plain idea is offered as always. No new draw and no new placement.
+  - Far: refused where the twin is composed, beside the no-leap check: the added note lies between the split note and the note it walks into, or is the split note struck again.
+  - Late: refused where the twins are kept or refused (`keeps`): the plain idea is realised as it is heard (the line's cuts at a chord it is not a tone of, its breaths and air), and each note added (`Phrase.added`, its ticks) must start before the note it splits stops sounding there.
+  - **Why the full rule, not only where a refit crosses**: refusing every far add costs reggae 3 of 200 adds offered and none of 49 played, rock 5 of 42 played, jazz 1 of 13. Not a large share anywhere, and the far side is the fault whatever moved the pitch there.
+- **Takes changed** (the card, 200 seeds, every take hashed beside `main`'s by swapping the two engine files in place): blues none, reggae none, rock 5, jazz 1 (`standard-stella-by-starlight`, seed 135, bar 105), neo-soul 1 (`neosoul-ballad-twelve-db`, seed 30, bar 31). Rock's five are the five far adds played; each differs from the slot of the fault on (the solo remembers what it played, and the chords hear it). Read as transcriptions (the ear review): all five are one shape, a fall of a third or fourth from the split note to under the next note and a step up into it; three slots now play the plain idea with its shake back (`rock-ballad-six-d` 41, `rock-minor-am` 132, `rock-riff-d` 181) and two an add twin of another phrase whose added note lies between (`rock-ballad-six-d` 185, `rock-song-a` 191). In no take read does a last chorus that was the busiest stop being so. Rock was passed by ear with those five shapes on; `pnpm score` sorts it inside what he has passed without them. Neo-soul's offered a far add it did not play; refused, the twin budget let another way of the slot offer one, and it was played. The issue's three bars now play the plain idea's bar (`reggae-three-chord-d` seed 6, bar 15, the whole phrase; in `reggae-one-four-g`, seeds 2 and 6, bar 23 is the idea's and the phrase's second bar is another the solo had played, ending on E4 where it ended on G4: with the twin refused the slot chose another phrase). Funk, disco, acoustic and country: `score --json` identical to `main`'s.
+- **Card movement** (rock, jazz, neo-soul; the blues' and reggae's cards are `main`'s byte for byte): no share in target fell.
+
+  | line | rock `main` | rock now | jazz `main` | jazz now | neo-soul `main` | neo-soul now |
+  |---|---|---|---|---|---|---|
+  | `bar-rhythm-as-phrase-before` | 29.95% | 30.06% | 46.01% | 46.06% | 46.57% | 46.51% |
+  | `bar-rhythm-changed-once` | 18.61% | 18.53% | 13.70% | 13.64% | 12.74% | 12.80% |
+  | `phrases-related` | 66.41% | 66.47% | unmoved | | unmoved | |
+  | `repeated-notes` | 0.84% | 0.84% | unmoved | | 1.00% | 1.01% |
+  | played (add, leave, push) | 42, 12, 12 | 39, 12, 13 | 13, 26, 11 | 12, 26, 11 | 26, 19, 2 | 27, 19, 2 |
+
+  Rock's `leaps-resolved` 31.8% to 29.5% (no target) is the largest mean moved.
+- **The property** ("a restatement changes one thing at most") gains two clauses: a note added is struck before the plain twin's split note stops sounding as heard, and lies between it and the note after or is its own pitch. On `main`'s engine (and with `main`'s `phrases.ts` alone) it fails on two seeds: far in the blues (2), jazz (5) and reggae (2); late only with a named take, `reggae-three-chord-d` seed 6 (2), since the property's own takes meet none on two seeds. The named take costs under 0.1 CPU s (in the noise of three runs). `pnpm check` 196.5 of 220.
+- **Floors** (`VARIED`, changed restatements played over the property's takes, the named take included): two seeds `main` to now: blues 22 to 21, rock 38, jazz 21, neo-soul 17, reggae 49 to 46; six seeds blues 49 to 45, rock 127 to 124, jazz 51, neo-soul 52, reggae 129 to 122. Floors (24, 63, 25, 26, 63; a third of each on two seeds) unchanged; every count is at least 1.8 times its floor. The blues' property takes change where the card's do not: its stress charts offer and play some of the refused adds.
+- **Baselines**, by a scratch script from HEAD's file, each line that moved between `main`'s live card and this build's: rock 26 lines, neo-soul 16, jazz 10. Jazz's `solo.builds` moved but keeps HEAD's figure (in target 63.6% live against 65.9% in the file, one of the nine already held). Every other line is as it was; the blues and reggae baselines are untouched.
+- **Goldens**: none moved.
+
+**Known and left** (from review): the late check compares the added note's written tick with a sounding end that has the swing in it. It is exact where a chord's arrival cuts the split note and where the split note is on an "and"; where a split note on a beat is cut at another tick (by a horn's air, or a legato over a long span) it can let through an add heard up to a swing's offset late (25 to 55 ticks). No take was found that does it; the property reads the same way.
+

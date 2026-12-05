@@ -120,6 +120,11 @@ export interface Phrase {
    * solo remembers if this one is played, so that changes do not drift.
    */
   readonly unchanged?: Phrase;
+  /**
+   * This is an idea said again with a note added (`habits.vary`): where each note added is
+   * struck. It is offered only where each splits a note of `unchanged` still sounding as heard.
+   */
+  readonly added?: readonly number[];
 }
 
 /** How long a note sounds, and its length in the rhythm, in ticks. */
@@ -825,17 +830,21 @@ export function phrasesFor(
       if (was?.pitch !== pitch || was.spot.hold < spot.hold) return null;
     }
     // A note added makes no leap: it is a step to a third from the note it walks into, or the
-    // split note struck again with that note within a third of it.
+    // split note struck again with that note within a third of it. And it walks from the split
+    // note's side: between the split note and the note it walks into, or the split note again
+    // (a pitch the line refits to the far side of the next note, off a rub, is refused, #2441).
     if (change.kind === "add") {
       for (const b of varied.bars) {
         const at = varied.from[b]!.indexOf(null);
         const pitches = phrase.bars[b]!.pitches;
         const added = pitches[at];
+        const split = pitches[at - 1];
         const next = pitches[at + 1] ?? phrase.bars[b + 1]?.pitches[0];
-        if (added === undefined || next === undefined) return null;
+        if (added === undefined || split === undefined || next === undefined) return null;
         const apart = Math.abs(added - next);
-        const again = added === pitches[at - 1] && apart <= 4;
+        const again = added === split && apart <= 4;
         if (!again && (apart < 1 || apart > 4)) return null;
+        if (!again && (added - split) * (added - next) > 0) return null;
       }
     }
     if (change.kind === "leave") {
@@ -849,7 +858,10 @@ export function phrasesFor(
       }
     }
     twins++;
-    return { ...phrase, unchanged: plain };
+    if (change.kind !== "add") return { ...phrase, unchanged: plain };
+    const was = new Set(plain.line.map((note) => note.spot.tick));
+    const added = phrase.line.map((note) => note.spot.tick).filter((tick) => !was.has(tick));
+    return { ...phrase, unchanged: plain, added };
   };
   /** A phrase that says an idea's rhythm bar for bar, with its changed twin where there is one. */
   const withTwin = (kind: string, plans: readonly BarPlan[], ask: Ask, plain: Phrase): Phrase => {
