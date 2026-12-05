@@ -1185,6 +1185,38 @@
       "seat": "soloist",
       "styles": ["country", "acoustic"],
       "heard": "out/solo-pushes/: eight pairs, main (5d0f27d4) beside the build that merged as ccd5cd89, the same take and bars: phrases where the build plays a note begun off the beat and held across the next. country-ballad-g and country-sixteen-c on the clean electric guitar, acoustic-canon-d and acoustic-four-chord-g on the steel-string; a jam of four passes (the eighth pair a three-minute jam, for acoustic's medium rhythm). Sixteen clips."
+    },
+    {
+      "id": "jazz-reggae-restated-changed-pass",
+      "date": "2026-12-05",
+      "words": "Just listened - both pages sound fantastic",
+      "source": "docs/decisions/soloist.md: his ear on the restatements in jazz and reggae, and on the figure in threes (2026-12-05, #2421, #2422)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "c11f506d",
+      "doubt": "One sentence for two pages; he named no clip and answered neither of this page's questions apart (still the same idea said again; does the change sit or trip). Neo-soul, turned on by the same change, was not on the page and is not vouched for. One of the ten takes is no longer what main plays: #2441 merged between the page and his words, and reggae-one-four-g seed 2 (clip 08) played an added note from the far side at bar 23 that main now refuses; the other nine are the same MIDI file. Jazz's four baseline lines that fell inside tolerance were accepted in 05541d3b, before this was written down.",
+      "seat": "soloist",
+      "styles": [
+        "jazz",
+        "reggae"
+      ],
+      "heard": "out/solo-varied-rest/: ten pairs, main (d3500e8e) beside the build that merged as 3e79e575, the same take and bars: phrases where the build says an idea again with one thing changed (a note added, left out, or pushed). jazz-two-five-one-c and jazz-minor-two-five-cm, reggae-one-four-g and reggae-minor-one-seven-em, the alto sax, a jam of four passes. Twenty clips."
+    },
+    {
+      "id": "rock-blues-threes-pass",
+      "date": "2026-12-05",
+      "words": "Just listened - both pages sound fantastic",
+      "source": "docs/decisions/soloist.md: his ear on the restatements in jazz and reggae, and on the figure in threes (2026-12-05, #2421, #2422)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "c11f506d",
+      "doubt": "One sentence for two pages; he named no clip and did not answer the page's question in its terms (a climax, or an exercise). He said nothing of what the page put beside the clips: the last chorus no longer the busiest in 3 of 43 takes with a figure, the four-note trill where two groups meet (27 of 43 figures), how alike the figures are. All eight takes are the same MIDI file on main after #2441 as in the build he heard.",
+      "seat": "soloist",
+      "styles": [
+        "rock",
+        "blues"
+      ],
+      "heard": "out/solo-threes/: eight pairs, main (d3500e8e) beside the build that merged as 905a42f6 (rendered at 614a03ff with the change), the same take and bars: a figure in threes across the beat late in a solo. Five rock (rock-fifties-c on the alto sax; rock-riff-d, rock-four-chord-g, rock-three-chord-e and rock-song-a on the guitar) and three blues (blues-12-bar-a and blues-minor-am on the vibes, blues-minor-am on the alto sax), a jam of four passes. Sixteen clips."
     }
   ],
   "leftOut": [
