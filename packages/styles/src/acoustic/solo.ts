@@ -206,12 +206,18 @@ export const acousticSolo: SoloStyle = {
     halfStepOffChord: 2,
     halfStepsInARow: 4,
     offChordOnBeat: 3,
-    // A note held across a beat is judged where it is struck (#2426; #2420 asks for acoustic, country).
-    offChordHeldOverBeat: 0,
+    // A note held across a beat is weighed as on that beat (#2426, SO-25), as its pushed cells
+    // ask (#2420). 1.5 and 3 both hold them on the chord as often as the notes struck on one,
+    // and read alike on every other line within the draw's noise; 3 is taken because it is
+    // `offChordOnBeat`'s value, a held note weighed exactly as a struck one.
+    offChordHeldOverBeat: 3,
     strandsTheBeat: 0,
   },
 
-  // ST-acoustic-26's cells: quarters and eighths in the rhythm of a sung line.
+  // ST-acoustic-26's cells: quarters and eighths in the rhythm of a sung line. Two of its sparse
+  // ones hold the "and" of 2 across 3; one more at the medium and the busy level does so (#2420),
+  // each a cell of the notes with its 3 tied over from the "and" before. The sparse level gains
+  // none: one more there took half its bars.
   levels: [
     {
       name: "sparse",
@@ -240,6 +246,8 @@ export const acousticSolo: SoloStyle = {
         "..x- x-x- x-x- ----",
         "x-x- x-.x x--- x---",
         "x--- --x- x-x- x---",
+        // ST-acoustic-26's "x---x-x-x---x---", its 3 tied over.
+        "x--- x-x- ---- x---",
       ],
       shapes: [
         { weight: 6, bars: "L L E R" },
@@ -256,6 +264,8 @@ export const acousticSolo: SoloStyle = {
         "..x- x-x- x-x- x---",
         "x-x- .xx- x-x- x---",
         "x--- x-x- x-.x x---",
+        // ST-acoustic-26's "x-x-x-x-x---x---", its 3 tied over and struck on the "and".
+        "x-x- x-x- --x- x---",
       ],
       shapes: [
         { weight: 4, bars: "L L L E" },
