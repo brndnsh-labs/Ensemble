@@ -861,11 +861,12 @@ test(
 );
 
 test(
-  "blues: in four, a bar the bass strikes on every beat under one chord with its own third (no slash) strikes no pitch on two beats running (BA-31: only a lope strikes a pitch twice): a shape that walks through a tone is not played where the chord cannot give that tone, as the walk through the fourth over a dominant whose scale has the #11 in place of the 4th (X-B-10)",
+  "blues: in four, a bar the bass strikes on every beat under one chord with its own third, or a sus chord's 4th in its place (no slash), strikes no pitch on two beats running (BA-31: only a lope strikes a pitch twice): a shape that walks through a tone is not played where the chord cannot give that tone, as the walk through the fourth over a dominant whose scale has the #11 in place of the 4th (X-B-10), nor where two of its steps are one note, as its 3rd and 4th over a sus chord",
   only("blues"),
   () => {
     let judged = 0;
     let sharpEleven = 0;
+    let sus = 0;
     const wrong: string[] = [];
     for (const { chart, options, take } of takes((jam) => jam.style.id === "blues")) {
       const bass = notesOf(take, "bass");
@@ -874,14 +875,17 @@ test(
         if (bar.kind !== "music" || bar.meter.beats !== 4 || bar.meter.unit !== 4) continue;
         if (bar.spans.length !== 1) continue;
         const chord = bar.spans[0]!.chord;
-        // A slash chord's pedal stands on its note; a sus chord's 4th stands in for its third.
+        // A slash chord's pedal stands on its note. A sus chord's 4th stands in for its third:
+        // a shape's 3rd and 4th land on one note there, and the shape is not played.
         if (!chord || chord.bass !== null) continue;
-        if (!chordTones(chord.quality).some((tone) => tone.role === "third")) continue;
+        const roles = chordTones(chord.quality).map((tone) => tone.role);
+        if (!roles.includes("third") && !roles.includes("sus")) continue;
         const beats = [0, 1, 2, 3].map((beat) =>
           bass.find((note) => note.tick === bar.start + beat * PPQ),
         );
         if (beats.some((note) => note === undefined)) continue;
         judged++;
+        if (roles.includes("sus")) sus++;
         const arrival = harmony.findLast((at) => at.tick <= bar.start);
         if (
           arrival?.chord &&
@@ -900,7 +904,12 @@ test(
       }
     }
     assert.equal(wrong.length, 0, `${wrong.length} of ${judged}:\n${wrong.slice(0, 6).join("\n")}`);
-    assert.ok(judged > 0 && sharpEleven > 0, `${judged} bars, ${sharpEleven} over a #11`);
+    // The blues' own charts have no sus chord: the sus bars come from the one borrowed chart that
+    // has them. If a chart added to the library moves that draw, this says so.
+    assert.ok(
+      judged > 0 && sharpEleven > 0 && sus > 0,
+      `${judged} bars, ${sharpEleven} over a #11, ${sus} over a sus chord`,
+    );
   },
 );
 

@@ -159,10 +159,11 @@ export function inHarmony(chord: Chord, scale: ChordScale, pitch: number): boole
 
 /**
  * Whether a shape can be played over a chord: the chord meets the shape's own
- * condition, and every chromatic tone in it is a passing tone, a half or whole
- * step on from the note before and a step on to the note after, in the same
- * direction. The bars repeat, so the last note of the last bar passes on to the
- * first of the first.
+ * condition, no two neighbouring tones it writes differently fall on one pitch
+ * (a sus chord's 4th standing in for the 3rd beside the 4th itself), and every
+ * chromatic tone in it is a passing tone, a half or whole step on from the note
+ * before and a step on to the note after, in the same direction. The bars
+ * repeat, so the last note of the last bar is followed by the first of the first.
  */
 export function playable(shape: LineShape, chord: Chord, scale: ChordScale): boolean {
   // Asked for every bar of every plan weighed: answered once per shape, chord and scale.
@@ -174,8 +175,17 @@ export function playable(shape: LineShape, chord: Chord, scale: ChordScale): boo
 const PLAYABLE = new WeakMap<LineShape, Map<string, boolean>>();
 
 function fits(shape: LineShape, chord: Chord, scale: ChordScale): boolean {
-  const steps = shape.bars.flat().map((tone) => aboveBass(tone, chord, scale));
+  const tones = shape.bars.flat();
+  const steps = tones.map((tone) => aboveBass(tone, chord, scale));
   const bass = bassPitchClass(chord);
+  // Tones written the same are a repeat the shape asks for (a pedal); two written differently
+  // that land on one pitch are a step the shape meant and this chord does not give. A walk's
+  // tones are held to the same (`walk.ts`: no move of nothing).
+  const collapses = steps.some((step, i) => {
+    const after = (i + 1) % steps.length;
+    return step === steps[after] && tones[i] !== tones[after];
+  });
+  if (collapses) return false;
   return steps.every((step, i) => {
     if (inHarmony(chord, scale, bass + step)) return true;
     const before = steps[(i - 1 + steps.length) % steps.length]!;
