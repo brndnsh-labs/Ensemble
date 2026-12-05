@@ -66,6 +66,8 @@ async function fromPacks(request) {
   const kept = await cache.match(request, SAME);
   if (kept) return kept;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  // What cannot be kept (a device with no room, most often) is let go: the page gets the
+  // answer either way, and the file is fetched again next time.
+  if (response.ok) await cache.put(request, response.clone()).catch(() => {});
   return response;
 }
