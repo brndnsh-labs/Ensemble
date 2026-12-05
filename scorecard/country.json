@@ -575,10 +575,10 @@
   },
   "solo.trills": {
     "takes": 60,
-    "mean": 0.0215,
-    "p10": 0.0073,
-    "p90": 0.0373,
-    "inTarget": 0.9833
+    "mean": 0.0214,
+    "p10": 0.0047,
+    "p90": 0.0424,
+    "inTarget": 0.95
   },
   "solo.repeated-notes": {
     "takes": 60,
@@ -603,24 +603,24 @@
   },
   "solo.bends": {
     "takes": 60,
-    "mean": 0.0773,
-    "p10": 0.0417,
+    "mean": 0.0779,
+    "p10": 0.0347,
     "p90": 0.125,
-    "inTarget": 0.9333
+    "inTarget": 0.9167
   },
   "solo.whole-step-bends": {
-    "takes": 34,
-    "mean": 0.4886,
-    "p10": 0.25,
-    "p90": 0.75,
-    "inTarget": 0.9412
+    "takes": 33,
+    "mean": 0.4635,
+    "p10": 0.2,
+    "p90": 0.7143,
+    "inTarget": 0.9091
   },
   "solo.shakes": {
     "takes": 60,
-    "mean": 0.4813,
-    "p10": 0.3333,
-    "p90": 0.6458,
-    "inTarget": 1
+    "mean": 0.4309,
+    "p10": 0.25,
+    "p90": 0.5938,
+    "inTarget": 0.95
   },
   "solo.entered-early": {
     "takes": 60,
