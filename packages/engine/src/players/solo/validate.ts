@@ -306,6 +306,24 @@ export function validateSoloStyle(solo: SoloStyle): string[] {
       "doubleTime, slow: its longest is a length a burst may be.",
     );
   }
+  const { threes } = solo;
+  if (threes) {
+    chance(threes.chance, "threes");
+    say(
+      Number.isInteger(threes.group) && threes.group >= 3,
+      "threes: a group is a whole number of notes, three or more.",
+    );
+    say(
+      threes.bars.shortest > 0 &&
+        threes.bars.shortest <= threes.bars.longest &&
+        threes.bars.longest <= 2,
+      "threes: a figure is up to two bars long, its shortest no longer than its longest.",
+    );
+    say(
+      threes.accent >= 0 && threes.accent <= 24,
+      "threes: an accent is none to 24 velocity louder.",
+    );
+  }
   chance(solo.habits.bend.third, "habits, bend into a third");
   chance(solo.habits.bend.rootOrFifth, "habits, bend into a root or fifth");
   chance(solo.habits.bend.elsewhere, "habits, bend elsewhere");

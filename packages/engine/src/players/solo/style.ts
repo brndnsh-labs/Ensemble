@@ -436,6 +436,30 @@ export interface SoloStyle {
     readonly slow: { readonly from: number; readonly longest: number } | null;
   };
 
+  /**
+   * A figure in threes across the beat: late in a solo, over a span of the line's own running
+   * notes, the pitches go in groups of `group`, each group a run (no step wider than a major
+   * third), the first starting on a chord tone and each after it a note of the style's on from
+   * where the last started, so that the groups fall across the beat; it lands on a chord tone on
+   * a pulse further on than any note of it, held a pulse. The rhythm is the line's: only
+   * where every note of the span is struck at the line's running unit, and never where a group
+   * is a whole number of pulses (in six-eight and twelve-eight a group of three is a pulse).
+   * Each group's first note is struck `accent` louder. Only in a phrase at or over the busiest
+   * level the style's arc asks for, in a solo's later half, never its first or last phrase, the
+   * climb, or where the tune ends; one at most a solo. Offered beside the phrase it is made from,
+   * for the critic to judge. Left out, never.
+   */
+  readonly threes?: {
+    /** The chance a phrase that may take one is offered one. */
+    readonly chance: number;
+    /** The notes of a group. */
+    readonly group: number;
+    /** Its length in bars, from its first note to the note it lands on. */
+    readonly bars: { readonly shortest: number; readonly longest: number };
+    /** How much louder each group's first note is struck, in velocity. */
+    readonly accent: number;
+  };
+
   readonly habits: {
     /** A line bar plays the bar before it again: a riff, a sequence (SO-18). */
     readonly riff: number;

@@ -188,6 +188,92 @@ export function runOf(world: World, notes: readonly Sounding[]): Run | undefined
   };
 }
 
+/** A figure in threes in a solo, and the note it lands on. */
+export interface Threes {
+  /** Its notes, in order, without the note it lands on. */
+  readonly notes: readonly Sounding[];
+  /** The note it lands on. */
+  readonly landing: Sounding;
+  /** The note before it. */
+  readonly before: Sounding;
+  /** The notes of a group. */
+  readonly group: number;
+  /** The ticks from one of its notes to the next. */
+  readonly unit: number;
+}
+
+/** The fewest groups that are a figure: two are a turn and a turn back. */
+const FEWEST_GROUPS = 3;
+/** The widest step of a run inside a group: a major third (a fourth is a skip). */
+export const RUN_STEP = 4;
+
+/**
+ * The figures in threes in a phrase's notes, as written (`SoloStyle.threes`; a style that plays
+ * none is read in threes): three groups or more of the same number of notes, every note struck
+ * the same distance after the last, a distance inside the pulse whose groups fall across it;
+ * every move inside a group one way by a step of a run (a major third at most), the same way in
+ * every group, and the line turning at each group's first note, each further on than the last;
+ * then the note it lands on, on a pulse, further on than every note of it. Each figure is read once, as long as it runs.
+ */
+export function threesIn(world: World, notes: readonly Sounding[]): Threes[] {
+  const group = world.solo.threes?.group ?? 3;
+  const found: Threes[] = [];
+  let i = 1;
+  while (i < notes.length) {
+    const start = notes[i]!;
+    const { meter } = start.bar;
+    const pulses = pulseTicks(meter);
+    const pulse = pulses[0]!;
+    const unit = (notes[i + 1]?.tick ?? 0) - start.tick;
+    const even = pulses.every((one) => one === pulse);
+    if (!even || unit <= 0 || unit >= pulse || pulse % unit !== 0 || (group * unit) % pulse === 0) {
+      i++;
+      continue;
+    }
+    // The notes struck a unit apart from here, the landing among them.
+    let end = i;
+    while (notes[end + 1] && notes[end + 1]!.tick - notes[end]!.tick === unit) end++;
+    const inner = Math.sign(notes[i + 1]!.pitch - start.pitch);
+    let groups = 0;
+    let outer = 0;
+    // Group by group: each one way inside, from a chord tone further on than the last group's,
+    // the line turning into it.
+    for (let g = i; g + group - 1 <= end && inner !== 0; g += group) {
+      const these = notes.slice(g, g + group);
+      const oneWay = these.slice(1).every((note, k) => {
+        const move = note.pitch - these[k]!.pitch;
+        return Math.sign(move) === inner && Math.abs(move) <= RUN_STEP;
+      });
+      const last = g > i ? notes[g - group] : undefined;
+      const on = last ? Math.sign(these[0]!.pitch - last.pitch) : 0;
+      const turns = !last || Math.sign(these[0]!.pitch - notes[g - 1]!.pitch) === -inner;
+      const further = !last || (on !== 0 && (outer === 0 || on === outer));
+      if (!oneWay || !turns || !further) break;
+      if (last) outer = on;
+      groups++;
+    }
+    // Then the note it lands on: on a pulse, a chord tone, further on than every note of it.
+    const landing = notes[i + groups * group];
+    if (
+      groups >= FEWEST_GROUPS &&
+      landing &&
+      landing.tick - notes[i + groups * group - 1]!.tick === unit
+    ) {
+      const figure = notes.slice(i, i + groups * group);
+      const pitches = figure.map((note) => note.pitch);
+      const furthest = outer > 0 ? Math.max(...pitches) : Math.min(...pitches);
+      const pulsed = onPulse(landing.bar.meter, landing.tick - landing.bar.start);
+      if (pulsed && Math.sign(landing.pitch - furthest) === outer) {
+        found.push({ notes: figure, landing, before: notes[i - 1]!, group, unit });
+        i += groups * group;
+        continue;
+      }
+    }
+    i++;
+  }
+  return found;
+}
+
 /** A phrase's notes without the pickup into it. */
 export const body = (heard: Heard): Sounding[] =>
   heard.notes.filter((note) => note.tick >= heard.slot.bars[0]!.start);

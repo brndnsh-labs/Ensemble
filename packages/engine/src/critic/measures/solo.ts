@@ -16,7 +16,7 @@ import { meterName, onPulse } from "../../perform/meter.ts";
 import type { NoteEvent } from "../../perform/notes.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import { pulses, timeOf } from "../../players/drums/groove.ts";
-import type { Burst, Heard, SoloCandidate, Sounding } from "../../players/solo/critique.ts";
+import type { Burst, Heard, SoloCandidate, Sounding, Threes } from "../../players/solo/critique.ts";
 import {
   bassStruck,
   body,
@@ -30,9 +30,11 @@ import {
   pickupsOf,
   rhythmsAgain,
   SOLO_FEATURES,
+  threesIn,
 } from "../../players/solo/critique.ts";
 import type { World } from "../../players/solo/slots.ts";
 import { worldOf } from "../../players/solo/slots.ts";
+import { mayGroup } from "../../players/solo/threes.ts";
 import type { StylePack } from "../../style/types.ts";
 import type { Take } from "../../take.ts";
 import { chordTones } from "../../theory/chord.ts";
@@ -270,6 +272,37 @@ function bursts(reading: Reading): BurstPhrase[] {
 export function burstPhrases(take: Take, style: StylePack): BurstPhrase[] {
   const reading = read(take, style);
   return reading ? bursts(reading) : [];
+}
+
+/** A figure in threes in a phrase of a solo. */
+export interface ThreesPhrase {
+  readonly phrase: Heard;
+  readonly threes: Threes;
+  /** Every phrase of its solo, in order. */
+  readonly solo: readonly Heard[];
+}
+const grouping = new WeakMap<Reading, ThreesPhrase[]>();
+function figures(reading: Reading): ThreesPhrase[] {
+  const known = grouping.get(reading);
+  if (known) return known;
+  const found = reading.solos.flatMap((solo) =>
+    solo.flatMap((phrase) =>
+      mayGroup(reading.world.solo, phrase.slot)
+        ? threesIn(reading.world, phrase.notes).map((threes) => ({ phrase, threes, solo }))
+        : [],
+    ),
+  );
+  grouping.set(reading, found);
+  return found;
+}
+
+/**
+ * The figures in threes in a take's solos, read from the notes (`threesIn`) where one may go
+ * (`mayGroup`), each with its phrase: what `solo.threes` counts, for a property or a page that wants to find them.
+ */
+export function threesPhrases(take: Take, style: StylePack): ThreesPhrase[] {
+  const reading = read(take, style);
+  return reading ? figures(reading) : [];
 }
 
 const seconds = (reading: Reading, ticks: number) => ticks / reading.world.ticksPerSecond;
@@ -689,6 +722,16 @@ export const soloMeasures: readonly Measure[] = [
       const phrases = reading.phrases.filter((phrase) => phrase.notes.length > 0);
       const burst = new Set(bursts(reading).map((one) => one.phrase));
       return share(burst.size, phrases.length);
+    },
+  ),
+  measure(
+    "threes",
+    "share",
+    "Late in a solo, now and then, the line's running notes go in groups of three across the beat, each group a run starting a note on from the last, and land: the share of solos with such a figure. Reported, not judged.",
+    (reading) => {
+      const solos = reading.solos.filter((solo) => solo.some((phrase) => phrase.notes.length > 0));
+      const grouped = new Set(figures(reading).map((one) => one.solo));
+      return share(solos.filter((solo) => grouped.has(solo)).length, solos.length);
     },
   ),
   measure(

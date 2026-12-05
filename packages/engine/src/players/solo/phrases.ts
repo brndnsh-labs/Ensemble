@@ -26,6 +26,7 @@ import type { Part, Slot, World } from "./slots.ts";
 import { breathed, fitShape, levelIndex, lungsOf, soloIn } from "./slots.ts";
 import type { Cell, Contour, Idea, Role, Way } from "./style.ts";
 import { CONTOURS } from "./style.ts";
+import { threesOf } from "./threes.ts";
 
 export type { Part } from "./slots.ts";
 
@@ -87,13 +88,15 @@ export interface Phrase {
    */
   readonly inPlace?: Phrase;
   /**
-   * This phrase has a run in double time in it (`burst.ts`), and this is the phrase it
-   * doubles: what the solo remembers if this one is played, so that what follows is made
-   * from the line as it runs and no burst is said again.
+   * This phrase has a run in double time in it (`burst.ts`) or a figure in threes
+   * (`threes.ts`), and this is the phrase it was made from: what the solo remembers if this one
+   * is played, so that what follows is made from the line as it runs and neither is said again.
    */
   readonly plain?: Phrase;
   /** Where its run in double time starts, and the tick of the note it lands on. */
   readonly burst?: { readonly from: number; readonly lands: number };
+  /** Where its figure in threes starts, and the tick of the note it lands on. */
+  readonly threes?: { readonly from: number; readonly lands: number };
   /**
    * An idea said a beat away is played with the lengths its notes sounded where it was:
    * one for each note of `line`, in order.
@@ -136,6 +139,8 @@ export interface Placed {
   readonly bend?: number;
   /** A note of a run in double time. */
   readonly burst?: boolean;
+  /** Struck this much louder: the first note of a group of a figure in threes. */
+  readonly accent?: number;
 }
 
 export interface Memory {
@@ -306,6 +311,11 @@ export function phrasesFor(
    */
   burst: number | null = null,
   hooks: Hooks = {},
+  /**
+   * This phrase is offered a figure in threes (`threes.ts`): each phrase made that is not an
+   * idea moved, changed or doubled is offered with one in it too, first, where one will go.
+   */
+  threes = false,
 ): Phrase[] {
   const { instrument } = world;
   // The rhythms are those written for the phrase's meter, where the style has written any.
@@ -1271,18 +1281,29 @@ export function phrasesFor(
       ? { ...led, unchanged: withPickup(world, phrase.unchanged, memory, rng, opens) }
       : led;
   });
-  if (burst === null) return written;
   // A run in double time is offered first, beside the phrase it doubles: the slot drew it,
   // and it wins a tie. An idea said a beat away, or with a figure changed, is not doubled as well.
   // Each phrase's run is drawn by its place among the phrases a changed twin is not.
   let n = 0;
-  return written.flatMap((phrase) => {
-    if (phrase.unchanged) return [phrase];
-    const at = n++;
-    const doubled = phrase.inPlace
-      ? null
-      : burstOf(world, phrase, { longest: burst, ending }, rng.fork("burst", at));
-    return doubled ? [doubled, phrase] : [phrase];
+  const doubled =
+    burst === null
+      ? written
+      : written.flatMap((phrase) => {
+          if (phrase.unchanged) return [phrase];
+          const at = n++;
+          const run = phrase.inPlace
+            ? null
+            : burstOf(world, phrase, { longest: burst, ending }, rng.fork("burst", at));
+          return run ? [run, phrase] : [phrase];
+        });
+  if (!threes) return doubled;
+  // So is a figure in threes, beside the phrase it is made from: never in an idea said a beat
+  // away, with a figure changed, or with a run in double time. Drawn by its place among those.
+  let m = 0;
+  return doubled.flatMap((phrase) => {
+    if (phrase.unchanged || phrase.inPlace || phrase.burst) return [phrase];
+    const grouped = threesOf(world, phrase, rng.fork("threes", m++));
+    return grouped ? [grouped, phrase] : [phrase];
   });
 }
 
