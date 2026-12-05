@@ -79,8 +79,15 @@ function read(name: string): string {
   return tokens[name] ?? "";
 }
 
-/** A time or a distance, as a number of milliseconds or pixels. */
-const token = (name: string): number => Number.parseFloat(read(name)) || 0;
+/**
+ * A time or a distance, as a number of milliseconds or pixels. A time may be said in seconds:
+ * the stylesheet as built says `.15s` where the one written says `150ms`.
+ */
+const token = (name: string): number => {
+  const said = read(name);
+  const number = Number.parseFloat(said) || 0;
+  return /[\d.]s$/.test(said) ? Math.round(number * 1000) : number;
+};
 
 /** An ease (`--move-ease-*`), for the browser's own animations. */
 const ease = (name: "out" | "back" | "ink"): string => read(`ease-${name}`) || "linear";
