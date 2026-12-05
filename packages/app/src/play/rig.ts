@@ -45,7 +45,7 @@ export class Rig {
   #sampler: Sampler | undefined;
   #seated = new Set<string>();
   #player: Player | undefined;
-  /** How many times chairs have been seated: a strum waiting on its pack reads it to see it was overtaken. */
+  /** How many times chairs have been seated: a seating or a strum waiting on its packs reads it to see it was overtaken. */
   #seatings = 0;
   #wake: WakeLockSentinel | undefined;
   /** Packs being fetched for a band someone is about to hear, and who is waiting for them to land. */
@@ -132,10 +132,15 @@ export class Rig {
     return new Promise((resolve) => this.#landed.push(resolve));
   }
 
-  /** Seat a band and set its mix. Resolves when every instrument can play. */
+  /**
+   * Seat a band and set its mix. Resolves when every instrument can play, or when a band seated
+   * since has overtaken this one: then nothing is changed, and the later band stands.
+   */
   async seat(chairs: readonly Chair[], mix: Mix): Promise<void> {
-    this.#seatings++;
+    const mine = ++this.#seatings;
     const loaded = await Promise.all(chairs.map((chair) => this.load(chair.pack)));
+    // Seated again while these packs were on their way: the mixer, sampler and mix are the later band's.
+    if (this.#seatings !== mine) return;
     const fixed = fixedParts(mix);
     if (this.#mixer?.fixed !== fixed) {
       this.#mixer?.mixer.output.disconnect();
