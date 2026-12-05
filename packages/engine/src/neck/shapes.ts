@@ -12,8 +12,6 @@ export type Seat = "root" | "third" | "fifth" | "seventh";
 export type GripKind = "triad" | "shell" | "power";
 
 export interface NeckShape {
-  /** The tones low to high, as a player says them: `3-5-7`. */
-  readonly name: string;
   readonly kind: GripKind;
   /** The strings, low to high, as places in `OPEN_STRINGS`: 2 is the D string, 5 the high E. */
   readonly strings: readonly number[];
@@ -27,9 +25,9 @@ const GBE = [3, 4, 5];
 
 /** A closed triad on three neighbouring strings, in its three inversions. */
 const closed = (strings: readonly number[]): NeckShape[] => [
-  { name: "R-3-5", kind: "triad", strings, seats: ["root", "third", "fifth"] },
-  { name: "3-5-R", kind: "triad", strings, seats: ["third", "fifth", "root"] },
-  { name: "5-R-3", kind: "triad", strings, seats: ["fifth", "root", "third"] },
+  { kind: "triad", strings, seats: ["root", "third", "fifth"] },
+  { kind: "triad", strings, seats: ["third", "fifth", "root"] },
+  { kind: "triad", strings, seats: ["fifth", "root", "third"] },
 ];
 
 /** What a triad plays: major, minor, diminished, augmented, and the two suspensions. */
@@ -41,17 +39,17 @@ export const TRIADS: readonly NeckShape[] = [...closed(DGB), ...closed(GBE)];
  * minor triad, C7 an E diminished, Cm7 an E♭ major, Cm7♭5 an E♭ minor.
  */
 const rootless = (strings: readonly number[]): NeckShape[] => [
-  { name: "3-5-7", kind: "shell", strings, seats: ["third", "fifth", "seventh"] },
-  { name: "5-7-3", kind: "shell", strings, seats: ["fifth", "seventh", "third"] },
-  { name: "7-3-5", kind: "shell", strings, seats: ["seventh", "third", "fifth"] },
+  { kind: "shell", strings, seats: ["third", "fifth", "seventh"] },
+  { kind: "shell", strings, seats: ["fifth", "seventh", "third"] },
+  { kind: "shell", strings, seats: ["seventh", "third", "fifth"] },
 ];
 
 export const SHELLS: readonly NeckShape[] = [...rootless(DGB), ...rootless(GBE)];
 
 /** What a power chord plays: root, 5th and the root again. */
 export const POWERS: readonly NeckShape[] = [
-  { name: "R-5-R", kind: "power", strings: DGB, seats: ["root", "fifth", "root"] },
-  { name: "R-5-R", kind: "power", strings: GBE, seats: ["root", "fifth", "root"] },
+  { kind: "power", strings: DGB, seats: ["root", "fifth", "root"] },
+  { kind: "power", strings: GBE, seats: ["root", "fifth", "root"] },
 ];
 
 /**

@@ -4,12 +4,13 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Chord, FretWindow, Grip, ToneRole } from "@ensemble/engine";
+import type { Chord, FretWindow, Grip, NeckNote, ToneRole } from "@ensemble/engine";
 import {
   BASE_QUALITIES,
   chordFamily,
   chordTones,
   chordToString,
+  degreeName,
   expand,
   fretsOf,
   makeQuality,
@@ -23,11 +24,17 @@ import {
 } from "@ensemble/engine";
 import { LIBRARY } from "./takes.ts";
 
-/** The hand low on the neck, in the middle and high. */
+/**
+ * The hand at the first fret, low on the neck, in the middle and high: six frets, as the play
+ * screen's windows are. And the neck's last four frets alone, which only the engine can be asked
+ * for: there a chord held inside the window is often held on the last fret.
+ */
 const WINDOWS: readonly FretWindow[] = [
+  [1, 6],
   [2, 7],
   [5, 10],
   [9, 14],
+  [12, 15],
 ];
 
 /** The low E and A strings, and the top four, as the engine counts strings (0 is the low E). */
@@ -56,12 +63,18 @@ interface Voiced {
   readonly grips: readonly Grip[];
 }
 
-/** Every quality the format has, unaltered, on each of the twelve roots in turn. */
-const EVERY_CHORD: readonly { file: string; chords: Chord[] }[] = BASE_QUALITIES.map((base) => ({
-  file: `every "${base}" chord`,
+/**
+ * Every quality the format has, unaltered, on each of the twelve roots in turn; and the 11th
+ * chord with a ♯11, the one chord whose grip holds an altered tone that is not its 5th.
+ */
+const EVERY_CHORD: readonly { file: string; chords: Chord[] }[] = [
+  ...BASE_QUALITIES.map((base) => makeQuality(base)),
+  makeQuality("11", ["#11"]),
+].map((quality) => ({
+  file: `every "${qualityToString(quality)}" chord`,
   chords: Array.from({ length: 12 }, (_, pc) => ({
     root: spellPitchClass(pc, "flat"),
-    quality: makeQuality(base),
+    quality,
     bass: null,
   })),
 }));
@@ -84,6 +97,30 @@ function toneOf(chord: Chord, ...roles: ToneRole[]): number | null {
     if (tone) return mod12(pitchClass(chord.root) + tone.interval);
   }
   return null;
+}
+
+/** A degree's distance above the root in the major scale: what its plain name means. */
+const MAJOR: Readonly<Record<number, number>> = { 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+
+/** How a degree is marked when it is not the major scale's: twice lowered, lowered, as it is, raised. */
+const MARKS: Readonly<Record<number, string>> = { [-2]: "°", [-1]: "♭", 0: "", 1: "♯" };
+
+/**
+ * A note as a player names it against the root: `R`, or the degree its job counts with how far
+ * it is from the major scale's. A suspension is the 2nd or the 4th it is; an 11th is a 4th.
+ */
+function named({ role, interval }: Pick<NeckNote, "role" | "interval">): string {
+  if (role === "root") return "R";
+  const degrees: Partial<Record<ToneRole, number>> = {
+    sus: interval < 4 ? 2 : 4,
+    third: 3,
+    eleventh: 4,
+    fifth: 5,
+    sixth: 6,
+    seventh: 7,
+  };
+  const degree = degrees[role]!;
+  return `${MARKS[interval - MAJOR[degree]!]}${degree}`;
 }
 
 test("the neck: a grip is on the top four strings, and a hand can hold it", () => {
@@ -126,6 +163,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
   let triads = 0;
   let shells = 0;
   let powers = 0;
+  const names = new Set<string>();
   for (const voiced of VOICED) {
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
@@ -178,12 +216,15 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           ),
           `a note given a job the chord has not: ${at}`,
         );
+        assert.equal(degreeName(note), named(note), `a degree misnamed: ${at}`);
+        names.add(degreeName(note));
       }
       const third = toneOf(chord, "third", "sus", "eleventh");
       const fifth = toneOf(chord, "fifth");
       const seventh = toneOf(chord, "seventh", "sixth");
       if (chordFamily(chord.quality) === "power") {
         assert.deepEqual([...sounded].sort(), [root, fifth].sort(), `not root and 5th: ${at}`);
+        assert.equal(grip.kind, "power", `a power chord not marked one: ${at}`);
         powers++;
       } else if (seventh === null) {
         assert.equal(grip.notes.length, 3, `not three notes: ${at}`);
@@ -192,6 +233,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           [root, third, fifth].sort(),
           `not the triad's tones: ${at}`,
         );
+        assert.equal(grip.kind, "triad", `a triad not marked one: ${at}`);
         triads++;
       } else {
         // Three notes, one each: the 3rd (or what sits in its seat), the 5th (a ♭5 tells a m7♭5
@@ -203,6 +245,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           [third, fifth, seventh].sort(),
           `not the 3rd, 5th and 7th: ${at}`,
         );
+        assert.equal(grip.kind, "shell", `a seventh chord not marked one: ${at}`);
         shells++;
       }
     }
@@ -211,24 +254,74 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
     triads > 1000 && shells > 2000 && powers > 0,
     `${triads} triads, ${shells} shells and ${powers} power chords were read`,
   );
+  // Every name a grip's note can have was read: the root, and each degree as the format has it.
+  assert.deepEqual(
+    [...names].sort(),
+    ["R", "2", "♭3", "3", "4", "♯4", "♭5", "5", "♯5", "6", "°7", "♭7", "7"].sort(),
+    "the names read",
+  );
 });
 
-test("the neck: a chord has one grip through a song, and a triad never leaves the window", () => {
+/** The open strings, low E first, and the two sets of three neighbours among the top four. */
+const OPEN = [40, 45, 50, 55, 59, 64];
+const NEIGHBOURS = [
+  [2, 3, 4],
+  [3, 4, 5],
+];
+
+/**
+ * Whether a hand in the window can hold the chord there: its tones as the rule above has them
+ * (a power chord its root, 5th and root), one to a string on three neighbouring strings of the
+ * top four, no wider than four frets. Every way of putting three fingers down is tried.
+ */
+function holdable(chord: Chord, [low, high]: FretWindow): boolean {
+  const root = pitchClass(chord.root);
+  const fifth = toneOf(chord, "fifth");
+  const seventh = toneOf(chord, "seventh", "sixth");
+  const power = chordFamily(chord.quality) === "power";
+  const tones = [toneOf(chord, "third", "sus", "eleventh"), fifth, seventh ?? root].sort();
+  for (const strings of NEIGHBOURS) {
+    for (let a = low; a <= high; a++) {
+      for (let b = Math.max(low, a - 3); b <= Math.min(high, a + 3); b++) {
+        for (let c = Math.max(low, a - 3, b - 3); c <= Math.min(high, a + 3, b + 3); c++) {
+          const sounded = [a, b, c].map((fret, i) => mod12(OPEN[strings[i]!]! + fret));
+          if (power) {
+            if (sounded[0] === root && sounded[1] === fifth && sounded[2] === root) return true;
+          } else if (sounded.sort().every((tone, i) => tone === tones[i])) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+test("the neck: a chord has one grip through a song, a triad never leaves a window of six frets, and no grip leaves a window that a hand could hold inside it", () => {
+  let left = 0;
+  let atTheTop = 0;
   for (const voiced of VOICED) {
     const taken = new Map<string, string>();
+    const [low, high] = voiced.window;
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
       const sound = `${pitchClass(grip.chord.root)} ${qualityToString(grip.chord.quality)}`;
+      const known = taken.has(sound);
       assert.equal(taken.get(sound) ?? grip.tab, grip.tab, `a second grip for one chord: ${at}`);
       taken.set(sound, grip.tab);
-      if (grip.kind !== "triad") continue;
-      const [low, high] = voiced.window;
-      assert.ok(
-        grip.notes.every((note) => note.fret >= low && note.fret <= high),
-        `a triad outside the window: ${at}`,
-      );
+      const inside = grip.notes.every((note) => note.fret >= low && note.fret <= high);
+      if (grip.kind === "triad" && high - low === 5) {
+        assert.ok(inside, `a triad outside the window: ${at}`);
+      }
+      if (known) continue;
+      if (inside) {
+        if (grip.notes.some((note) => note.fret === 15)) atTheTop++;
+        continue;
+      }
+      assert.ok(!holdable(grip.chord, voiced.window), `it could be held inside the window: ${at}`);
+      left++;
     }
   }
+  // Both were read: grips that left the window, and grips on the neck's last fret.
+  assert.ok(left > 200 && atTheTop > 100, `${left} grips left the window, ${atTheTop} at fret 15`);
 });
 
 test("the neck: every quality the format has, on every root, has a grip, and the same chords give the same grips", () => {

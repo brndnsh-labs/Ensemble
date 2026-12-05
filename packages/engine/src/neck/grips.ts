@@ -52,8 +52,6 @@ export interface RootMark {
 export interface Grip {
   readonly chord: Chord;
   readonly kind: GripKind;
-  /** The grip's tones low to high, as a player says them: `3-5-7`. */
-  readonly shape: string;
   /** Low string first. */
   readonly notes: readonly NeckNote[];
   /** The fret under the first finger. */
@@ -104,6 +102,8 @@ function places(chord: Chord): Place[] {
   const found: Place[] = [];
   for (const shape of shapesFor(chord.quality)) {
     const tones = shape.seats.map((seat) => toneIn(chord.quality, seat));
+    // No quality the format has trips this: each has a tone for every seat of its shapes. One
+    // added without would have no place here, and so no grip, which the properties would say.
     if (!tones.every((tone) => tone !== null)) continue;
     // Each string's note above the lowest: the nearest of its tone over the string under it.
     const above = [0];
@@ -336,7 +336,6 @@ export function neckGrips(chords: readonly Chord[], window: FretWindow = NECK_WI
     const grip: Grip = {
       chord,
       kind: place.shape.kind,
-      shape: place.shape.name,
       notes: strings.map((string, n) => ({
         string,
         fret: place.frets[n]!,
@@ -359,6 +358,8 @@ export function neckGrips(chords: readonly Chord[], window: FretWindow = NECK_WI
 export function degreeName(note: Pick<NeckNote, "role" | "interval">): string {
   if (note.role === "root") return "R";
   if (note.role === "seventh" && note.interval === 9) return "°7";
+  // An 11th chord's ♯11 is its 4th raised: the chord has its 5th as well.
+  if (note.role === "eleventh" && note.interval === 6) return "♯4";
   return NAMES[note.interval] ?? String(note.interval);
 }
 
