@@ -114,9 +114,12 @@ const box: Line["tones"] = [
         ],
       },
       // New here: the walk through the fourth, up to the 5th and back. The #4 passes between
-      // the 4th and the 5th on the weak beats.
+      // the 4th and the 5th on the weak beats, so it is played only where the chord has a
+      // 4th: over a #11 (a dominant falling a half step, a backdoor) the 4th would fall back
+      // to the 3rd and the #4 pass between nothing.
       {
         name: "walk through the fourth",
+        when: { has: ["4"] },
         home: 1,
         answer: 2,
         bars: [

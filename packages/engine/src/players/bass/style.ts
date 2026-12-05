@@ -112,6 +112,12 @@ export interface LineShape {
    * the section may play on this kind of chord. Zero: never an answer. Default 1.
    */
   readonly answer?: number;
+  /**
+   * What a chord must be for this shape to be played over it: a shape that walks through a
+   * tone names it in `has`, and is not played where that tone would fall back to another. On
+   * a sequence, what a chord must be for the sequence to be its line at all.
+   */
+  readonly when?: ChordCondition;
 }
 
 /**
@@ -120,7 +126,6 @@ export interface LineShape {
  * the phrase. With no others, every bar on such a chord plays `bars`.
  */
 export interface ToneSequence extends LineShape {
-  readonly when?: ChordCondition;
   readonly others?: readonly LineShape[];
 }
 
