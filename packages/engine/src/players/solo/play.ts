@@ -229,7 +229,8 @@ export function soloPart(
     const leading = lead ? writeLead(lead, first) : [];
     // An idea said a beat away keeps every note's length and shake, its last note a pulse
     // shorter at most for its breath; where it cannot, it is not offered (SO-08, SO-17).
-    const realised = offered.map((phrase) => realise(world, phrase, accent, from));
+    const airs = offered.map((phrase) => realiseAir(world, phrase, accent, from));
+    const realised = airs.map(({ notes }) => notes);
     // An idea moved as main moves it is held to main's check; one moved by the stricter
     // rules only where main's of the same idea is refused, and then to the stricter check.
     const mainKept = new Set<Phrase>();
@@ -249,8 +250,12 @@ export function soloPart(
       }
       return !mainKept.has(inPlace) && keepsLengths(asHeard(inPlace), realised[i]!);
     });
-    const phrases = offered.filter((_, i) => keeps[i]);
-    const notes = realised.filter((_, i) => keeps[i]);
+    // A phrase a horn cannot breathe in is not offered, as a phrase out of the line is not
+    // (#2427). Where none of the slot's can, it is offered as before: they all run out of air.
+    const breathes = keeps.map((kept, i) => kept && !airs[i]!.blown);
+    const offers = breathes.includes(true) ? breathes : keeps;
+    const phrases = offered.filter((_, i) => offers[i]);
+    const notes = realised.filter((_, i) => offers[i]);
     /** A phrase's notes as heard, the pass before's pickup into it included. */
     const heardOf = (played: readonly SoloNote[]) => {
       const heard = [...leading, ...played].map((note) => sounding(world, note));
@@ -633,6 +638,8 @@ function moveOf(
  * breathes at the last note since it last breathed that can (#2425): the phrase is played
  * again with that note let go early. Each time round asks one more note, and only where a
  * note could not; where every note could, nothing is asked and the phrase is as it was.
+ * A horn's note held past its air stops when the air does, wherever it is in the phrase
+ * (#2427).
  */
 function realise(
   world: World,
@@ -642,10 +649,32 @@ function realise(
   /** Not stopped at a change it is not a tone of: the idea's own lengths, as a measure. */
   uncut = false,
 ): SoloNote[] {
+  return realiseAir(world, phrase, accent, breathedAt, uncut).notes;
+}
+
+/**
+ * `realise`, and whether the phrase as realised still has a note that starts out of a horn's
+ * air with no breath before it, every note that could give one up asked (#2427). Such a
+ * phrase is not offered. Never so for an instrument with no lungs.
+ */
+function realiseAir(
+  world: World,
+  phrase: Phrase,
+  accent: number,
+  breathedAt?: number,
+  uncut = false,
+): { notes: SoloNote[]; blown: boolean } {
   const asked = new Set<number>();
   for (;;) {
-    const { notes, reach } = realiseBreathing(world, phrase, accent, breathedAt, uncut, asked);
-    if (reach === undefined) return notes;
+    const { notes, reach, blown } = realiseBreathing(
+      world,
+      phrase,
+      accent,
+      breathedAt,
+      uncut,
+      asked,
+    );
+    if (reach === undefined) return { notes, blown };
     asked.add(reach);
   }
 }
@@ -653,7 +682,7 @@ function realise(
 /**
  * `realise`, with the notes `asked` to give a breath up let go early, and the note it asks
  * next: the last since the horn breathed that can give one up, before the first note it runs
- * out of air on that cannot.
+ * out of air on that cannot; and whether a note still starts out of air with none to ask.
  */
 function realiseBreathing(
   world: World,
@@ -662,7 +691,7 @@ function realiseBreathing(
   breathedAt: number | undefined,
   uncut: boolean,
   asked: ReadonlySet<number>,
-): { notes: SoloNote[]; reach: number | undefined } {
+): { notes: SoloNote[]; reach: number | undefined; blown: boolean } {
   const { solo, instrument, harmony } = world;
   const { slot } = phrase;
   const touch = solo.touch;
@@ -680,6 +709,11 @@ function realiseBreathing(
   // The note it last breathed before, and the note it asks to give a breath up.
   let since = 0;
   let reach: number | undefined;
+  // A note played out of air: one that starts past the lungs with no breath before it.
+  let blown = false;
+  // How long a note struck here may sound before the air is gone. (A sixteenth in hand:
+  // the swing can carry a note's end that much later.) Infinite with no lungs.
+  const airAt = (tick: number) => Math.floor(breathed + lungs - tick - STEP);
   // Whether that left a breath is judged as heard too: swing carries the end of a note
   // cut on an "and" later, and a gap that is a breath on paper may not be one.
   const heard = (at: number, where: PlanBar) => {
@@ -696,6 +730,12 @@ function realiseBreathing(
     let until = next.tick - breath;
     while (until > tick && entry - heard(until, bar) < breath) until -= STEP;
     return until - tick >= STEP ? until - tick : undefined;
+  };
+  // The last note before the `i`th since the horn last breathed that can give a breath up and
+  // has not been asked to.
+  const reachBack = (i: number): number | undefined => {
+    for (let k = i - 1; k >= since; k--) if (!asked.has(k) && givesUp(k) !== undefined) return k;
+    return undefined;
   };
 
   const notes = all.flatMap(({ spot, pitch, lead, bend }, i): SoloNote[] => {
@@ -715,10 +755,7 @@ function realiseBreathing(
     if (!next && isFinal(all[i])) {
       return finalStrikes(bar, tick).map((strike, s, strikes) => {
         // A horn holds the last note as long as the band does, or as long as it has air.
-        const duration = Math.min(
-          strike.duration,
-          Math.max(PPQ, Math.floor(breathed + lungs - strike.tick - STEP)),
-        );
+        const duration = Math.min(strike.duration, Math.max(PPQ, airAt(strike.tick)));
         return {
           bar,
           tick: strike.tick,
@@ -764,8 +801,7 @@ function realiseBreathing(
       let until = Math.floor((limit - breath) / STEP) * STEP;
       while (until > 0 && bend(limit) - bend(until) < breath) until -= STEP;
       duration = Math.min(duration, Math.max(EIGHTH, bar.start + until - tick));
-      // (A sixteenth in hand: the swing can carry a note's end that much later.)
-      duration = Math.min(duration, Math.max(EIGHTH, Math.floor(breathed + lungs - tick - STEP)));
+      duration = Math.min(duration, Math.max(EIGHTH, airAt(tick)));
     }
     // In the rhythm the note is as long as its space, however the hand lifts off it.
     let value = keptLength ? Math.min(kept.value, space) : duration;
@@ -796,6 +832,9 @@ function realiseBreathing(
       const gives = givesUp(i);
       if (gives !== undefined) duration = Math.min(duration, gives);
     }
+    // Any note held past the air stops when it is gone, as the note that ends a line does;
+    // never under an eighth: where the air is shorter, the floor wins.
+    duration = Math.min(duration, Math.max(EIGHTH, airAt(tick)));
     // A breath after it, as heard, and it ends a phrase as heard; the last note of a phrase
     // always has one before whatever follows.
     let ends = !next;
@@ -807,11 +846,11 @@ function realiseBreathing(
       if (gap >= breath) {
         breathed = next.spot.tick;
         since = i + 1;
-      } else if (gone && reach === undefined) {
+      } else if (gone) {
         // Out of air, and this note could not give a breath up: the last before it that can.
-        for (let k = i - 1; k >= since && reach === undefined; k--) {
-          if (!asked.has(k) && givesUp(k) !== undefined) reach = k;
-        }
+        // With none left to ask, the next note starts out of air: the phrase is blown.
+        reach ??= reachBack(i);
+        blown = true;
       }
       ends = gap >= breath && !lead;
     }
@@ -832,7 +871,7 @@ function realiseBreathing(
       },
     ];
   });
-  return { notes, reach };
+  return { notes, reach, blown };
 }
 
 /**
