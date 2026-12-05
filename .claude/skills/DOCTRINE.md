@@ -1,4 +1,4 @@
-<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=c406993ae207 — managed by the-cycle; edit the template, not this file -->
+<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=a093e4b946e5 — managed by the-cycle; edit the template, not this file -->
 # Pipeline doctrine (shared)
 
 The rules every ensemble pipeline skill shares; a skill citing `§N` means this file. **Read it
@@ -133,7 +133,7 @@ A spawned agent's "gates green" or "done" is a claim: re-run the gates yourself 
 files actually changed before you rely on it.
 
 - **`pnpm check`** is typecheck, lint and the engine suite (corpus, properties, goldens on two seeds) under its budget, counted in CPU seconds (`docs/TESTING.md`), and an exceeded budget fails it. The answer to that is to consolidate or delete, never to raise the limit: raising it is a §5 brake. Lint also holds the boundaries: no `Math.random`, `Date.now` or `performance.now` in `packages/engine/src` (`tools/no-ambient-inputs.grit`), and the import rules between `engine`, `audio` and `app` (`biome.json`).
-- **`pnpm score`** compares every style's scorecard with its baseline in `scorecard/<style>.json` and fails only on a drop past a metric's tolerance. Movement inside tolerance is reported in the PR, not hidden. `ensemble score --update` accepts a new baseline: an improvement may be accepted with a line in `docs/decisions/`; accepting a drop is a §5 brake.
+- **`pnpm score`** compares every style's scorecard with its baseline in `scorecard/<style>.json` and fails on a drop past a metric's tolerance, on a measure that reads more than a quarter fewer takes than its baseline was made of, and on a measure in the baseline that is gone. Movement inside tolerance is reported in the PR, not hidden. `ensemble score --update` accepts a new baseline: an improvement may be accepted with a line in `docs/decisions/`; accepting a drop is a §5 brake.
 - **A golden that moved** (`test/goldens/`) is either the point of the change or a bug. If it is the point, `pnpm goldens` and a line in `docs/decisions/` saying why the output changed; never rewrite goldens to get green without knowing which notes moved.
 - **Before a listening gate**, also `pnpm test:full` (six seeds).
 - **CI runs more than the local gates**: `pnpm smoke` (the five browser journeys, needs Google Chrome) and `pnpm image`. Run `pnpm smoke` locally when the diff touches `packages/app`, `packages/audio` or `smoke/`.

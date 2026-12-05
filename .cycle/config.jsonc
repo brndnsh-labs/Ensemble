@@ -64,7 +64,8 @@
   },
   // `pnpm check` is typecheck, lint and the engine suite under its time budget.
   // `pnpm score` is every style's scorecard against its accepted baseline; it
-  // fails only on a drop past a metric's tolerance. The browser smoke journeys
+  // fails on a drop past a metric's tolerance, on a measure reading more than a
+  // quarter fewer takes than its baseline, and on one gone. The browser smoke journeys
   // (`pnpm smoke`) run in CI on the PR, per docs/TESTING.md, not here.
   "gates": {
     "check": "pnpm check",

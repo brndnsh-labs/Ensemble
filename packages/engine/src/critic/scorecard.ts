@@ -15,8 +15,15 @@ export interface ScoreLine {
   readonly id: string;
   readonly says: string;
   readonly unit: Measure["unit"];
-  /** Takes that had enough cases to measure. */
+  /** Takes that had enough cases to measure; 1 for a measure of the whole run. */
   readonly takes: number;
+  /**
+   * True for a measure of the whole run: one value, read over every take at
+   * once. What it read is counted in cases, not takes.
+   */
+  readonly ofRun: boolean;
+  /** Every case of every take read, counted together. */
+  readonly cases: number;
   readonly mean: number;
   readonly min: number;
   /** The value one take in ten falls below. */
@@ -88,6 +95,8 @@ export function scorecard(
       says: measure.says,
       unit: measure.unit,
       takes: values.length,
+      ofRun: measure.across !== undefined,
+      cases,
       mean: sorted.reduce((sum, v) => sum + v, 0) / sorted.length,
       min: sorted[0]!,
       p10: at(0.1),
@@ -104,8 +113,16 @@ export function scorecard(
   return lines;
 }
 
-/** What a baseline file keeps for each measure. */
+/**
+ * What a baseline file keeps for each measure. The count of what it read comes
+ * first: `takes` for a measure of each take, `cases` for one of the whole run.
+ * A baseline written before the count was kept has neither.
+ */
 export interface BaselineLine {
+  /** How many takes the line is made of: those with enough cases to measure. */
+  readonly takes?: number;
+  /** For a measure of the whole run: how many cases its one value is read over. */
+  readonly cases?: number;
   readonly mean: number;
   readonly p10: number;
   readonly p90: number;
@@ -119,6 +136,7 @@ export function toBaseline(lines: readonly ScoreLine[]): Baseline {
   const baseline: Record<string, BaselineLine> = {};
   for (const line of lines) {
     baseline[line.id] = {
+      ...(line.ofRun ? { cases: line.cases } : { takes: line.takes }),
       mean: round(line.mean),
       p10: round(line.p10),
       p90: round(line.p90),
@@ -157,4 +175,34 @@ export function regressions(
     }
   }
   return problems;
+}
+
+/** What a baseline line's count is of, and how many: takes, or a measure of the run's cases. */
+export function countOf(line: BaselineLine): { readonly n: number; readonly of: string } | null {
+  if (line.takes !== undefined) return { n: line.takes, of: "takes" };
+  if (line.cases !== undefined) return { n: line.cases, of: "cases" };
+  return null;
+}
+
+/**
+ * Measures that read materially fewer takes (or, for a measure of the run,
+ * cases) than the baseline was made of: more than `share` of them gone. A line
+ * read over fewer takes can keep its figures and its takes in target while it
+ * says less. Counts are only comparable over the run the baseline was made
+ * from; a baseline line with no count is not compared.
+ */
+export function readFewer(
+  lines: readonly ScoreLine[],
+  baseline: Baseline,
+  share: number,
+): { readonly id: string; readonly of: string; readonly now: number; readonly was: number }[] {
+  const fewer: { id: string; of: string; now: number; was: number }[] = [];
+  for (const line of lines) {
+    const was = baseline[line.id];
+    const count = was ? countOf(was) : null;
+    if (!count) continue;
+    const now = count.of === "cases" ? line.cases : line.takes;
+    if (now < count.n * (1 - share)) fewer.push({ id: line.id, of: count.of, now, was: count.n });
+  }
+  return fewer;
 }
