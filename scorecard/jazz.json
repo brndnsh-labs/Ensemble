@@ -650,6 +650,13 @@
     "p90": 0.0417,
     "inTarget": null
   },
+  "solo.threes": {
+    "takes": 46,
+    "mean": 0,
+    "p10": 0,
+    "p90": 0,
+    "inTarget": null
+  },
   "solo.displaced-early": {
     "takes": 10,
     "mean": 0.55,

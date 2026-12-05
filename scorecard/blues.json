@@ -176,7 +176,7 @@
   },
   "chords.top-steps": {
     "takes": 200,
-    "mean": 0.6497,
+    "mean": 0.6498,
     "p10": 0.46,
     "p90": 0.92,
     "inTarget": 1
@@ -190,14 +190,14 @@
   },
   "chords.top-leaps": {
     "takes": 200,
-    "mean": 0.0049,
+    "mean": 0.0048,
     "p10": 0,
     "p90": 0.02,
     "inTarget": 1
   },
   "chords.top-movement": {
     "takes": 200,
-    "mean": 1.2662,
+    "mean": 1.2659,
     "p10": 1,
     "p90": 1.7714,
     "inTarget": 1
@@ -358,7 +358,7 @@
   },
   "chords.on-the-soloists-note": {
     "takes": 43,
-    "mean": 0.094,
+    "mean": 0.0941,
     "p10": 0.0204,
     "p90": 0.1553,
     "inTarget": 0.8372
@@ -428,7 +428,7 @@
   },
   "chords.answers-louder": {
     "takes": 43,
-    "mean": 3.7066,
+    "mean": 3.7063,
     "p10": 2.0146,
     "p90": 5.0966,
     "inTarget": 0.9767
@@ -456,14 +456,14 @@
   },
   "solo.thirds-and-sevenths-on-changes": {
     "takes": 58,
-    "mean": 0.7405,
+    "mean": 0.741,
     "p10": 0.5926,
     "p90": 0.8611,
     "inTarget": 0.9828
   },
   "solo.beats-on-chord-tones": {
     "takes": 60,
-    "mean": 0.8818,
+    "mean": 0.8823,
     "p10": 0.8125,
     "p90": 0.9412,
     "inTarget": 1
@@ -477,7 +477,7 @@
   },
   "solo.sounding-on-beats-on-chord-tones": {
     "takes": 60,
-    "mean": 0.8915,
+    "mean": 0.892,
     "p10": 0.8321,
     "p90": 0.9483,
     "inTarget": null
@@ -505,7 +505,7 @@
   },
   "solo.phrase-likeness": {
     "takes": 60,
-    "mean": 0.6058,
+    "mean": 0.606,
     "p10": 0.4971,
     "p90": 0.7212,
     "inTarget": null
@@ -527,6 +527,13 @@
   "solo.bursts": {
     "takes": 60,
     "mean": 0.0056,
+    "p10": 0,
+    "p90": 0,
+    "inTarget": null
+  },
+  "solo.threes": {
+    "takes": 60,
+    "mean": 0.0083,
     "p10": 0,
     "p90": 0,
     "inTarget": null
@@ -610,7 +617,7 @@
   },
   "solo.rises": {
     "takes": 60,
-    "mean": 4.5147,
+    "mean": 4.5159,
     "p10": 3.3473,
     "p90": 5.6762,
     "inTarget": 1
@@ -645,7 +652,7 @@
   },
   "solo.steps": {
     "takes": 60,
-    "mean": 0.8349,
+    "mean": 0.8351,
     "p10": 0.7746,
     "p90": 0.8952,
     "inTarget": null
@@ -666,7 +673,7 @@
   },
   "solo.trills": {
     "takes": 60,
-    "mean": 0.0089,
+    "mean": 0.009,
     "p10": 0,
     "p90": 0.0192,
     "inTarget": 1
@@ -687,7 +694,7 @@
   },
   "solo.cost": {
     "takes": 60,
-    "mean": 1.5436,
+    "mean": 1.5434,
     "p10": 1.3473,
     "p90": 1.7518,
     "inTarget": 0.95

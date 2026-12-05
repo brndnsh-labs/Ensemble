@@ -8,7 +8,7 @@
 import { PPQ } from "../../chart/types.ts";
 import type { Scored } from "../../critic/choose.ts";
 import { score } from "../../critic/choose.ts";
-import { swing } from "../../perform/feel.ts";
+import { energyGain, swing, touchRange } from "../../perform/feel.ts";
 import { cells, STEP } from "../../perform/grid.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { onAnd, onPulse, pulseAt, pulseTicks } from "../../perform/meter.ts";
@@ -33,6 +33,7 @@ import { opensPass, passPickup, phrasesFor } from "./phrases.ts";
 import type { Slot, World } from "./slots.ts";
 import { displaceOf, doubleChanceOf, fourPulses, levelIndex, worldOf } from "./slots.ts";
 import type { Form, Role } from "./style.ts";
+import { mayGroup } from "./threes.ts";
 
 /**
  * A phrase of a solo where an idea said again whole was drawn to be said a beat early or
@@ -79,6 +80,8 @@ interface SoloNote {
   readonly lasts?: number;
   /** A note of a pickup into the phrase. */
   readonly lead: boolean;
+  /** The first note of a group of a figure in threes, and how much louder it is struck than the rest of its group: struck, never slurred to. */
+  readonly accent?: number;
 }
 
 /** A soloist's note as the band is given it. */
@@ -136,6 +139,8 @@ export function soloPart(
   let fell = false;
   /** This solo has played its run in double time. */
   let doubled = false;
+  /** This solo has played its figure in threes. */
+  let grouped = false;
   /** What the solo played: its first chorus's notes and beats, and the phrase before's. */
   let firstChorus = { notes: 0, beats: 0 };
   let lastPhrase: PlayedPhrase | null = null;
@@ -176,6 +181,7 @@ export function soloPart(
       playedAt = new Map();
       fell = false;
       doubled = false;
+      grouped = false;
       firstChorus = { notes: 0, beats: 0 };
       lastPhrase = null;
     }
@@ -224,6 +230,7 @@ export function soloPart(
             value: note.lasts ?? note.value,
           })),
       },
+      !grouped && threesAt(world, s, heldRng(rng, "threes", "phrase", first)),
     );
     // The pass before's pickup into this phrase is played as it was made, whichever is chosen.
     const leading = lead ? writeLead(lead, first) : [];
@@ -237,6 +244,8 @@ export function soloPart(
     const keeps = offered.map((phrase, i) => {
       const { inPlace } = phrase;
       if (!inPlace) {
+        // A figure in threes lands held, as a run does.
+        if (phrase.threes) return landsHeld(world, phrase.threes.lands, realised[i]!);
         if (!phrase.burst) return true;
         return (
           landsHeld(world, phrase.burst.lands, realised[i]!) &&
@@ -273,6 +282,7 @@ export function soloPart(
           ) {
             return [];
           }
+          if (one.threes && !landsHeld(world, one.threes.lands, air.notes)) return [];
           return [{ phrase: one, notes: air.notes }];
         });
     const offers = breathes.includes(true) ? breathes : keeps;
@@ -298,6 +308,7 @@ export function soloPart(
         earlier,
         ...(phrase.inPlace && { moved: true }),
         ...(plain && { heardAs: heardOf(realise(world, plain, accent, from)) }),
+        ...(phrase.threes && { threes: phrase.threes }),
         world,
       };
     });
@@ -348,6 +359,7 @@ export function soloPart(
     }
     fell = horned.fell;
     if (phrase.burst) doubled = true;
+    if (phrase.threes) grouped = true;
     const opens = slot.bars[0]!.start;
     for (const note of played) {
       // A pickup struck before the phrase's first bar leads into it, from wherever it is played.
@@ -413,6 +425,20 @@ function doubleTimeAt(world: World, s: number, draw: Rng): number | null {
   if (slow && (plan.soloDensity ?? 0.5) < slow.from) return null;
   if (!draw.chance(doubleChanceOf(plan, solo))) return null;
   return slow ? slow.longest : doubleTime.bars.longest;
+}
+
+/**
+ * Whether the phrase in a slot is offered a figure in threes: where the style plays one, in the
+ * solo's later half (by its phrases), never its first or last phrase, the climb, or where the
+ * tune ends; at or over the busiest level the style's arc asks for (what a hot band or the
+ * player's setting lifts a phrase to is busier still); then as often as the style says, drawn by
+ * the phrase's place. A style that plays none draws nothing. Whether one will go is the phrase's
+ * own (`threesOf`).
+ */
+function threesAt(world: World, s: number, draw: Rng): boolean {
+  const { threes } = world.solo;
+  if (!threes || threes.chance <= 0 || !mayGroup(world.solo, world.slots[s]!)) return false;
+  return draw.chance(threes.chance);
 }
 
 /** What a phrase of the solo played: its notes struck in its own bars, its beats, its empty bars. */
@@ -613,7 +639,13 @@ function soundsFor(world: World, bar: PlanBar, tick: number, duration: number): 
 /** A written note as it will sound once the band's swing has bent it. */
 function sounding(world: World, note: SoloNote): Sounding {
   const length = soundsFor(world, note.bar, note.tick, note.duration);
-  return { bar: note.bar, tick: note.tick, ends: note.tick + length, pitch: note.pitch };
+  return {
+    bar: note.bar,
+    tick: note.tick,
+    ends: note.tick + length,
+    pitch: note.pitch,
+    velocity: note.velocity,
+  };
 }
 
 /**
@@ -781,7 +813,7 @@ function realiseBreathing(
     return undefined;
   };
 
-  const notes = all.flatMap(({ spot, pitch, lead, bend }, i): SoloNote[] => {
+  const notes = all.flatMap(({ spot, pitch, lead, bend, accent: stress }, i): SoloNote[] => {
     const { bar, tick } = spot;
     const next = all[i + 1];
     const before = all[i - 1];
@@ -789,7 +821,9 @@ function realiseBreathing(
     let level =
       (slot.peak && !lead ? touch.peak : touch.level) + touch.perSemitone * (pitch - home);
     if (spot.hold <= EIGHTH && onAnd(bar.meter, tick - bar.start)) level += touch.offbeat;
-    if (before && next && pitch < before.pitch && pitch < next.pitch) level -= touch.valley;
+    // A group's first note in a figure in threes is struck louder, never let down in a valley.
+    if (stress) level += stress;
+    else if (before && next && pitch < before.pitch && pitch < next.pitch) level -= touch.valley;
     if (lead) level -= touch.pickup;
     const velocity = Math.round(Math.min(touch.ceiling, Math.max(touch.floor, level)));
 
@@ -911,10 +945,49 @@ function realiseBreathing(
         lasts: value,
         ends,
         lead: lead === true,
+        ...(stress ? { accent: stress } : {}),
       },
     ];
   });
-  return { notes, reach, blown };
+  return { notes: grouped(notes, solo.threes?.group ?? 0, world), reach, blown };
+}
+
+/**
+ * A figure in threes' groups as struck: each group's first note `accent` louder than the
+ * loudest of the rest of its group (the line's own levels, the pitch's and the off-beat's, may
+ * put a later note above it), and far enough above it that, played at each note's energy with
+ * the player's own touch moving each either way, it is still struck harder; within the touch's
+ * ceiling, the rest let down where the ceiling leaves no room.
+ */
+function grouped(notes: SoloNote[], group: number, world: World): SoloNote[] {
+  if (group === 0 || !notes.some((note) => note.accent !== undefined)) return notes;
+  const { touch } = world.solo;
+  // Two touches the most apart, and a step for the rounding to a whole velocity.
+  const apart = 2 * touchRange(world.feel) + 1;
+  const gain = (note: SoloNote) => energyGain(note.bar.seats.solo ?? note.bar.energy);
+  const out = [...notes];
+  for (let i = 0; i < out.length; i++) {
+    const first = out[i]!;
+    if (first.accent === undefined) continue;
+    const rest = out.slice(i + 1, i + group);
+    const stress = first.accent;
+    const at = gain(first);
+    const top = Math.min(
+      touch.ceiling,
+      Math.max(
+        first.velocity,
+        ...rest.map((note) =>
+          Math.max(note.velocity + stress, Math.ceil((note.velocity * gain(note) + apart) / at)),
+        ),
+      ),
+    );
+    out[i] = { ...first, velocity: top };
+    rest.forEach((note, k) => {
+      const under = Math.min(top - stress, Math.floor((top * at - apart) / gain(note)));
+      out[i + 1 + k] = { ...note, velocity: Math.max(1, Math.min(note.velocity, under)) };
+    });
+  }
+  return out;
 }
 
 /**
@@ -1258,12 +1331,14 @@ function slurs(world: World, phrase: Phrase, notes: readonly SoloNote[], rng: Rn
   };
   const plain = (note: SoloNote) =>
     !note.lead && !note.move?.glide && note.bar.ending === null && !landing(note);
+  // A group's first note in a figure in threes is struck: its accent is the group.
+  const struck = (note: SoloNote) => plain(note) && !note.accent;
   // The first note of each pair that may be one string, by the index of the first.
   const pairs = notes.flatMap((first, i) => {
     const second = notes[i + 1];
     const before = notes[i - 1];
     if (!second || !before || before.ends || first.ends) return [];
-    if (!plain(first) || !plain(second) || before.lead) return [];
+    if (!plain(first) || !struck(second) || before.lead) return [];
     if (first.value > EIGHTH || first.value > second.value) return [];
     if (second.tick !== first.tick + first.value) return [];
     const step = second.pitch - first.pitch;
