@@ -379,10 +379,10 @@
   },
   "chords.held": {
     "takes": 119,
-    "mean": 0.1717,
+    "mean": 0.1712,
     "p10": 0.0596,
-    "p90": 0.3077,
-    "inTarget": 0.9244
+    "p90": 0.2895,
+    "inTarget": 0.916
   },
   "chords.held-quiet": {
     "takes": 123,
@@ -470,10 +470,10 @@
   },
   "chords.on-the-soloists-note": {
     "takes": 34,
-    "mean": 0.19,
-    "p10": 0.1161,
-    "p90": 0.2615,
-    "inTarget": 0.2941
+    "mean": 0.1918,
+    "p10": 0.1165,
+    "p90": 0.258,
+    "inTarget": 0.2647
   },
   "chords.in-the-soloists-register-with-room": {
     "takes": 34,
@@ -498,9 +498,9 @@
   },
   "chords.overlap-over-chance": {
     "takes": 34,
-    "mean": 0.0211,
-    "p10": -0.0324,
-    "p90": 0.0776,
+    "mean": 0.0207,
+    "p10": -0.0322,
+    "p90": 0.07,
     "inTarget": 0.8824
   },
   "chords.struck-with-the-soloist": {
@@ -827,10 +827,10 @@
   },
   "solo.entered-early": {
     "takes": 46,
-    "mean": 0.2814,
-    "p10": 0.0833,
-    "p90": 0.4583,
-    "inTarget": 0.9348
+    "mean": 0.279,
+    "p10": 0.0741,
+    "p90": 0.5,
+    "inTarget": 0.913
   },
   "solo.cost": {
     "takes": 46,
