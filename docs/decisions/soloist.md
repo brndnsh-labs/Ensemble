@@ -976,3 +976,94 @@ Brandon, of both pages at once: "Restatements and horn breath sound good". Passe
 
 - **#2419** (`out/solo-varied/`: ten pairs in the blues and rock, `main` beside the build, the phrase restated and the one that says it again with one thing changed). He named no clip and answered neither question in its own words (is the second phrase still the first said again; does the change sit well where it falls). Blues and rock keep `habits.vary` as built; rock keeps its `rhythm-as-before` weight of 0.2, and its seven baseline lines were accepted before this was written (763a7269). #2421 (the same device for jazz and the rest) is unblocked.
 - **#2425** (`out/horn-breath/`: four pairs, the alto at 50). He named no clip and did not speak of the second question (a note given up shaken mid-phrase, before the phrase's own shaken last note): it stands as built. No baseline holds a take the change reaches, so the pass vouches for no measure.
+
+## country's and acoustic's soloists push a note across the beat (2026-12-05, #2420)
+
+Brandon wants the soloist's rhythm more interesting without it becoming chaotic. The count of #2417 found these two push least (`solo.pushed` 1.6% in country, 2.0% in acoustic, against 26% in neo-soul and 11% in disco), country's 4/4 cells were rock's character for character, and country's phrases began on the one in 71% of cases. Data only: no file under `packages/engine` changed.
+
+- **The finding, corrected.** Acoustic already had two sparse cells that hold the "and" of 2 across 3 (`..x- x-x- ---- ....`, `x--- x-x- ---- ....`, as ST-acoustic-26 writes them) and country one ending (rock's `..x- x-x- ---- ----`); they push little because those are drawn at the quietest level or only at a phrase's end.
+- **The cells.** No note writes a country lead's rhythm (its notes name acoustic as its nearest style and rock for the train beat), so country's are rock's cells or a figure of its own band, each with a note struck on an "and" and held across the next beat, on its straight eighths (ST-country-02). Acoustic's are ST-acoustic-26's own cells with the 3 tied over from the "and" before, as its two sparse cells already are.
+  - country sparse `x--- --x- ---- ....`: rock's `x-----x-x-------` (ST-rock-22) with its 3 tied over and a breath on 4, **in place of** rock's `x--- x--- ---- ....` (the level keeps four cells and its notes a bar);
+  - country medium `x--- x-x- x-x- ----`: rock's `x---x-x-x---x---` with its 4 struck an eighth early, on the "and" of 3, and held through 4;
+  - country busy `..x- x-x- --x- xxxx`: the hot piano's boom-chicka (ST-country-06, `..x.X.x...x.X.x.`) as a line ending in rock's sixteenth burst: it enters late, and its "and" of 2 is held across 3, which the figure leaves empty;
+  - acoustic medium `x--- x-x- ---- x---`: ST-acoustic-26's `x---x-x-x---x---`, its 3 tied over;
+  - acoustic busy `x-x- x-x- --x- x---`: ST-acoustic-26's `x-x-x-x-x---x---`, its 3 tied over and struck again on the "and";
+  - **acoustic's sparse level gains none**: the folk lilt with its 3 tied over (`x--- --x- ---- ....`, ST-acoustic-29) took 47% of its sparse bars in the first build.
+  - Nothing is quicker than an eighth but the burst rock's busy cells already have, nothing is tied over a barline, the endings are unchanged (`validate.ts`'s rule holds), and each level's notes a bar stay near its `notesPerBar` (country's new cells strike 2, 5 and 8 notes against 1.6, 3.5 and 6; acoustic's 4 and 6 against 3.4 and 4.8, as their levels' other cells do). ST-acoustic-33's "no mid-bar pushes" is the comp's anticipation of a chord, not the line's.
+- **The meters.** Six and twelve are written in both styles and unchanged (no chart of country's is in either). The meters the engine makes from four (3/4, 5/4, 6/4, 7/4, 3/2, 7/8 and the rest) are made from these cells, so they carry them as made; the only library chart of either style in one is `acoustic-waltz-c` (3/4). Every property passes in them.
+- **Both styles weigh a note held across a beat as on it** (`line.offChordHeldOverBeat`, #2426): the cells hold notes across beats, and SO-25 gives the beat to a chord tone wherever the note began. The weight is chosen from 1.5, 3 and 4.5: the lightest at which the notes held across a beat that rub the chord at that beat (not a tone of it and a half step from one, as `rubs` reads, X-B-08) are near none, and `solo.held-across-beats-on-chord-tones` is near the style's struck share (`solo.beats-on-chord-tones`), without `phrases-related`, `leaps-resolved` or `bars-that-rhyme` falling more than a point against the weight below. The card's takes on 200 seeds, the mean of the takes; "held" and "rub" are the notes held across a beat over all the takes, counted by a scratch script, and "pooled" their share on the chord at the beat:
+
+  | | held on the chord (card) | struck on the chord (card) | held, pooled | held | rub | `phrases-related` | `leaps-resolved` | `bars-that-rhyme` | `pushed` |
+  |---|---|---|---|---|---|---|---|---|---|
+  | country, main | 89.7% | 86.4% | 88.7% | 291 | 0 | 67.8% | 35.8% | 81.2% | 1.5% |
+  | country, cells, 0 | 64.7% | 87.1% | 61.3% | 842 | 2 | 67.4% | 49.0% | 80.5% | 4.3% |
+  | country, 1.5 | 77.8% | 85.9% | 77.6% | 809 | 2 | 67.8% | 45.1% | 80.6% | 4.2% |
+  | country, 3 | 82.3% | 86.0% | 81.9% | 845 | 2 | 68.1% | 39.8% | 80.8% | 4.3% |
+  | country, 4.5 (taken) | 85.6% | 86.2% | 86.2% | 849 | 1 | 67.5% | 42.1% | 81.0% | 4.4% |
+  | acoustic, main | 95.7% | 86.6% | 92.6% | 204 | 0 | 76.1% | 52.8% | 84.6% | 2.0% |
+  | acoustic, cells, 0 | 72.9% | 86.0% | 71.1% | 391 | 1 | 76.9% | 47.2% | 85.6% | 3.5% |
+  | acoustic, 1.5 | 86.7% | 85.4% | 81.5% | 416 | 1 | 75.7% | 53.1% | 86.1% | 4.0% |
+  | acoustic, 3 (taken) | 90.2% | 85.7% | 86.1% | 431 | 1 | 75.6% | 53.1% | 86.2% | 4.2% |
+  | acoustic, 4.5 | 92.3% | 85.9% | 89.9% | 454 | 1 | 76.0% | 55.6% | 86.8% | 4.5% |
+
+  - **The rubs do not choose the weight**: they are near none at every weight, 0 included (2 of 842 in country at 0; a note struck on a beat rubs 2.3% to 2.7% of the time). With the cost on, what stays off the chord is the 6th and the 9th held over the beat, the pentatonic's colours (#2431), and it is not chased. The one rub left in each at the weight taken: country, `country-two-seven-a` seed 145 (jam 3 min, solo), bar 42, C#5 over E7; acoustic, `acoustic-song-c` seed 142 (jam 4 passes, solo), bar 125, E5 over F.
+  - **Country: 4.5.** At 1.5 and 3 the held notes are 8 and 4 points short of the struck ones, and at 3 `leaps-resolved` falls 5.3 points against 1.5; at 4.5 they are 0.6 short and no guard line falls more than 0.6 against 3.
+  - **Acoustic: 3**, `offChordOnBeat`'s own value: a held note weighed exactly as a struck one. 1.5 and 3 both hold the held notes on the chord as often as the struck ones, and read alike on every guard line within the draw's noise (`phrases-related` 75.7% and 75.6%, `leaps-resolved` 53.1% at both, `bars-that-rhyme` 86.1% and 86.2%); `phrases-related` sits 1.3 under 0 at 3 and 0.5 under `main`.
+  - A guard read only "against the weight below" can be passed by a slow creep across several weights, so each weight is also given against 0 and against `main` in the table above.
+  - A single 200-seed draw: a point either way is within its noise, and the choice is read so.
+- **The property #2426 deferred** (`test/soloist.test.ts`): "where a style hears a note held across a beat as on it, the beat is the chord's": over the soloist properties' takes of each style with `line.offChordHeldOverBeat > 0`, the notes begun off the pulse and held half a sixteenth past the next (struck or slurred to, as written) are a tone of the chord at that pulse or its natural 9th nearly as often as the notes begun on a pulse are of theirs: three in a hundred fewer at most. Notes under N.C. are not counted; at least `enough(600)` held notes are asked for.
+  - **Why this rule.** Two were measured on the properties' takes (field on, then the styles' field at 0 with the test made to read them anyway):
+
+    | | on, 2 seeds | on, 6 seeds | at 0, 2 seeds | at 0, 6 seeds |
+    |---|---|---|---|---|
+    | (a) country, held / struck a chord tone or the 9th | 94.2% / 93.0% | 93.4% / 93.1% | 84.1% / 93.4% | 85.2% / 93.5% |
+    | (a) acoustic | 94.2% / 92.8% | 93.3% / 92.8% | 84.4% / 92.9% | 84.5% / 92.8% |
+    | (b) country, held / struck that rub | 0.0% / 2.3% | 0.3% / 2.3% | 0.6% / 2.2% | 0.3% / 2.3% |
+    | (b) acoustic | 0.7% / 2.1% | 0.9% / 1.9% | 3.6% / 1.9% | 1.7% / 1.8% |
+
+    (b), the rubs, holds but cannot fail: at 0 country's held notes rub less than its struck ones, and acoustic's sits either side by the draw. (a) holds and fails by eight points and more at 0; with the field on it holds by 0.3 to 1.4 points, too thin to hold exactly on every draw, so it holds with three points of slack, the issue's "at least as often" less what the draws move it. At a weight of 0.0001 (the critic reading held notes, the line writer almost not) it still fails: 88.3% / 93.0% country and 88.0% / 92.8% acoustic on two seeds, 89.7% / 93.2% and 89.2% / 92.7% on six.
+  - It reads takes the suite already renders (`soloTakes()`): about 20 to 25 ms a style.
+- **Before and after** (the card, 200 seeds: `main` → this; the mean of the takes, then the share in target where the style sets one; every `solo.*` line that moved a point or more):
+
+  | line | country | acoustic |
+  |---|---|---|
+  | `pushed` | 1.6% → 4.4% | 2.0% → 4.2% |
+  | `phrases-begun-on-one` | 70.9% → 62.1% | 66.3% → 64.5% |
+  | `top-five-bar-rhythms` | 68.3% → 67.7% | 81.0% → 80.8% |
+  | `bar-rhythms-per-bar` | 0.350 → 0.352 | 0.273 → 0.275 |
+  | `bar-rhythm-as-phrase-before` | 34.1% → 36.5% | 49.6% → 48.7% |
+  | `phrases-related` | 67.8% → 67.5% | 76.1% → 75.6% |
+  | `held-across-beats-on-chord-tones` | 89.7% → 85.6% | 95.7% → 90.2% |
+  | `held-across-beats-avoid-notes` | 8.5% → 9.1% | 2.5% → 7.6% |
+  | `beats-on-chord-tones` | 86.4% (100%) → 86.2% (100%) | 86.6% (100%) → 85.7% (98.4%) |
+  | `thirds-and-sevenths-on-changes` | 55.8% (98.1%) → 56.9% (100%) | 48.1% (95.3%) → 47.8% (95.2%) |
+  | `phrase-ends-on-chord-tones` | 95.4% (96.5%) → 96.9% (98.3%) | |
+  | `bars-that-rhyme` | | 84.6% → 86.2% |
+  | `leaps-resolved` | 35.8% → 42.1% | |
+  | `short-notes` | 76.5% (75.0%) → 75.0% (80.0%) | 57.3% (100%) → 55.8% (100%) |
+  | `breath` (s) | 1.30 → 1.35 | 1.58 → 1.41 |
+  | `longest-silence` (s) | 3.33 → 3.51 | 3.13 → 3.15 |
+  | `notes-per-second-first`, `-last` | 1.36 → 1.33, 2.39 → 2.31 | 0.94 → 0.93, 1.54 → 1.52 |
+  | `builds` | 1.95 (83.3%) → 1.91 (90.7%) | 1.73 (80.4%) → 1.72 (80.4%) |
+  | `rises` | 4.35 → 4.46 | 2.23 → 2.28 |
+  | `range` | 17.96 → 17.84 | 12.88 → 12.83 |
+  | `entered-early` | 19.4% → 16.1% | 14.1% (92.2%) → 12.3% (95.3%) |
+  | `trills` | 2.2% (98.3%) → 2.1% (95.0%) | 2.6% (92.2%) → 2.5% (95.3%) |
+  | `bends` | 0.077 (93.3%) → 0.078 (91.7%) | |
+  | `whole-step-bends` | 48.9% (94.1%) → 46.4% (90.9%) | |
+  | `shakes` | 0.48 (100%) → 0.43 (95.0%) | |
+  | `moved-played` | 2.6% → 3.9% | |
+  | `displaced-early` | 25% (4 takes) → 0% (5) | |
+  | `cost`, `worst-phrase` | 2.13 → 2.15, 3.44 → 3.47 | 2.03 → 2.05 |
+  | `struck-through-fills` | 14.6% → 12.6% | 7.8% → 6.0% |
+  | `notes-per-beat-through-fills` | 0.26 → 0.23 | 0.12 → 0.10 |
+  | `struck-at-unfilled-phrase-ends` | 21.9% → 17.1% | 16.0% → 13.6% |
+  | `struck-in-unfilled-bars` | 30.6% → 33.2% | |
+
+  No share in target fell past the tolerance (0.05). Country's `shakes` fell exactly 5.0 points (57 of 60 takes in target against a baseline of 60 of 60), on the tolerance's edge and not past it: the comparison is strict and the card deterministic, so CI cannot tip, but a later change that loses one more shaken take fails `pnpm score`. Accepting 95% on his pass restores the margin. It is the cells, not the weight (95.0% at every weight, 0 included), and on 800 seeds it reads 99.2% → 95.0%. Country's `moved-played` reads 3.9% against the 1% to 3% he has passed; on 800 seeds it reads 3.3% → 4.1% over the 181 takes that have one (`displaced` 0.40% → 0.51% of phrases): `main` itself sits above his range there.
+- **Bar-rhythm variety barely moved.** `top-five-bar-rhythms` country 68.25% → 67.73%, acoustic 81.01% → 80.80%; `bar-rhythms-per-bar` 0.3499 → 0.3518 and 0.2733 → 0.2746: inside a point, within the draw's noise. The issue's acceptance line (the first falls, the second rises) is met in the letter only. The pushes change where the notes fall (`pushed`, `phrases-begun-on-one`), not how many different bars a solo plays.
+- **The baselines.** `scorecard/country.json` and `scorecard/acoustic.json` take each line that moved between `main`'s card and this build's on the same takes, written into HEAD's file by a scratch script (country 50 lines: 44 of the soloist's and the 6 `chords.*` lines read beside it; acoustic 47: 40 and 7), **except the lines whose share in target fell**, which keep `main`'s figures (accepting a drop is his): country's `solo.trills` 98.3% → 95.0%, `solo.bends` 93.3% → 91.7%, `solo.whole-step-bends` 94.1% → 90.9%, `solo.shakes` 100% → 95.0%; acoustic's `solo.beats-on-chord-tones` 100% → 98.4% (one take of 64), `solo.thirds-and-sevenths-on-changes` 95.3% → 95.2% (63 takes read it, was 64). So `pnpm score` goes on reporting those six as movement until his ear passes or refuses the change. HEAD's files equal `main`'s card on every line that moved; every other line is as it was, and no other style's baseline is touched (`score --style <s> --json` byte for byte `main`'s in the seven others).
+- **Goldens rewritten**: `country-two-seven-a-solo.mid` and `acoustic-minor-ballad-am-solo.mid`, the two styles' jams with the soloist, which draw from the new cells. `country-song-g.mid` and `acoustic-song-c.mid` have no soloist and did not move; no other golden moved.
+- **What the first build found** (parked, 2026-12-05): the cells met two engine gaps, a horn playing past its air (#2425) and a note held across a beat judged where it is struck (#2426), both since merged. Its acoustic, with the sparse cell and the field at 0, moved `leaps-resolved` 52.8% → 45.2% and the mean breath 1.58 → 1.37 s; here, without that cell and with the field at 3, 52.8% → 53.1% and 1.58 → 1.41 s. Its card read acoustic's `moved-played` 3.0% → 0, which was the draws (800 seeds: 2.4% → 3.2%); here acoustic's moved idea plays as on `main` on the card (3.0%). In scratch #2426 read country's `leaps-resolved` 49.0% → 39.8% with the field at 3 against 0; at 4.5 it reads 42.1% (35.8% on `main`). "A horn breathes" holds in country with the alto on six seeds.
+- **Drift, not this change**: the jazz block `pnpm score` prints against its baseline, and acoustic's `chords.colour` (0.0062 on the card against 0.0061 in the baseline), read the same on `main`.
+- **For his ear** (`out/solo-pushes/`): eight pairs, two charts a style, `main` beside this build, each a four-bar group with a pushed note on one of the new cells, the pushed notes named beside it; the eighth pair is a 3-minute jam of `acoustic-four-chord-g` (seed 1, bars 29 to 32), for acoustic's medium cell, which the 4-pass jams of its two charts never played as written on seeds 1 to 30. The page opens with the measures `pnpm score` sorts outside what he has passed and the six lines kept at `main`'s figures. One question a style: do the pushes sit in the groove, or do they trip. `pnpm score` sorts both styles outside what he has passed: `pushed`, `phrases-begun-on-one` and the held-note lines no pass of his covers, acoustic's `short-notes` 57.3% → 55.8%, back toward the 54% he refused (`soloist-a-little-sparse`; the nearest he has passed is 57%), and country's `moved-played` and `whole-step-bends` outside his passed ranges.

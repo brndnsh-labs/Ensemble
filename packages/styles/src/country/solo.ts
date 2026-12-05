@@ -3,7 +3,8 @@
 // the blues does (the 3rd, the root, the b7, the 5th), a lick said again, room
 // between phrases; it curls up into the major third and pushes a whole step
 // into the root and the fifth, the steel's bend, and shakes only a half note
-// (ST-country-08). Its rhythms are rock's: a straight-eighth guitar's lines.
+// (ST-country-08). Its rhythms are mostly rock's, a straight-eighth guitar's
+// lines, with a few of its own that push an "and" across the beat (#2420).
 //
 // Reading the rhythms: sixteen sixteenths to the bar, grouped by beat. `x`
 // strikes a note, `-` holds it, `.` is silence.
@@ -31,8 +32,9 @@ const ELSE = {
 } satisfies Way;
 
 // ── in twelve and in six ────────────────────────────────────────────────────
-// The notes give country no rhythms; in four they are rock's (ST-rock-22), and here they are
-// rock's said in pulses, as rock wrote them for its ballad: a quarter note of four is a pulse
+// The notes give country no rhythms; in four they are mostly rock's (ST-rock-22), and here they
+// are rock's said in pulses (four's three pushed cells of #2420 are not: no chart of country's
+// is in six or twelve), as rock wrote them for its ballad: a quarter note of four is a pulse
 // held (`x-----`), its eighths the pulse and its last eighth (`x---x-`), and the busy level's
 // sixteenths are the triplet (`x-x-x-`). Nothing is quicker than an eighth. Written, not made
 // (#2343): the part made from four's rhythms takes beats 1 and 3 of each for a bar of six,
@@ -176,12 +178,17 @@ export const countrySolo: SoloStyle = {
     halfStepOffChord: 2,
     halfStepsInARow: 4,
     offChordOnBeat: 3,
-    // A note held across a beat is judged where it is struck (#2426; #2420 asks for acoustic, country).
-    offChordHeldOverBeat: 0,
+    // A note held across a beat is weighed as on that beat (#2426, SO-25), as its pushed cells
+    // ask (#2420). 4.5, the lightest of 1.5, 3 and 4.5 that holds the notes held across a beat
+    // on the chord there as often as the notes struck on one (85.6% against 86.2% on the card;
+    // 3 left them at 82.3%): what stays off is the 6th and the 9th, and almost none rubs.
+    offChordHeldOverBeat: 4.5,
     strandsTheBeat: 0,
   },
 
-  // Rock's cells (ST-rock-22): the notes give country none.
+  // Rock's cells (ST-rock-22), the notes giving country none, and at each level one of its own
+  // that pushes (#2420): an "and" struck and held across the next beat, on the straight eighths
+  // (ST-country-02). The notes do not write them; docs/decisions/soloist.md says why each.
   levels: [
     {
       name: "sparse",
@@ -191,7 +198,9 @@ export const countrySolo: SoloStyle = {
         "x--- ---- x--- ----",
         "x--- --x- x--- ----",
         ".... x--- x--- ----",
-        "x--- x--- ---- ....",
+        // Rock's "x--- --x- x--- ----" (ST-rock-22's "x-----x-x-------") with its 3 tied over from
+        // the "and" of 2, and a breath on 4, in place of rock's "x--- x--- ---- ....".
+        "x--- --x- ---- ....",
       ],
       shapes: [
         { weight: 4.3, bars: "L E R R" },
@@ -209,6 +218,8 @@ export const countrySolo: SoloStyle = {
         "x--- x-x- x--- x---",
         "..x- x-x- x--- ----",
         "x-x- x-x- x--- ----",
+        // Rock's "x--- x-x- x--- x---" with its 4 struck an eighth early and held through 4.
+        "x--- x-x- x-x- ----",
       ],
       shapes: [
         { weight: 6, bars: "L L E R" },
@@ -226,6 +237,10 @@ export const countrySolo: SoloStyle = {
         "xxxx x-x- x--- ----",
         "x-x- x-x- x-x- x-x-",
         "x-xx x-x- x-xx x---",
+        // The hot piano's boom-chicka (ST-country-06, "..x.X.x...x.X.x.") as a line, ending in
+        // rock's sixteenth burst: it enters late, and its "and" of 2 is held across 3, which the
+        // figure leaves empty.
+        "..x- x-x- --x- xxxx",
       ],
       shapes: [
         { weight: 4, bars: "L L L E" },

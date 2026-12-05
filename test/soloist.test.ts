@@ -813,6 +813,65 @@ test("the soloist plays no wrong note on a beat or held: nothing a half step ove
   assert.ok(judged > enough(5000), `only ${judged} notes judged`);
 });
 
+test("where a style hears a note held across a beat as on it, the beat is the chord's: a note begun off the pulse and held past the next is a tone of the chord at that pulse, or its natural 9th, nearly as often as a note struck on a pulse is of its own chord, three in a hundred fewer at most", () => {
+  // SO-25 gives the beat to a chord tone, wherever the note began; the pentatonic's 9th is a
+  // colour held there, not a rub (X-B-08). A style that weighs it (`line.offChordHeldOverBeat`)
+  // is held to it. The slack is the draws': with the weight on, the held share was the struck
+  // one's or up to a point and a half over it (#2420); with it off, eight points short and more.
+  const SLACK = 0.03;
+  const asks = (style: (typeof STYLES)[number]) => style.solo.line.offChordHeldOverBeat > 0;
+  for (const style of STYLES.filter(asks)) {
+    let held = 0;
+    let heldOn = 0;
+    let struck = 0;
+    let struckOn = 0;
+    for (const { take } of soloTakes().filter((jam) => jam.style === style)) {
+      const harmony = harmonyOf(take).map((arrival) => ({ start: arrival.tick, arrival }));
+      // A tone of the chord sounding at a tick, or its natural 9th; null under N.C.
+      const onChord = (tick: number, pitch: number): boolean | null => {
+        const chord = barAt(harmony, tick)?.arrival.chord;
+        if (!chord) return null;
+        const root = pitchClass(chord.root);
+        const pc = pitch % 12;
+        return (
+          pc === (root + 2) % 12 ||
+          chordTones(chord.quality).some((tone) => (root + tone.interval) % 12 === pc)
+        );
+      };
+      for (const note of notesOf(take, "solo")) {
+        const measure = barAt(take.plan.bars, note.tick)!;
+        const inBar = note.tick - measure.start;
+        if (onPulse(measure.meter, inBar)) {
+          const on = onChord(note.tick, note.pitch);
+          if (on === null) continue;
+          struck++;
+          if (on) struckOn++;
+          continue;
+        }
+        // Held half a sixteenth past the next pulse (the next bar's downbeat, for the last).
+        let next = 0;
+        for (const size of pulseTicks(measure.meter)) {
+          next += size;
+          if (next > inBar) break;
+        }
+        const pulse = measure.start + Math.min(next, measure.ticks);
+        if (note.tick + note.duration < pulse + PPQ / 8) continue;
+        const on = onChord(pulse, note.pitch);
+        if (on === null) continue;
+        held++;
+        if (on) heldOn++;
+      }
+    }
+    assert.ok(held > enough(600), `${style.id}: only ${held} notes held across a beat`);
+    const heldShare = heldOn / held;
+    const struckShare = struckOn / struck;
+    assert.ok(
+      heldShare >= struckShare - SLACK,
+      `${style.id}: ${(heldShare * 100).toFixed(1)}% of ${held} notes held across a beat are on the chord there, against ${(struckShare * 100).toFixed(1)}% of ${struck} struck on one`,
+    );
+  }
+});
+
 test("a phrase is followed by a breath: the soloist leaves the style's breath of air before the next phrase, a pickup into it included, at any tempo", () => {
   const breathes = MEASURES.find((measure) => measure.id === "solo.phrases-breathe")!;
   let joins = 0;
