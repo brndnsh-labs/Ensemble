@@ -10,7 +10,7 @@ import { choose } from "../../critic/choose.ts";
 import type { Feature } from "../../critic/types.ts";
 import { swing } from "../../perform/feel.ts";
 import { STEP } from "../../perform/grid.ts";
-import { isCompound, onPulse, pulseTicks } from "../../perform/meter.ts";
+import { isCompound, onPulse, pulseStarts, pulseTicks } from "../../perform/meter.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import type { FeelStyle } from "../../style/types.ts";
 import { mod12 } from "../../theory/pitch.ts";
@@ -484,6 +484,18 @@ export function rhythmsAgain(
 }
 
 const beat = (note: Sounding) => onPulse(note.bar.meter, note.tick - note.bar.start);
+/**
+ * Where a note begun off the bar's pulses is still sounding half a sixteenth past the next
+ * pulse (the next bar's downbeat, for the last), the tick of that pulse; otherwise null. A note
+ * held over several pulses is heard at the first. The scorecard's lines on a note held across a
+ * beat read it too, and the line writer's `heardAtPulse` restates it on the written hold.
+ */
+export function heldPast(note: Sounding): number | null {
+  const at = note.tick - note.bar.start;
+  if (onPulse(note.bar.meter, at)) return null;
+  const next = pulseStarts(note.bar.meter).find((start) => start > at) ?? note.bar.ticks;
+  return note.ends >= note.bar.start + next + STEP / 2 ? note.bar.start + next : null;
+}
 /** Longer than a swung eighth on the beat: a note that is held. */
 const held = (note: Sounding) => note.ends - note.tick >= PPQ * 0.75;
 
@@ -712,13 +724,19 @@ export const SOLO_FEATURES: readonly Feature<SoloCandidate>[] = [
   },
   {
     id: "beats-off-the-chord",
-    says: "The share of the phrase's notes on a beat that are not tones of the chord under them: a line that does not spell the changes.",
+    says: "The share of the phrase's notes on a beat that are not tones of the chord under them: a line that does not spell the changes. Where the style weighs a note held across a beat as on it (`line.offChordHeldOverBeat`), such a note is read too, against the chord at the beat it is held past.",
     of: ({ notes, world }) => {
-      const on = notes.filter(beat);
+      const on = notes.filter(beat).map((note) => ({ pitch: note.pitch, at: note.tick }));
+      if (world.solo.line.offChordHeldOverBeat > 0) {
+        for (const note of notes) {
+          const pulse = heldPast(note);
+          if (pulse !== null) on.push({ pitch: note.pitch, at: pulse });
+        }
+      }
       if (on.length === 0) return 0;
-      const off = on.filter((note) => {
-        const pool = world.poolOf(world.arrivalAt(note.tick));
-        return pool !== null && !isChordTone(pool, note.pitch);
+      const off = on.filter(({ pitch, at }) => {
+        const pool = world.poolOf(world.arrivalAt(at));
+        return pool !== null && !isChordTone(pool, pitch);
       });
       return off.length / on.length;
     },

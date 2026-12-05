@@ -196,6 +196,8 @@ export const reggaeSolo: SoloStyle = {
     halfStepOffChord: 2,
     halfStepsInARow: 4,
     offChordOnBeat: 3,
+    // A note held across a beat is judged where it is struck (#2426; #2420 asks for acoustic, country).
+    offChordHeldOverBeat: 0,
     strandsTheBeat: 0,
   },
 

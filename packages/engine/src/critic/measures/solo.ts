@@ -12,7 +12,7 @@ import { score } from "../../critic/choose.ts";
 import { STEP } from "../../perform/grid.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { contextOf } from "../../perform/harmony.ts";
-import { meterName, onPulse, pulseStarts } from "../../perform/meter.ts";
+import { meterName, onPulse } from "../../perform/meter.ts";
 import type { NoteEvent } from "../../perform/notes.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import { pulses, timeOf } from "../../players/drums/groove.ts";
@@ -23,6 +23,7 @@ import {
   burstsIn,
   closest,
   displacedFrom,
+  heldPast,
   likeness,
   lineBars,
   phrasesOf,
@@ -116,18 +117,6 @@ const isTone = (arrival: Arrival | undefined, pitch: number): boolean => {
   const root = pitchClass(chord.root);
   return chordTones(chord.quality).some((tone) => mod12(root + tone.interval) === mod12(pitch));
 };
-
-/**
- * Where a note begun off the bar's pulses is still sounding half a sixteenth past the next
- * pulse (the next bar's downbeat, for the last), the tick of that pulse; otherwise null. A note
- * held over several pulses is heard at the first.
- */
-function heldPast(note: Sounding): number | null {
-  const at = note.tick - note.bar.start;
-  if (onPulse(note.bar.meter, at)) return null;
-  const next = pulseStarts(note.bar.meter).find((start) => start > at) ?? note.bar.ticks;
-  return note.ends >= note.bar.start + next + STEP / 2 ? note.bar.start + next : null;
-}
 
 /**
  * Of some notes, those begun off the pulse and held past the next one, each with the pulse it

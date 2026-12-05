@@ -8,7 +8,7 @@
 
 import { PPQ } from "../../chart/types.ts";
 import { cells, STEP } from "../../perform/grid.ts";
-import { onPulse } from "../../perform/meter.ts";
+import { onPulse, pulseStarts } from "../../perform/meter.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import type { Rng } from "../../rng.ts";
 import type { ToneRole } from "../../theory/chord.ts";
@@ -122,6 +122,25 @@ export const placeOf = (bar: PlanBar, tick: number): string =>
 
 const onBeat = (spot: Spot) => onPulse(spot.bar.meter, spot.tick - spot.bar.start);
 const long = (spot: Spot) => spot.hold > EIGHTH;
+/**
+ * The notes of the chord a note begun off the pulse is heard over at the next pulse, where its
+ * written hold carries it half a sixteenth past that pulse (after the bar's last pulse, the next
+ * bar's downbeat: a spot the walk writes is never tied or held over the barline, and one that is
+ * would be read against the chord there): the chord sounding at the pulse, the new one where a
+ * chord arrives between the strike and the pulse. Null where the note is not held past a pulse,
+ * or the pulse is under N.C. The critic's `heldPast` (critique.ts) reads the same rule on the
+ * notes as they sound, for `beats-off-the-chord` and for the scorecard's lines.
+ */
+function heardAtPulse(world: World, spot: Spot): Pool | null {
+  const at = spot.tick - spot.bar.start;
+  if (onPulse(spot.bar.meter, at)) return null;
+  const next = pulseStarts(spot.bar.meter).find((start) => start > at) ?? spot.bar.ticks;
+  const pulse = spot.bar.start + next;
+  if (spot.tick + spot.hold < pulse + STEP / 2) return null;
+  const arrival = world.arrivalAt(pulse);
+  return arrival === spot.pool.arrival ? spot.pool : world.poolOf(arrival);
+}
+
 /** A note the chord does not allow where it would be heard as more than passing. */
 const wrong = (spot: Spot, pitch: number) =>
   (onBeat(spot) || long(spot)) && onlyPasses(spot.pool, pitch);
@@ -372,6 +391,9 @@ export function writeLine(world: World, bars: readonly LineBar[], ask: LineAsk):
     const after = spots[i + 1]!;
     const setsUp =
       line.strandsTheBeat > 0 && left > 1 && onBeat(after) && after.tick - spot.tick <= EIGHTH;
+    // Held across the next pulse, the note is heard there: weighed as on it, where the style
+    // asks, against the chord at that pulse (#2426). A style that does not ask looks nothing up.
+    const heard = line.offChordHeldOverBeat > 0 ? heardAtPulse(world, spot) : null;
     let best = before;
     let least = Number.POSITIVE_INFINITY;
     for (let move = -3; move <= 3; move++) {
@@ -398,6 +420,7 @@ export function writeLine(world: World, bars: readonly LineBar[], ask: LineAsk):
           : 0) +
         // On a beat a chord tone beats a passing tone some way nearer (SO-25).
         (onBeat(spot) && !isChordTone(spot.pool, pitch) ? line.offChordOnBeat : 0) +
+        (heard !== null && !isChordTone(heard, pitch) ? line.offChordHeldOverBeat : 0) +
         // And off it, a note that runs on to a chord tone on the next beat beats one that
         // cannot: the bebop scale's passing tone earns its place here (AU-35).
         (setsUp && !runsOn(after.pool, spot.pool.ladder[at + move + Math.sign(move)])

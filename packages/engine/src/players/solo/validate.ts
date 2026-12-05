@@ -185,6 +185,7 @@ export function validateSoloStyle(solo: SoloStyle): string[] {
       line.halfStepOffChord,
       line.halfStepsInARow,
       line.offChordOnBeat,
+      line.offChordHeldOverBeat,
       line.strandsTheBeat,
     ].every((cost) => cost >= 0),
     "line: a cost cannot be negative.",
