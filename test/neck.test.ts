@@ -25,15 +25,16 @@ import {
 import { LIBRARY } from "./takes.ts";
 
 /**
- * The hand low on the neck, in the middle and high, and at each end of what the play screen
- * lets it reach: the first fret, and the fifteenth.
+ * The hand at the first fret, low on the neck, in the middle and high: six frets, as the play
+ * screen's windows are. And the neck's last four frets alone, which only the engine can be asked
+ * for: there a chord held inside the window is often held on the last fret.
  */
 const WINDOWS: readonly FretWindow[] = [
   [1, 6],
   [2, 7],
   [5, 10],
   [9, 14],
-  [10, 15],
+  [12, 15],
 ];
 
 /** The low E and A strings, and the top four, as the engine counts strings (0 is the low E). */
@@ -261,22 +262,66 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
   );
 });
 
-test("the neck: a chord has one grip through a song, and a triad never leaves the window", () => {
+/** The open strings, low E first, and the two sets of three neighbours among the top four. */
+const OPEN = [40, 45, 50, 55, 59, 64];
+const NEIGHBOURS = [
+  [2, 3, 4],
+  [3, 4, 5],
+];
+
+/**
+ * Whether a hand in the window can hold the chord there: its tones as the rule above has them
+ * (a power chord its root, 5th and root), one to a string on three neighbouring strings of the
+ * top four, no wider than four frets. Every way of putting three fingers down is tried.
+ */
+function holdable(chord: Chord, [low, high]: FretWindow): boolean {
+  const root = pitchClass(chord.root);
+  const fifth = toneOf(chord, "fifth");
+  const seventh = toneOf(chord, "seventh", "sixth");
+  const power = chordFamily(chord.quality) === "power";
+  const tones = [toneOf(chord, "third", "sus", "eleventh"), fifth, seventh ?? root].sort();
+  for (const strings of NEIGHBOURS) {
+    for (let a = low; a <= high; a++) {
+      for (let b = Math.max(low, a - 3); b <= Math.min(high, a + 3); b++) {
+        for (let c = Math.max(low, a - 3, b - 3); c <= Math.min(high, a + 3, b + 3); c++) {
+          const sounded = [a, b, c].map((fret, i) => mod12(OPEN[strings[i]!]! + fret));
+          if (power) {
+            if (sounded[0] === root && sounded[1] === fifth && sounded[2] === root) return true;
+          } else if (sounded.sort().every((tone, i) => tone === tones[i])) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+test("the neck: a chord has one grip through a song, a triad never leaves a window of six frets, and no grip leaves a window that a hand could hold inside it", () => {
+  let left = 0;
+  let atTheTop = 0;
   for (const voiced of VOICED) {
     const taken = new Map<string, string>();
+    const [low, high] = voiced.window;
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
       const sound = `${pitchClass(grip.chord.root)} ${qualityToString(grip.chord.quality)}`;
+      const known = taken.has(sound);
       assert.equal(taken.get(sound) ?? grip.tab, grip.tab, `a second grip for one chord: ${at}`);
       taken.set(sound, grip.tab);
-      if (grip.kind !== "triad") continue;
-      const [low, high] = voiced.window;
-      assert.ok(
-        grip.notes.every((note) => note.fret >= low && note.fret <= high),
-        `a triad outside the window: ${at}`,
-      );
+      const inside = grip.notes.every((note) => note.fret >= low && note.fret <= high);
+      if (grip.kind === "triad" && high - low === 5) {
+        assert.ok(inside, `a triad outside the window: ${at}`);
+      }
+      if (known) continue;
+      if (inside) {
+        if (grip.notes.some((note) => note.fret === 15)) atTheTop++;
+        continue;
+      }
+      assert.ok(!holdable(grip.chord, voiced.window), `it could be held inside the window: ${at}`);
+      left++;
     }
   }
+  // Both were read: grips that left the window, and grips on the neck's last fret.
+  assert.ok(left > 200 && atTheTop > 100, `${left} grips left the window, ${atTheTop} at fret 15`);
 });
 
 test("the neck: every quality the format has, on every root, has a grip, and the same chords give the same grips", () => {

@@ -231,3 +231,15 @@ Shown the page (`out/neck/`: three charts, the hand at frets 2 to 7 and 7 to 12,
 ## his word on the neck's rootless grips (2026-12-01, #2381)
 
 - **Tried on his phone from the branch**: "nice work, this looks really good in my testing". That takes in the triad on a seventh chord's 3rd, the fingerings as built (the two new rows and the three shapes left to a finger a fret), and the root's mark on every grip, a plain triad's too: he was asked about each and changed none.
+
+## The neck: what its properties now hold, and a grip loses its shape's name (2026-12-04, #2389)
+
+A mutation run on the neck (an experiment, 2026-12-03) listed changes to the code that no test noticed. Each was planted by hand and read before anything was written.
+
+- **A degree's name is its job's degree, marked from the major scale** (`R`; `♭3`; a suspension the 2nd or 4th it is; an 11th a 4th; `°7` the 7th twice lowered). The property says it that way and does not hold the engine's table. Read so, **an 11th chord's ♯11 is `♯4`, not `♭5`** (`C11♯11` showed `♭7 ♭5 5`: a chord with its 5th has no ♭5). It is the one name that changed, on a chord no library chart has; `F7♯11` and the like play their 3rd in that seat and never showed it.
+- **A grip's `kind` is its chord's** (power, triad, shell), asserted where the tones are, before the window clause uses it to choose.
+- **No grip leaves a window that a hand could hold the chord inside** (every way of putting three fingers down in the window is tried). This is `offered`'s own rule, held before for triads only. With it the properties are also run in the neck's last four frets alone (12 to 15), where cutting the 15th fret off the lowest string sends a triad out of the window; in the play screen's six-fret windows that cut only swaps one inside grip for another, which no rule forbids. **A triad never leaves the window** is said of six-fret windows, as it was only ever true of them (asked one at a time in every window of four frets, 240 of 1,152 triads leave it).
+- **The hand is tried at frets 1 to 6**, the play screen's lowest window: a grip with a fret under the first was offered there once the guard against it was taken out, and nothing said so.
+- **`Grip.shape` and `NeckShape.name` are gone** (`R-3-5`): nothing read them, in the app, the scripts or the tests, and the seats say the same.
+- **The two guards in `places` stay.** The second (off the neck, wider than the hand) is live in each of its three parts: each planted fails a property. The first (a shape with a seat the chord has no tone for) is tripped by no quality in the format, alterations included; it stays for a quality added without one, and says so.
+- Planted and failing: a wrong degree name, the `°7` dropped, the ♯11 as ♭5, each kind marked as another, the top fret cut, a fret under the first let through, a fret over the 15th, a hand too wide, the inside places passed over. `test/neck.test.ts` goes from about 1.75 to about 2.05 CPU seconds; the suite is at 185.2 of 220.
