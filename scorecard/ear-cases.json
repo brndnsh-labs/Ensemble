@@ -1146,6 +1146,32 @@
       "seat": "band",
       "styles": [],
       "heard": "out/six-four-written/: seed 1 in 6/4, 40 seconds at most: disco's four-chord song and its dominant vamp from the top and the four-chord song under its soloist, the solo from its top, each with the drums made (e9abb12d; the kick on 1, 3, 4 and 6) and written (the branch that merged as 248fa1fa; the kick on every beat); and country's two-seven song from the top with its bass made and written, root on 1 and fifth on 4. Eight clips."
+    },
+    {
+      "id": "solo-restated-changed-pass",
+      "date": "2026-12-05",
+      "words": "Restatements and horn breath sound good",
+      "source": "docs/decisions/soloist.md: his ear on the restatements and the horn's breath (2026-12-05, #2419, #2425)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "fd2fa091",
+      "doubt": "One sentence for two pages. He named no clip and answered neither of this page's questions in its own words: whether the second phrase is still the first said again, and whether the change sits well where it falls. The page played the blues on the vibraphone and rock on the driven guitar, four charts, the first changed restatement of each seed and nothing else of the solo. Rock's seven baseline lines that fell inside tolerance were accepted in 763a7269, before this was written down, so the band it vouches for is the one he heard.",
+      "seat": "soloist",
+      "styles": ["blues", "rock"],
+      "heard": "out/solo-varied/: ten pairs, main (d19571aa) beside the build that merged as f01d8cde, the same take and bars: a phrase and the one that says it again with one figure changed (a note added in a held note, a note left out, or a note pushed an eighth early). blues-12-bar-a and blues-minor-am on the vibraphone, rock-four-chord-g and rock-minor-am on the driven guitar; a jam of four passes, seeds counted up from 1. Twenty clips."
+    },
+    {
+      "id": "horn-breath-reach-pass",
+      "date": "2026-12-05",
+      "words": "Restatements and horn breath sound good",
+      "source": "docs/decisions/soloist.md: his ear on the restatements and the horn's breath (2026-12-05, #2419, #2425)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "fd2fa091",
+      "doubt": "One sentence for two pages. He named no clip and did not speak of the page's second question (a note given up for a breath shaken mid-phrase, before the phrase's own shaken last note), so it stands as built. All four takes are the alto at 50, below each chart's own tempo; no baseline holds a take the change reaches and no scorecard line moved, so no style is named and this pass vouches for no measure.",
+      "seat": "soloist",
+      "styles": [],
+      "heard": "out/horn-breath/: four pairs, main (f01d8cde) beside the build that merged as 3264f665, the same take and bars, the alto soloing at tempo 50, a jam of four passes: the awkward chart in country (seed 4), standard-all-blues in jazz (seed 4), standard-footprints in country (seed 9), and standard-footprints in the blues (seed 7), where a different phrase is chosen. Eight clips."
     }
   ],
   "leftOut": [
