@@ -1172,6 +1172,19 @@
       "seat": "soloist",
       "styles": [],
       "heard": "out/horn-breath/: four pairs, main (f01d8cde) beside the build that merged as 3264f665, the same take and bars, the alto soloing at tempo 50, a jam of four passes: the awkward chart in country (seed 4), standard-all-blues in jazz (seed 4), standard-footprints in country (seed 9), and standard-footprints in the blues (seed 7), where a different phrase is chosen. Eight clips."
+    },
+    {
+      "id": "country-acoustic-pushes-pass",
+      "date": "2026-12-05",
+      "words": "listening now, i think it sounds really nice!",
+      "source": "docs/decisions/soloist.md: his ear on country's and acoustic's pushes (2026-12-05, #2420)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "23d67a7d",
+      "doubt": "Said while listening ('listening now'), and 'i think': he did not say he had played every clip. He named no clip and no style apart, and said nothing of what the page put first: acoustic's short notes back toward the band he called a little sparse, country's moved ideas and whole-step bends outside what he had passed, country's fewer shaken half notes, the busy rhythm's sixteenths into an empty downbeat. The six baseline lines that fell inside tolerance were accepted in a3e6c48c, before this was written down, so the band it vouches for is the one he heard.",
+      "seat": "soloist",
+      "styles": ["country", "acoustic"],
+      "heard": "out/solo-pushes/: eight pairs, main (5d0f27d4) beside the build that merged as ccd5cd89, the same take and bars: phrases where the build plays a note begun off the beat and held across the next. country-ballad-g and country-sixteen-c on the clean electric guitar, acoustic-canon-d and acoustic-four-chord-g on the steel-string; a jam of four passes (the eighth pair a three-minute jam, for acoustic's medium rhythm). Sixteen clips."
     }
   ],
   "leftOut": [
