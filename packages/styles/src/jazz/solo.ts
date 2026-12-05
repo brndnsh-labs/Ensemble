@@ -345,6 +345,8 @@ export const jazzSolo: SoloStyle = {
     halfStepOffChord: 0,
     halfStepsInARow: 0.5,
     offChordOnBeat: 3,
+    // A note held across a beat is judged where it is struck (#2426; #2420 asks for acoustic, country).
+    offChordHeldOverBeat: 0,
     strandsTheBeat: 2,
   },
 

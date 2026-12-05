@@ -276,6 +276,14 @@ export interface SoloStyle {
     /** A note on a beat that is not a chord tone, in semitones of pull (SO-25). */
     readonly offChordOnBeat: number;
     /**
+     * A note begun off the beat and held past the next one that is not a
+     * tone of the chord at that beat: heard on the beat, weighed as on it
+     * (SO-25, #2426); the critic's `beats-off-the-chord` then reads it there
+     * too. 0, for a style whose pushed colour tone is the idiom: not weighed,
+     * and judged where it is struck.
+     */
+    readonly offChordHeldOverBeat: number;
+    /**
      * An off-beat note from which the next note, on the beat, cannot be a
      * chord tone a step further on: what the bebop scale's passing tone is
      * there to fix (AU-35). Nothing for a style that does not run the changes.
