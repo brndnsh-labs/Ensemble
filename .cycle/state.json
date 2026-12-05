@@ -1,7 +1,7 @@
 {
-  "upstream": "667639e",
+  "upstream": "f4dd2eb",
   "files": {
-    ".claude/skills/DOCTRINE.md": "c406993ae207",
+    ".claude/skills/DOCTRINE.md": "a093e4b946e5",
     ".claude/skills/cycle/SKILL.md": "4c40a1ba60a7",
     ".claude/skills/intake/SKILL.md": "7fc128aa41d8",
     ".claude/skills/review/SKILL.md": "fd9c5146dc07",

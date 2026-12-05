@@ -161,7 +161,26 @@ function dominantScale(
   if (has(18) || loweredFifth) return "lydian dominant";
   // An unaltered dominant falling a fifth to a minor chord implies that key's b9 and b13.
   if (naturalFifth && !has(21) && resolvesToMinor(chord, context)) return "phrygian dominant";
+  // An unaltered dominant a half step above where it goes, or a whole step under a major chord
+  // it goes to, takes the #11: its natural 4th would be a half step off the note it lands on.
+  // One with a major third: a sus or an 11th chord writes the 4th, and stays Mixolydian.
+  if (has(4) && (fallsAHalfStep(chord, context) || isBackdoor(chord, context)))
+    return "lydian dominant";
   return "mixolydian";
+}
+
+/** A dominant whose next chord, of any kind, has its root a half step below: the tritone substitute, bVI7 to V7. */
+function fallsAHalfStep(chord: Chord, context: HarmonicContext): boolean {
+  const next = context.next;
+  return next !== null && mod12(pitchClass(chord.root) - pitchClass(next.root)) === 1;
+}
+
+/** A dominant whose next chord is a major-family chord a whole step above: the backdoor, bVII7 to I. */
+function isBackdoor(chord: Chord, context: HarmonicContext): boolean {
+  const next = context.next;
+  if (!next) return false;
+  const risesAWholeStep = mod12(pitchClass(next.root) - pitchClass(chord.root)) === 2;
+  return risesAWholeStep && chordFamily(next.quality) === "major";
 }
 
 /** A dominant whose next chord is a minor-family chord a fifth below. */

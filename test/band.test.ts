@@ -16,12 +16,15 @@ import type {
 } from "@ensemble/engine";
 import {
   arrangedLines,
+  arrivals,
   BREATHE_MOST,
   barMarks,
   breatheAmount,
   burstPhrases,
   chordFamily,
+  chordScale,
   chordTones,
+  chordToString,
   contextOf,
   isCompound,
   middlePulses,
@@ -35,6 +38,7 @@ import {
   pulseTicks,
   render,
   STEP,
+  scaleHas,
   seconds,
   secondsAt,
   shapeToTell,
@@ -1886,6 +1890,45 @@ test("a dominant with a written b9 or #9 over its natural fifth, on its way down
   if (STYLES.some((style) => ownCharts(style).some((one) => /7[b#]9/.test(one.text)))) {
     assert.ok(chords > 0 && judged > 0, `${chords} such chords, ${judged} notes over them`);
   }
+});
+
+test("a dominant that writes no alteration and goes down a half step to its next chord (the tritone substitute, bVI7 to V7), or up a whole step to a major chord (the backdoor, bVII7 to I), is given a scale with the #11 and no natural 4th (X-B-10); a blues' I7 and IV7 keep Mixolydian, the natural 4th and no #11", () => {
+  // The tones a plain dominant writes: root, 3rd, 5th, b7, 9th and 13th. Anything else decides
+  // the scale for itself.
+  const plain = new Set([0, 4, 7, 10, 14, 21]);
+  let moving = 0;
+  let blues = 0;
+  const wrong: string[] = [];
+  for (const file of LIBRARY) {
+    const harmony = arrivals(plan(parse(file.text).chart, STYLES[0]!, { mode: "song", seed: 1 }));
+    for (const arrival of harmony) {
+      const chord = arrival.chord;
+      if (!chord || chordFamily(chord.quality) !== "dominant") continue;
+      const context = contextOf(harmony, arrival);
+      const scale = chordScale(chord, context);
+      const where = `${file.file} at ${arrival.tick}: ${chord.text} (${scale.name})`;
+      const next = context.next;
+      const unaltered = chordTones(chord.quality).every((tone) => plain.has(tone.interval));
+      const down = next ? (pitchClass(chord.root) - pitchClass(next.root) + 12) % 12 : null;
+      const backdoor = down === 10 && chordFamily(next!.quality) === "major";
+      if (unaltered && (down === 1 || backdoor)) {
+        moving++;
+        if (!scaleHas(scale, 6) || scaleHas(scale, 5))
+          wrong.push(`${where} to ${chordToString(next!)}`);
+      }
+      const degree = (pitchClass(chord.root) - pitchClass(arrival.key.tonic) + 12) % 12;
+      if (
+        file.file.startsWith("blues-") &&
+        arrival.key.mode === "major" &&
+        (degree === 0 || degree === 5)
+      ) {
+        blues++;
+        if (scale.name !== "mixolydian") wrong.push(where);
+      }
+    }
+  }
+  assert.equal(wrong.length, 0, `${wrong.length}:\n${wrong.slice(0, 6).join("\n")}`);
+  assert.ok(moving > 0 && blues > 0, `${moving} such dominants, ${blues} blues I7 and IV7`);
 });
 
 // ── a meter no style has written ────────────────────────────────────────────

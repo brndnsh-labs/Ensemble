@@ -48,7 +48,11 @@ export function StatusStrip({ plan, place, elapsed, playing, loading, soloist }:
   const length = seconds(plan);
   const last = bar !== undefined && homeStretch(plan, bar);
   return (
-    <div className={`strip${last ? " last" : ""}${loading ? " loading" : ""}`}>
+    <div
+      className={`strip${last ? " last" : ""}${loading ? " loading" : ""}`}
+      // The home stretch shares the poster's class `last`, which asked for the poster's moves: kept (#2384).
+      data-move={last ? "tilt print" : undefined}
+    >
       <span className="strip-where" aria-live="polite">
         {loading ? "Loading the band" : where(plan, place, playing, elapsed)}
       </span>

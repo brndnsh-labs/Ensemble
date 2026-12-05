@@ -3,11 +3,53 @@
 // whole turned in from the side it came from; the thing pressed becomes the
 // heading where it leads; the dock's ink is printed when the band starts.
 //
+// A thing asks for its moves by name, in its markup: `data-move="tilt print"`,
+// one word or several. This file finds them as `[data-move~="tilt"]` and names
+// no screen's classes, so a new thing moves by asking, and a thing that should
+// hold still (Play and the players in the editing mode's dock) does not ask.
+//
+//   tilt     Leans toward the finger where it is pressed, and springs back as it
+//            is let go. Asked by the tiles, the poster and its bills, the play
+//            buttons, Play, a player, a sheet's options and lines, and the
+//            dock's strip on the way home.
+//   print    A field of a style's ink, pressed onto the paper as its screen
+//            arrives: from a hair oversize and half strength. Asked by the
+//            poster, the bills, the tiles and a style's head (and the strip on
+//            the way home).
+//   feather  Comes in from the right as its screen arrives or its sheet opens,
+//            a line after another. Asked by a list's rows, a chart's lines and
+//            section names and the sentence under its title, and a sheet's
+//            options, lines and tempo controls. A thing printed is not also
+//            feathered.
+//   lead     Words that lead to another screen, inside the link that does:
+//            pressed, they fly to become the heading there (the continuum),
+//            and the heading flies back to them on the way back. Asked by a
+//            tile's name, a row's title and the poster's title.
+//   heading  A screen's own name, where a lead lands: a chart's title, a
+//            style's name on its page.
+//   plays    Not a move: a button that opens its screen with the band
+//            starting. A press on it never flies, so the band is not held
+//            back a frame. Asked by a row's and the poster's play buttons.
+//
+// Only the pieces in view are staged, so a long screen moves no more than a
+// short one (each piece is measured, once). A screen's turn starts as it is
+// drawn; its pieces are staged at the end of the task that drew it (still
+// before its first frame), so a screen that measures itself and is drawn again
+// in that task (a chart sets its type to the room it has) is staged where its
+// pieces will stay.
+//
+// Two moves are not asked in markup: a screen's turn (its root, by `arrived`)
+// and the dock's flood (`flood`, at the press of Play). A sheet staggers in what
+// asks to feather as it opens (`stageSheet`, from `Sheet`), unless its owner
+// says the band is playing. A sheet's rise and the marks drawn under a choice
+// are the stylesheet's own keyframes.
+//
 // Every motion is the browser's own animation of `transform` and `opacity`
 // only, started in the press's own task or before the screen's first frame.
 // Nothing waits on one, and the next press cuts it short. Nothing moves where
-// the device asks for less movement. The times and distances are the
-// stylesheet's tokens (`--move-*` at the top of `style.css`), read once.
+// the device asks for less movement (`still`, asked by the lamps and the
+// chart's page too). The times, distances and eases are the stylesheet's
+// tokens (`--move-*` at the top of `style.css`), read once.
 
 import { flushSync } from "react-dom";
 import type { Route } from "./address.ts";
@@ -15,16 +57,16 @@ import { onArrival, routeOf } from "./address.ts";
 
 const less = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** Asked at the moment a motion would start, so a change of the device's setting holds at once. */
-const still = (): boolean => less.matches;
+/**
+ * The device asks for less movement. Asked at the moment a motion would start,
+ * so a change of the device's setting holds at once.
+ */
+export const still = (): boolean => less.matches;
 
-/** Quick, and out: the ease of everything that arrives. */
-const OUT = "cubic-bezier(0.1, 0.9, 0.2, 1)";
+let tokens: Record<string, string> | undefined;
 
-let tokens: Record<string, number> | undefined;
-
-/** A `--move-*` token of the stylesheet, as a number of milliseconds or pixels. */
-function token(name: string): number {
+/** A `--move-*` token of the stylesheet, as it is written there. */
+function read(name: string): string {
   if (!tokens) {
     tokens = {};
     const root = getComputedStyle(document.documentElement);
@@ -36,17 +78,32 @@ function token(name: string): number {
       "print",
       "turn",
       "turn-in",
+      "ease-out",
+      "ease-back",
+      "ease-ink",
     ])
-      tokens[each] = Number.parseFloat(root.getPropertyValue(`--move-${each}`)) || 0;
+      tokens[each] = root.getPropertyValue(`--move-${each}`).trim();
   }
-  return tokens[name] ?? 0;
+  return tokens[name] ?? "";
 }
 
-// ── Tilt on press ───────────────────────────────────────────────────────────
+/**
+ * A time or a distance, as a number of milliseconds or pixels. A time may be said in seconds:
+ * the stylesheet as built says `.15s` where the one written says `150ms`.
+ */
+const token = (name: string): number => {
+  const said = read(name);
+  const number = Number.parseFloat(said) || 0;
+  return /[\d.]s$/.test(said) ? Math.round(number * 1000) : number;
+};
 
-/** What tilts under a finger: a tile, the poster and its bills, a row's play button, Play, a player, a sheet's option. */
-const TILTS =
-  ".tile, .last, .lately-item, .row-play, .last-play, .go, .player, .opt, .menu-line, .menu-pick";
+/** An ease (`--move-ease-*`), for the browser's own animations. */
+const ease = (name: "out" | "back" | "ink"): string => read(`ease-${name}`) || "linear";
+
+/** The things that ask for a move. */
+const asking = (move: string): string => `[data-move~="${move}"]`;
+
+// ── Tilt on press ───────────────────────────────────────────────────────────
 
 let tilted: { readonly element: HTMLElement; readonly transform: string } | undefined;
 
@@ -58,16 +115,14 @@ function release(): void {
   // A spring back, a hair past level and home, rather than a fade.
   element.animate(
     [{ transform }, { transform: "scale(1.004)", offset: 0.7 }, { transform: "none" }],
-    { duration: token("press-back"), easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+    { duration: token("press-back"), easing: ease("back") },
   );
 }
 
 function tilt(event: PointerEvent): void {
   if (still() || event.button !== 0 || !(event.target instanceof Element)) return;
-  const element = event.target.closest<HTMLElement>(TILTS);
+  const element = event.target.closest<HTMLElement>(asking("tilt"));
   if (!element || (element as HTMLButtonElement).disabled) return;
-  // The editor's dock holds still under the keyboard: Play there does not tilt.
-  if (element.closest(".play.editing .band-dock")) return;
   release();
   // Pressed while it is still arriving: put down where it is going, so the tilt is what shows.
   for (const running of element.getAnimations({ subtree: true })) running.finish();
@@ -89,9 +144,9 @@ function tilt(event: PointerEvent): void {
 // ── Arriving on a screen: printed, feathered, turned ────────────────────────
 
 /** A field of a style's ink, printed rather than feathered. */
-const INK = ".last, .lately-item, .tile, .style-head";
-/** The pieces an arrival stages: home's poster, bills and tiles, and a list's rows. */
-const PIECES = `${INK}, .rows > li`;
+const INK = asking("print");
+/** The pieces a screen's arrival or a sheet stages. */
+const PIECES = `${INK}, ${asking("feather")}`;
 
 /** Lines staged one after another at most: past the fifth, the rest come with the fifth. */
 const LINES = 5;
@@ -99,16 +154,15 @@ const LINES = 5;
 /** How faint a piece is at the start of its arrival, or a field of ink as it is printed: enough to read from the first frame. */
 const ARRIVING_FROM = 0.5;
 
-const inView = (element: Element): boolean => {
-  const box = element.getBoundingClientRect();
-  return (
-    box.height > 0 &&
-    box.bottom > 0 &&
-    box.top < innerHeight &&
-    box.right > 0 &&
-    box.left < innerWidth
-  );
-};
+/** A box that is on the screen, at least in part. */
+const shown = (box: DOMRect): boolean =>
+  box.height > 0 &&
+  box.bottom > 0 &&
+  box.top < innerHeight &&
+  box.right > 0 &&
+  box.left < innerWidth;
+
+const inView = (element: Element): boolean => shown(element.getBoundingClientRect());
 
 /**
  * The pieces in view, one line after another: pieces at the same height come
@@ -117,12 +171,14 @@ const inView = (element: Element): boolean => {
  * first frame.
  */
 function feather(root: ParentNode, selector: string, skip = ""): void {
-  const pieces = [...root.querySelectorAll<HTMLElement>(selector)].filter(
-    (piece) => inView(piece) && !(skip && piece.matches(skip)),
-  );
-  const heights = pieces.map((piece) => Math.round(piece.getBoundingClientRect().top / 8));
+  // Each piece measured once, a long chart's lines among them.
+  const pieces = [...root.querySelectorAll<HTMLElement>(selector)]
+    .filter((piece) => !(skip && piece.matches(skip)))
+    .map((piece) => ({ piece, box: piece.getBoundingClientRect() }))
+    .filter(({ box }) => shown(box));
+  const heights = pieces.map(({ box }) => Math.round(box.top / 8));
   const lines = [...new Set(heights)].sort((a, b) => a - b);
-  pieces.forEach((piece, at) => {
+  pieces.forEach(({ piece }, at) => {
     const line = lines.indexOf(heights[at] ?? 0);
     piece.animate(
       [
@@ -132,7 +188,7 @@ function feather(root: ParentNode, selector: string, skip = ""): void {
       {
         duration: token("feather"),
         delay: Math.min(line, LINES - 1) * token("feather-step"),
-        easing: OUT,
+        easing: ease("out"),
         fill: "backwards",
       },
     );
@@ -147,7 +203,7 @@ function print(elements: Iterable<HTMLElement>, over: number): void {
         { transform: `scale(${over})`, opacity: ARRIVING_FROM },
         { transform: "none", opacity: 1 },
       ],
-      { duration: token("print"), easing: "cubic-bezier(0.3, 0.6, 0.2, 1)" },
+      { duration: token("print"), easing: ease("ink") },
     );
 }
 
@@ -175,23 +231,28 @@ export function screenOf(
  * A screen arrived at, before its first frame: its content turned in from the
  * right going forward and from the left going back, with nothing leaving, and
  * its pieces in view printed or feathered. Not into the editing mode, where the
- * keyboard may be coming up and the frame holds still for it.
+ * keyboard may be coming up and the frame holds still for it. The pieces are
+ * found at the end of the task that drew the screen: a screen drawn again in it,
+ * to fit the room it found, is staged as it will stay.
  */
 export function arrived(root: HTMLElement, route: Route, back: boolean | undefined): void {
   if (still() || route.screen === "edit") return;
   if (back !== undefined)
     root.animate(
       [{ transform: `translateX(${back ? -token("turn-in") : token("turn-in")}px)` }, {}],
-      { duration: token("turn"), easing: OUT },
+      { duration: token("turn"), easing: ease("out") },
     );
-  print([...root.querySelectorAll<HTMLElement>(INK)].filter(inView), 1.03);
-  feather(root, PIECES, INK);
+  queueMicrotask(() => {
+    if (!root.isConnected) return;
+    print([...root.querySelectorAll<HTMLElement>(INK)].filter(inView), 1.03);
+    feather(root, PIECES, INK);
+  });
 }
 
-/** A sheet's options, as it opens: never over the chart while the band plays. */
+/** A sheet's options, as it opens. Its owner does not ask while the band plays over the chart. */
 export function stageSheet(sheet: HTMLElement): void {
-  if (still() || document.querySelector('.play:not([data-state="idle"])')) return;
-  feather(sheet, ".opt, .menu > li, .tempo-set, .tempo-range");
+  if (still()) return;
+  feather(sheet, asking("feather"));
 }
 
 /** The dock's flood of the style's ink, printed from the press of Play. */
@@ -204,31 +265,27 @@ export function flood(field: HTMLElement): void {
 /** What a press last landed on: the thing that becomes the next screen's name, if it leads there. */
 let pressed: Element | null = null;
 
-const LINKS = "a.tile, a.row-open, a.lately-open, a.last-open";
+/** The link a lead's words are in. */
+const linkOf = (lead: Element): HTMLAnchorElement | null => lead.closest("a[href]");
 
-/** The words of a link to an address, in view: a tile's name, a row's title, the poster's title. */
+/**
+ * The words that lead to an address, in view: a tile's name, a row's title, the
+ * poster's title. A screen may list a chart twice: the lead beside the press
+ * (its link's own box holds what was pressed) comes first.
+ */
 function linkTo(address: string): HTMLElement | undefined {
   const want = address.replace(/^#\/edit\//, "#/chart/");
-  const holder = pressed?.closest(".tile, .row, .lately-item, .last");
-  const candidates = [
-    ...(holder ? holder.querySelectorAll<HTMLAnchorElement>(LINKS) : []),
-    ...(holder?.matches(LINKS) ? [holder as HTMLAnchorElement] : []),
-    ...document.querySelectorAll<HTMLAnchorElement>(LINKS),
-  ];
-  const link = candidates.find((a) => a.getAttribute("href") === want && inView(a));
-  if (!link) return undefined;
-  return link.querySelector<HTMLElement>(".poster-name, .row-title") ?? link;
+  const leads = [...document.querySelectorAll<HTMLElement>(asking("lead"))];
+  const beside = leads.filter((lead) => pressed && linkOf(lead)?.parentElement?.contains(pressed));
+  return [...beside, ...leads].find((lead) => {
+    const link = linkOf(lead);
+    return link?.getAttribute("href") === want && inView(link);
+  });
 }
 
 /** The screen's own name: a chart's title, or a style's poster name. */
-function headingOf(address: string): HTMLElement | undefined {
-  const route = routeOf(address);
-  const heading =
-    route.screen === "chart"
-      ? document.querySelector<HTMLElement>(".chart-title")
-      : route.screen === "library" && route.find === "" && route.show !== ""
-        ? document.querySelector<HTMLElement>(".style-head .poster-name")
-        : null;
+function headingOf(): HTMLElement | undefined {
+  const heading = document.querySelector<HTMLElement>(asking("heading"));
   return heading && inView(heading) ? heading : undefined;
 }
 
@@ -261,7 +318,7 @@ function continuum(from: string, to: string, show: () => void): boolean {
   }
   if (still() || typeof document.startViewTransition !== "function") return false;
   // A play button starts the band as its screen opens: that is not held back a frame for a flight.
-  if (pressed?.closest(".row-play, .last-play")) return false;
+  if (pressed?.closest(asking("plays"))) return false;
   const [fromRoute, toRoute] = [routeOf(from), routeOf(to)];
   // Into or out of the editing mode the keyboard has the screen.
   if (fromRoute.screen === "edit" || toRoute.screen === "edit") return false;
@@ -270,7 +327,7 @@ function continuum(from: string, to: string, show: () => void): boolean {
   // Going to where a link on this screen leads: its words become the heading there.
   // Otherwise, leaving a screen whose heading a link on the next one leads back to.
   const forward = linkTo(to);
-  const old = forward ?? headingOf(from);
+  const old = forward ?? headingOf();
   if (!old) return false;
   const root = document.documentElement;
   root.classList.add("continuum");
@@ -286,15 +343,19 @@ function continuum(from: string, to: string, show: () => void): boolean {
   const transition = document.startViewTransition(() => {
     if (shown) return;
     reveal();
-    landing = forward ? headingOf(to) : linkTo(from);
+    landing = forward ? headingOf() : linkTo(from);
     if (!landing) {
       transition.skipTransition();
       return;
     }
     landing.style.viewTransitionName = "continuum";
     // What it lands in is not also staged: it is already moving.
-    for (const piece of [landing, landing.closest<HTMLElement>(PIECES)])
-      for (const animation of piece?.getAnimations() ?? []) animation.cancel();
+    // (After the arrival has staged its pieces, which it does at the end of this task.)
+    const flying = landing;
+    queueMicrotask(() => {
+      for (const piece of [flying, flying.closest<HTMLElement>(PIECES)])
+        for (const animation of piece?.getAnimations() ?? []) animation.cancel();
+    });
   });
   running = { transition, reveal };
   const done = () => {

@@ -2,7 +2,8 @@
 //
 // Each measure is reported as a distribution over many takes, with the share
 // inside the style's target band and the worst takes named so they can be
-// rendered and listened to. With --check, a drop past the tolerance fails.
+// rendered and listened to. With --check, a drop past the tolerance fails, and so
+// does a measure that reads far fewer takes than its baseline was made of.
 //
 // A run over a style's whole library also sorts the change in hand against what
 // Brandon has passed by ear (`../passed.ts`): inside every measure's range, or
@@ -18,12 +19,14 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Baseline, Meter, ScoredTake, ScoreLine, TakeOptions } from "@ensemble/engine";
 import {
+  countOf,
   fits,
   MEASURES,
   METER_MEASURES,
   meterName,
   parse,
   parseMeter,
+  readFewer,
   regressions,
   render,
   scorecard,
@@ -53,6 +56,12 @@ const KINDS: readonly { name: string; options: Omit<TakeOptions, "seed"> }[] = [
 
 /** How far the share of takes in a target band may fall before --check fails. */
 const TOLERANCE = 0.05;
+
+/**
+ * How large a share of what a measure read (its takes, or a measure of the run's cases) may
+ * go before --check fails: a line read over far fewer takes can hold its figures and say less.
+ */
+const FEWER = 0.25;
 
 /** The count of takes the accepted scorecards are made with: only a run of this many is set against them by ear. */
 const SEEDS = 200;
@@ -184,14 +193,24 @@ function scoreStyle(
     else console.log(report(style.name, takes.length, charts.length, lines));
 
     const baselinePath = values.baseline ?? `scorecard/${styleId}.json`;
+    // What a measure read is set against the baseline's count only on the run the baselines
+    // are made from: on fewer seeds or other charts every count differs by the run's size.
+    const counted = positionals.length === 0 && seeds === SEEDS;
     let code = 0;
     if (values.update) {
       writeFileSync(baselinePath, `${JSON.stringify(toBaseline(lines), null, 2)}\n`);
       console.log(`\nbaseline written: ${baselinePath}`);
     } else if (existsSync(baselinePath)) {
       const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as Baseline;
-      console.log(`\n${movement(lines, baseline, baselinePath)}`);
-      const problems = regressions(lines, baseline, TOLERANCE);
+      console.log(`\n${movement(lines, baseline, baselinePath, counted)}`);
+      const problems = [
+        ...regressions(lines, baseline, TOLERANCE),
+        ...(counted
+          ? readFewer(lines, baseline, FEWER).map(
+              (f) => `${f.id}: read ${f.now} ${f.of}, was ${f.was}`,
+            )
+          : []),
+      ];
       if (values.check && problems.length > 0) {
         console.error(`\nworse than the accepted baseline (${baselinePath}):`);
         for (const problem of problems) console.error(`  ${problem}`);
@@ -298,28 +317,58 @@ function report(style: string, takes: number, charts: number, lines: readonly Sc
   return out.join("\n").trimEnd();
 }
 
-function movement(lines: readonly ScoreLine[], baseline: Baseline, path: string): string {
+function movement(
+  lines: readonly ScoreLine[],
+  baseline: Baseline,
+  path: string,
+  counted: boolean,
+): string {
   const out = [`against the accepted baseline (${path}):`];
+  const fewer = new Set(readFewer(lines, baseline, FEWER).map((f) => f.id));
+  const uncounted: string[] = [];
   for (const line of lines) {
     const was = baseline[line.id];
     if (!was) {
       out.push(`  ${line.id}: new`);
       continue;
     }
+    const count = countOf(was);
+    if (!count) uncounted.push(line.id);
     const moved = Math.abs(line.mean - was.mean) > 0.005;
     const share =
       was.inTarget !== null &&
       line.inTarget !== null &&
       Math.abs(line.inTarget - was.inTarget) > 0.005;
-    if (!moved && !share) continue;
+    const thinner = counted && fewer.has(line.id);
+    if (!moved && !share && !thinner) continue;
     const f = (value: number) => format(value, line.unit);
     const target =
       was.inTarget === null || line.inTarget === null
         ? ""
         : `, in target ${(was.inTarget * 100).toFixed(0)}% -> ${(line.inTarget * 100).toFixed(0)}%`;
-    out.push(`  ${line.id}: mean ${f(was.mean)} -> ${f(line.mean)}${target}`);
+    const now = count && (count.of === "cases" ? line.cases : line.takes);
+    const read =
+      counted && count && now !== count.n
+        ? `, ${count.of} read ${count.n} -> ${now}${thinner ? " (far fewer)" : ""}`
+        : "";
+    out.push(`  ${line.id}: mean ${f(was.mean)} -> ${f(line.mean)}${target}${read}`);
+  }
+  // On a smaller run a measure can have no take to read only because the run is small.
+  const measured = new Set(lines.map((line) => line.id));
+  for (const id of Object.keys(baseline)) {
+    if (counted && !measured.has(id))
+      out.push(`  ${id}: no longer measured (no take has it to read)`);
   }
   if (out.length === 1) out.push("  no movement");
+  if (!counted) {
+    out.push(
+      `  what each measure read, and the measures no take had, not set against the baseline: it is made from the library on ${SEEDS} seeds`,
+    );
+  } else if (uncounted.length > 0) {
+    out.push(
+      `  no count of what was read in the baseline for ${uncounted.join(", ")}: not compared`,
+    );
+  }
   return out.join("\n");
 }
 

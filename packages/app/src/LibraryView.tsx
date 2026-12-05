@@ -121,10 +121,10 @@ export function Library({ show, find, own, play }: Props) {
     const says = saysOf(style);
     return (
       <>
-        <header className="style-head">
+        <header className="style-head" data-move="print">
           {places}
           <div className="style-poster">
-            <PosterName heading name={style.name} width={width(style.name)} />
+            <PosterName heading name={style.name} width={width(style.name)} move="heading" />
           </div>
           {says && <p className="style-says">{says}</p>}
           <p className="style-band">

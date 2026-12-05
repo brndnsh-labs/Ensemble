@@ -72,6 +72,12 @@
   --move-draw: 120ms; /* a mark drawn, left to right */
   --move-sheet: 140ms; /* a sheet rising */
   --move-sheet-in: 28px;
+  /* The eases, each said once. Quick, and out: everything that arrives (a piece feathered, a
+     screen turned, the flight). */
+  --move-ease-out: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --move-ease-back: cubic-bezier(0.2, 0.7, 0.3, 1); /* a tilt springing back */
+  --move-ease-ink: cubic-bezier(0.3, 0.6, 0.2, 1); /* ink printed, a mark drawn */
+  --move-ease-sheet: cubic-bezier(0.2, 0.8, 0.3, 1); /* a sheet rising */
 }
 
 @media (min-width: 820px) and (pointer: fine) {
@@ -164,7 +170,7 @@ body,
 ::view-transition-old(continuum),
 ::view-transition-new(continuum) {
   animation-duration: var(--move-flight);
-  animation-timing-function: cubic-bezier(0.1, 0.9, 0.2, 1);
+  animation-timing-function: var(--move-ease-out);
 }
 
 /* A mark drawn as a hand would, left to right: an underline, the place shown, a choice. */
@@ -514,9 +520,12 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
 }
 
 /* A style's name on the way back is its bill, small. The bill is 28 px tall and is
-   pressed over a fingertip's height. */
+   pressed over a fingertip's height. Where the row is short of room the bill gives way,
+   not the words after it: its name is cut short. */
 .crumb.style {
   position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
   height: 28px;
   min-height: 0;
   margin-left: 0;
@@ -527,6 +536,39 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
   line-height: 1;
   text-decoration: none;
   --focus: var(--ink);
+}
+
+.crumb.style span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone, Neck makes the chart's row too short for the whole bill beside the word
+   Home: the way home is its arrow alone, still named Home to a screen reader and a
+   fingertip wide, and the bill stands whole after it. 409 px: the widest bill is cut up
+   to 403 px wide without this. */
+@media (max-width: 409px) {
+  .bar-top:has(.neck-switch) .crumb.to-home {
+    min-width: 44px;
+  }
+
+  .bar-top:has(.neck-switch) .crumb.to-home span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bar-top:has(.neck-switch) .crumb-sep {
+    display: none;
+  }
+
+  .bar-top:has(.neck-switch) .crumb.style {
+    margin-left: 4px;
+  }
 }
 
 .crumb.style::after {
@@ -1265,7 +1307,7 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
 @media (prefers-reduced-motion: no-preference) {
   .shows [aria-current]::after {
     transform-origin: left center;
-    animation: draw var(--move-draw) cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+    animation: draw var(--move-draw) var(--move-ease-ink) backwards;
   }
 }
 
@@ -1523,7 +1565,7 @@ button:active:not(:disabled, .row-play, .last-play, .go, .player, .opt, .menu-li
 @media (prefers-reduced-motion: no-preference) {
   .play:not(.editing) .sentence .part::before {
     transform-origin: left center;
-    animation: draw var(--move-draw) cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+    animation: draw var(--move-draw) var(--move-ease-ink) backwards;
   }
 }
 
@@ -3335,7 +3377,7 @@ button.mark[aria-expanded="true"] {
 }
 
 .sheet[open] {
-  animation: sheet-up var(--move-sheet) cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: sheet-up var(--move-sheet) var(--move-ease-sheet);
 }
 
 @keyframes sheet-up {
@@ -3454,7 +3496,7 @@ button.mark[aria-expanded="true"] {
   .sheet .opt[aria-pressed="true"]::before,
   .sheet .style-opt[aria-pressed="true"]::after {
     transform-origin: left center;
-    animation: draw var(--move-draw) cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+    animation: draw var(--move-draw) var(--move-ease-ink) backwards;
   }
 
   /* Over the chart while the band plays, nothing new moves: a choice is simply made. */

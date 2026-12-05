@@ -63,7 +63,7 @@ Playwright specs for things only a real browser can prove. The list is fixed:
 Musical quality is statistical. "Is the soloist aimless" is a distribution over hundreds of seeds, so it is reported, not asserted.
 
 - `ensemble score` prints each metric's mean and spread per style across N seeds.
-- A committed baseline file records the last accepted scores. CI reports movement, and fails only when a metric drops past a stated tolerance.
+- A committed baseline file records the last accepted scores. CI reports movement, and fails when a metric drops past a stated tolerance, when a measure reads more than a quarter fewer takes than its baseline was made of, or when a measure in the baseline is gone.
 - Improving the band means moving the scorecard, then confirming by ear at a gate.
 
 ## What gets no tests

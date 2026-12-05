@@ -100,10 +100,10 @@ function dayAgo(time: number): string {
 /** The one poster on the screen: a chart or a take in its style's ink, and the large Play. */
 function Hero({ row, lead, play }: { row: Row; lead: string; play: (address: string) => void }) {
   return (
-    <section className="last" data-style={inkOf(row.style)}>
+    <section className="last" data-style={inkOf(row.style)} data-move="tilt print">
       <p className="last-lead">{lead}</p>
       <h2>
-        <a className="last-open" href={row.address}>
+        <a className="last-open" href={row.address} data-move="lead">
           {row.title}
         </a>
       </h2>
@@ -111,6 +111,7 @@ function Hero({ row, lead, play }: { row: Row; lead: string; play: (address: str
       <button
         type="button"
         className="last-play"
+        data-move="tilt plays"
         aria-label={`Play ${row.title}`}
         onClick={() => play(row.address)}
       >
@@ -167,14 +168,22 @@ export function HomeCharts({ play, own, takes, recent, choices, saving }: Props)
           {lately.length > 0 && (
             <ul className="lately">
               {lately.map((row) => (
-                <li key={row.address} className="lately-item" data-style={inkOf(row.style)}>
+                <li
+                  key={row.address}
+                  className="lately-item"
+                  data-style={inkOf(row.style)}
+                  data-move="tilt print"
+                >
                   <a className="lately-open" href={row.address}>
-                    <span className="row-title">{row.title}</span>
+                    <span className="row-title" data-move="lead">
+                      {row.title}
+                    </span>
                     <span className="row-facts">{row.short ?? row.facts}</span>
                   </a>
                   <button
                     type="button"
                     className="row-play"
+                    data-move="tilt plays"
                     aria-label={`Play ${row.title}`}
                     onClick={() => play(row.address)}
                   >
@@ -209,8 +218,14 @@ export function HomeCharts({ play, own, takes, recent, choices, saving }: Props)
           {columns.map((column) => (
             <div key={column[0]?.id} className="wall-col">
               {column.map((style) => (
-                <a key={style.id} className="tile" data-style={style.id} href={showing(style.id)}>
-                  <PosterName name={style.name} width={width(style.name)} />
+                <a
+                  key={style.id}
+                  className="tile"
+                  data-style={style.id}
+                  data-move="tilt print"
+                  href={showing(style.id)}
+                >
+                  <PosterName name={style.name} width={width(style.name)} move="lead" />
                   <span className="tile-band">{lineUp(style)}</span>
                   <span className="tile-count">
                     {count(

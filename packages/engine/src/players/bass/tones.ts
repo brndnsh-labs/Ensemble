@@ -158,16 +158,17 @@ export function inHarmony(chord: Chord, scale: ChordScale, pitch: number): boole
 }
 
 /**
- * Whether a shape can be played over a chord: every chromatic tone in it is a
- * passing tone, a half or whole step on from the note before and a step on to
- * the note after, in the same direction. The bars repeat, so the last note of
- * the last bar passes on to the first of the first.
+ * Whether a shape can be played over a chord: the chord meets the shape's own
+ * condition, and every chromatic tone in it is a passing tone, a half or whole
+ * step on from the note before and a step on to the note after, in the same
+ * direction. The bars repeat, so the last note of the last bar passes on to the
+ * first of the first.
  */
 export function playable(shape: LineShape, chord: Chord, scale: ChordScale): boolean {
   // Asked for every bar of every plan weighed: answered once per shape, chord and scale.
   const key = `${pitchClass(chord.root)}/${bassPitchClass(chord)}/${chord.quality.base}/${chord.quality.alterations.join()}/${scale.intervals.join()}`;
   const known = remember(PLAYABLE, shape, () => new Map<string, boolean>());
-  return remember(known, key, () => fits(shape, chord, scale));
+  return remember(known, key, () => meets(shape.when, chord, scale) && fits(shape, chord, scale));
 }
 
 const PLAYABLE = new WeakMap<LineShape, Map<string, boolean>>();
