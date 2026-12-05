@@ -252,7 +252,7 @@ export function HomeCharts({ play, own, takes, recent, choices, saving }: Props)
             {saving.done === saving.total
               ? "Everything is saved on this device. Ensemble plays with no connection."
               : saving.finished
-                ? `${saving.done} of ${saving.total} instrument files are saved on this device. The rest will be fetched the next time Ensemble is opened with a connection.`
+                ? `${saving.done} of ${saving.total} instrument files are saved on this device. The rest will be tried again the next time Ensemble is opened with a connection.`
                 : `Saving the instruments to this device: ${saving.done} of ${saving.total} files.`}
           </p>
         )}

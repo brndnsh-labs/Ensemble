@@ -697,3 +697,10 @@ The engine's grips (`neckGrips`, #2377, passed by his eye) on a fretboard that f
 - **A phone on its side** was the one thing that did not work for him; his answer is logged above (the neck steps aside there).
 - **Rings** stay as built: only in a preview while the band plays. He did not ask for them after the change.
 - **The seventh chords' rooted shells** he took back the same day ("that's not how the pros play it, and that's not how we should teach it"): #2381.
+
+## a full phone still plays, and the saver says only what it kept (2026-12-04, #2394)
+
+- **The worker lets a failed write go**: an instrument's file that cannot be kept (no room, most often) still reaches the page. Before, the failed write failed the fetch, and the band did not load on the phone with the least room.
+- **The saver counts a file when it finds it on the device**, not when its fetch was good: with the worker guarded and nothing else, a full phone would have read "Everything is saved on this device" and counted `instruments_saved_offline` on every visit.
+- **"The rest will be tried again"**, where the footer said "fetched": on a full phone they are fetched and still not kept, so the old word promised more than happens. The one word of the player's copy changed here; his to change back.
+- **Left**: on a full phone the saver still fetches every missing file on each visit and drops it, as it did before (the fetch then failed after the download). Stopping at the first file not kept was not asked for.

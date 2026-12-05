@@ -35,7 +35,7 @@ export interface Saving {
   /** Files on the device. */
   readonly done: number;
   readonly total: number;
-  /** Every file has been tried. With `done` short of `total`, some could not be fetched. */
+  /** Every file has been tried. With `done` short of `total`, some could not be fetched or could not be kept. */
   readonly finished: boolean;
 }
 
@@ -152,10 +152,12 @@ export async function saveInstruments(
         if (next >= missing.length) break;
         const url = missing[next++]!;
         try {
-          // The worker keeps a good answer as it goes by; the page has no use for the bytes yet.
+          // The worker keeps a good answer as it goes by, where the device has room; the page has
+          // no use for the bytes yet. One that was not kept is not counted.
           const response = await fetch(url);
           await response.arrayBuffer();
-          if (response.ok) report({ done: ++done, total: urls.length, finished: false });
+          if (response.ok && (await caches.match(url, { ignoreVary: true })))
+            report({ done: ++done, total: urls.length, finished: false });
         } catch {
           // Off the network part-way: what was saved stays, and the next visit fetches the rest.
         }
