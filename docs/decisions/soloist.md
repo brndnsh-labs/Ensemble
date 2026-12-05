@@ -1098,3 +1098,10 @@ Brandon wants the soloist's rhythm more interesting without it becoming chaotic.
 ## country's and acoustic's six lines, accepted after his pass on the pushes (2026-12-05, #2420)
 
 #2420 left six baseline lines at `main`'s figures: each had lost in-target share inside tolerance, and accepting a drop is Brandon's. He has passed the page by ear (his words are in the entry after this one), so the baselines now hold what the band he heard measures. In target, country: `solo.trills` 98.3% → 95.0%, `solo.bends` 93.3% → 91.7%, `solo.whole-step-bends` 94.1% → 90.9% (mean 48.9% → 46.4%), `solo.shakes` 100% → 95.0% (mean 0.48 → 0.43; it sat on the tolerance's edge, and has its margin back). Acoustic: `solo.beats-on-chord-tones` 100% → 98.4%, `solo.thirds-and-sevenths-on-changes` 95.3% → 95.2%. With them, one line of drift that was already on `main` and is no drop: acoustic's `chords.colour` mean 0.0061 → 0.0062, in target 100% both. Written by `score --update` into scratch files; each file differs from `main`'s in those lines and no other.
+
+## his ear on country's and acoustic's pushes (2026-12-05, #2420)
+
+Brandon, of the page `out/solo-pushes/`, while listening: "listening now, i think it sounds really nice!". Passed.
+
+- Eight pairs, `main` beside the build: country and acoustic with a note pushed across the beat. He named no clip and answered the page's question (do the pushes sit in the groove, or do they trip) in his own words only. He said nothing of what the page put first: acoustic's short notes toward the band he once called a little sparse, country's moved ideas and whole-step bends outside what he had passed, country's fewer shaken half notes. They stand as built.
+- Both styles keep their cells and `line.offChordHeldOverBeat` (country 4.5, acoustic 3). The six baseline lines kept back were accepted before this was written (a3e6c48c).
