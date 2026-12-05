@@ -251,11 +251,35 @@ export function soloPart(
       return !mainKept.has(inPlace) && keepsLengths(asHeard(inPlace), realised[i]!);
     });
     // A phrase a horn cannot breathe in is not offered, as a phrase out of the line is not
-    // (#2427). Where none of the slot's can, it is offered as before: they all run out of air.
+    // (#2427). Where none of the slot's can, each that is led into is offered without its
+    // pickup, where that breathes: short of air, the horn starts on the line (#2437). Where
+    // none does either, they are offered as before: they all run out of air.
     const breathes = keeps.map((kept, i) => kept && !airs[i]!.blown);
+    const bare = breathes.includes(true)
+      ? []
+      : offered.flatMap((phrase, i) => {
+          if (!keeps[i] || ![...phrase.pickup, ...phrase.line].some((note) => note.lead)) {
+            return [];
+          }
+          const one = withoutPickup(phrase);
+          const air = realiseAir(world, one, accent, from);
+          if (air.blown) return [];
+          if (
+            one.burst &&
+            !(
+              landsHeld(world, one.burst.lands, air.notes) &&
+              outOfTheLine(world, one.burst.from, [...leading, ...air.notes])
+            )
+          ) {
+            return [];
+          }
+          return [{ phrase: one, notes: air.notes }];
+        });
     const offers = breathes.includes(true) ? breathes : keeps;
-    const phrases = offered.filter((_, i) => offers[i]);
-    const notes = realised.filter((_, i) => offers[i]);
+    const phrases =
+      bare.length > 0 ? bare.map((one) => one.phrase) : offered.filter((_, i) => offers[i]);
+    const notes =
+      bare.length > 0 ? bare.map((one) => one.notes) : realised.filter((_, i) => offers[i]);
     /** A phrase's notes as heard, the pass before's pickup into it included. */
     const heardOf = (played: readonly SoloNote[]) => {
       const heard = [...leading, ...played].map((note) => sounding(world, note));
@@ -468,6 +492,25 @@ function asLong(was: readonly SoloNote[], now: readonly SoloNote[]): boolean {
     const shaken = before.move?.vibrato === undefined || note.move?.vibrato !== undefined;
     return note.duration >= before.duration - give && shaken;
   });
+}
+
+/**
+ * A phrase without the notes that lead into its bars (SO-36): from the bar before, and after a
+ * bar of rest inside it. The phrase it was made from (a changed idea's unchanged one, a run in
+ * double time's plain one) loses them too, so that what the solo remembers is what was played.
+ */
+function withoutPickup(phrase: Phrase): Phrase {
+  const bare = (one: Phrase): Phrase => ({
+    ...one,
+    pickup: [],
+    line: one.line.filter((note) => !note.lead),
+  });
+  const { unchanged, plain } = phrase;
+  return {
+    ...bare(phrase),
+    ...(unchanged && { unchanged: bare(unchanged) }),
+    ...(plain && { plain: bare(plain) }),
+  };
 }
 
 /**
