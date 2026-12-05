@@ -356,7 +356,13 @@ export function Stage(props: Props) {
             More
           </button>
         </header>
-        <h1 className="chart-title">{title ?? editor?.title ?? shown.title}</h1>
+        {/* Where a row's title lands: a chart's own name, not a take's, and not in the editing mode. */}
+        <h1
+          className="chart-title"
+          data-move={title === undefined && !editor ? "heading" : undefined}
+        >
+          {title ?? editor?.title ?? shown.title}
+        </h1>
         {sentence}
       </div>
 
@@ -419,6 +425,8 @@ export function Stage(props: Props) {
                 key={seat}
                 type="button"
                 className={`player ${state}`}
+                // The editing mode's dock holds still under the keyboard.
+                data-move={editor ? undefined : "tilt"}
                 aria-pressed={state === "in" || state === "next"}
                 disabled={press === undefined}
                 onClick={press}
@@ -453,6 +461,7 @@ export function Stage(props: Props) {
           <button
             type="button"
             className={`go${idle ? "" : " stop"}`}
+            data-move={editor ? undefined : "tilt"}
             onClick={idle ? jam.play : jam.stop}
           >
             {idle ? "Play" : "Stop"}
@@ -466,6 +475,7 @@ export function Stage(props: Props) {
         close={close}
         title={title ?? editor?.title ?? shown.title}
         kind="more-sheet"
+        playing={!idle}
       >
         <p className="sheet-label" id="reading-label">
           Show the chords as
@@ -474,6 +484,7 @@ export function Stage(props: Props) {
           <button
             type="button"
             className="opt"
+            data-move="tilt feather"
             aria-pressed={reading === "names"}
             onClick={() => read("names")}
           >
@@ -482,6 +493,7 @@ export function Stage(props: Props) {
           <button
             type="button"
             className="opt"
+            data-move="tilt feather"
             aria-pressed={reading === "numerals"}
             onClick={() => read("numerals")}
           >
@@ -490,6 +502,7 @@ export function Stage(props: Props) {
           <button
             type="button"
             className="opt"
+            data-move="tilt feather"
             aria-pressed={reading === "both"}
             onClick={() => read("both")}
           >
@@ -499,9 +512,10 @@ export function Stage(props: Props) {
         <ul className="menu">
           {/* Under the neck the chart is the line being played whatever this says: not offered there. */}
           {!editor && !neckOn && (
-            <li>
+            <li data-move="feather">
               <button
                 className="menu-line"
+                data-move="tilt"
                 type="button"
                 aria-pressed={focus}
                 onClick={() => {

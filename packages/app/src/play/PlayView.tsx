@@ -495,8 +495,8 @@ export function PlayView(props: Props) {
             {/* What the band plays on, settled before Play. */}
             {idle &&
               offered.map(([seat, all]) => (
-                <li key={seat}>
-                  <label className="menu-pick">
+                <li key={seat} data-move="feather">
+                  <label className="menu-pick" data-move="tilt">
                     <span>{SEAT_NAMES[seat]} played on</span>
                     <small>{instrument(seatChoice(style, seat, chosenFor).pack)}</small>
                     <select
@@ -517,8 +517,8 @@ export function PlayView(props: Props) {
             {/* The meter it is played in, settled before Play: the meters the chart fits, the style's
                 own first and a rule before the rest. The chart's text is the editing mode's. */}
             {idle && !editing && meters.own.length + meters.others.length > 1 && (
-              <li>
-                <label className="menu-pick">
+              <li data-move="feather">
+                <label className="menu-pick" data-move="tilt">
                   <span>Meter</span>
                   <small>{meterLabel(meter, listed)}</small>
                   <select
@@ -554,8 +554,8 @@ export function PlayView(props: Props) {
               </li>
             )}
             {idle && (
-              <li>
-                <label className="menu-pick">
+              <li data-move="feather">
+                <label className="menu-pick" data-move="tilt">
                   <span>Soloist plays</span>
                   <small>
                     {SOLO_INSTRUMENTS[soloInstrument]?.name}
@@ -579,12 +579,13 @@ export function PlayView(props: Props) {
             )}
             {/* How the band keeps time, settled before Play: steady unless the player chose otherwise. */}
             {idle && (
-              <li className="menu-choice">
+              <li className="menu-choice" data-move="feather">
                 <span id="tempo-feel-label">Tempo</span>
                 <fieldset className="opts" aria-labelledby="tempo-feel-label" disabled={song}>
                   <button
                     type="button"
                     className="opt"
+                    data-move="tilt feather"
                     aria-pressed={!song && !settings.breathe}
                     onClick={() => change({ ...settings, breathe: false })}
                   >
@@ -594,6 +595,7 @@ export function PlayView(props: Props) {
                   <button
                     type="button"
                     className="opt"
+                    data-move="tilt feather"
                     aria-pressed={!song && settings.breathe}
                     onClick={() => change({ ...settings, breathe: true })}
                   >
@@ -612,8 +614,8 @@ export function PlayView(props: Props) {
             {takes.map((one) => {
               const row = takeRow(one);
               return (
-                <li key={one.id}>
-                  <a className="menu-line" href={`#/take/${one.id}`}>
+                <li key={one.id} data-move="feather">
+                  <a className="menu-line" data-move="tilt" href={`#/take/${one.id}`}>
                     <span>{takeName(one)}</span>
                     <small>{row.short ? `${row.short}, ${row.length}` : row.facts}</small>
                   </a>
@@ -622,9 +624,10 @@ export function PlayView(props: Props) {
             })}
             {/* The take just played, or still playing, as a file: no need to keep it first. */}
             {take && (
-              <li>
+              <li data-move="feather">
                 <button
                   className="menu-line"
+                  data-move="tilt"
                   type="button"
                   onClick={() => {
                     exportMidi(take);
@@ -640,9 +643,10 @@ export function PlayView(props: Props) {
                 </button>
               </li>
             )}
-            <li>
+            <li data-move="feather">
               <button
                 className="menu-line"
+                data-move="tilt"
                 type="button"
                 onClick={() => {
                   download(
@@ -659,8 +663,8 @@ export function PlayView(props: Props) {
             </li>
             {/* The meter, with the pencil down: a step of the editor, as Rename is there. */}
             {editing && (
-              <li>
-                <label className="menu-pick">
+              <li data-move="feather">
+                <label className="menu-pick" data-move="tilt">
                   <span>Meter</span>
                   <small>{editor.meter}</small>
                   <select value={editor.meter} onChange={(e) => editor.remeter(e.target.value)}>
@@ -678,10 +682,11 @@ export function PlayView(props: Props) {
             )}
             {entry.own ? (
               <>
-                <li>
+                <li data-move="feather">
                   {renaming === undefined ? (
                     <button
                       className="menu-line"
+                      data-move="tilt"
                       type="button"
                       onClick={() => setRenaming(editing ? editor.title : entry.chart.title)}
                     >
@@ -718,9 +723,10 @@ export function PlayView(props: Props) {
                     </form>
                   )}
                 </li>
-                <li>
+                <li data-move="feather">
                   <button
                     className="menu-line"
+                    data-move="tilt"
                     type="button"
                     onClick={() => {
                       if (editing) editor.finish();
@@ -732,15 +738,20 @@ export function PlayView(props: Props) {
                     <small>A copy of your own, named as a copy, opened here</small>
                   </button>
                 </li>
-                <li>
-                  <button type="button" className="menu-line danger" onClick={remove}>
+                <li data-move="feather">
+                  <button
+                    type="button"
+                    className="menu-line danger"
+                    data-move="tilt"
+                    onClick={remove}
+                  >
                     <span>Delete this chart</span>
                   </button>
                 </li>
               </>
             ) : (
-              <li>
-                <button className="menu-line" type="button" onClick={editCopy}>
+              <li data-move="feather">
+                <button className="menu-line" data-move="tilt" type="button" onClick={editCopy}>
                   <span>Make a copy to edit</span>
                   <small>This chart stays as it ships; the copy is yours</small>
                 </button>
@@ -750,13 +761,20 @@ export function PlayView(props: Props) {
         )}
       />
 
-      <Sheet open={open === "style"} close={close} title="Played as" kind="style-sheet">
+      <Sheet
+        open={open === "style"}
+        close={close}
+        title="Played as"
+        kind="style-sheet"
+        playing={!idle}
+      >
         <div className="opts styles-opts">
           {STYLES.map((s) => (
             <button
               key={s.id}
               type="button"
               className="opt style-opt"
+              data-move="tilt feather"
               data-style={s.id}
               aria-pressed={s.id === style.id}
               onClick={() => {
@@ -783,7 +801,7 @@ export function PlayView(props: Props) {
         </p>
       </Sheet>
 
-      <Sheet open={open === "key"} close={close} title="Key">
+      <Sheet open={open === "key"} close={close} title="Key" playing={!idle}>
         <div className="opts keys-opts">
           {keysOf(writtenKey.mode).map((k) => {
             const isWritten = pitchClass(k.tonic) === pitchClass(writtenKey.tonic);
@@ -793,6 +811,7 @@ export function PlayView(props: Props) {
                 key={name}
                 type="button"
                 className="opt"
+                data-move="tilt feather"
                 aria-pressed={pitchClass(k.tonic) === pitchClass(chart.key.tonic)}
                 onClick={() => {
                   const { key: _, ...rest } = choices;
@@ -814,8 +833,8 @@ export function PlayView(props: Props) {
         </div>
       </Sheet>
 
-      <Sheet open={open === "tempo"} close={close} title="Tempo" kind="tempo-sheet">
-        <div className="tempo-set">
+      <Sheet open={open === "tempo"} close={close} title="Tempo" kind="tempo-sheet" playing={!idle}>
+        <div className="tempo-set" data-move="feather">
           <button
             type="button"
             className="step"
@@ -841,6 +860,7 @@ export function PlayView(props: Props) {
         </div>
         <input
           className="tempo-range"
+          data-move="feather"
           type="range"
           min={range.min}
           max={range.max}
@@ -890,7 +910,13 @@ export function PlayView(props: Props) {
         </div>
       </Sheet>
 
-      <Sheet open={open === "solo"} close={close} title="The soloist" kind="solo-sheet">
+      <Sheet
+        open={open === "solo"}
+        close={close}
+        title="The soloist"
+        kind="solo-sheet"
+        playing={!idle}
+      >
         {!soloOn && (
           <p className="solo-off">
             The soloist is sitting out, so none of this is heard. It is kept for when the soloist
@@ -905,6 +931,7 @@ export function PlayView(props: Props) {
         </p>
         <input
           className="tempo-range"
+          data-move="feather"
           type="range"
           min={0}
           max={1}
@@ -932,6 +959,7 @@ export function PlayView(props: Props) {
           <button
             type="button"
             className="opt"
+            data-move="tilt feather"
             aria-pressed={!song && !settings.soloFromTop}
             onClick={() => change({ ...settings, soloFromTop: false })}
           >
@@ -941,6 +969,7 @@ export function PlayView(props: Props) {
           <button
             type="button"
             className="opt"
+            data-move="tilt feather"
             aria-pressed={!song && settings.soloFromTop}
             onClick={() => change({ ...settings, soloFromTop: true })}
           >
@@ -956,7 +985,7 @@ export function PlayView(props: Props) {
         )}
       </Sheet>
 
-      <Sheet open={open === "length"} close={close} title="How long">
+      <Sheet open={open === "length"} close={close} title="How long" playing={!idle}>
         <div className="opts list-opts">
           {[...(["song"] as const), ...LENGTHS].map((minutes) => {
             const isSong = minutes === "song";
@@ -966,6 +995,7 @@ export function PlayView(props: Props) {
                 key={String(minutes)}
                 type="button"
                 className="opt"
+                data-move="tilt feather"
                 aria-pressed={chosenNow}
                 onClick={() => {
                   // The song is this chart's choice; a length is every chart's, and undoes it here.

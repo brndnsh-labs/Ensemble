@@ -109,7 +109,9 @@ function Line({ row, play, yours = false, children }: LineProps) {
     <div className="row" data-style={inkOf(row.style)}>
       {row.length !== undefined && <span className="badge">{row.length}</span>}
       <a className="row-open" href={row.address}>
-        <span className="row-title">{row.title}</span>
+        <span className="row-title" data-move="lead">
+          {row.title}
+        </span>
         <span className="row-facts">
           {yours && <span className="mine">Yours</span>}
           {row.facts}
@@ -119,6 +121,7 @@ function Line({ row, play, yours = false, children }: LineProps) {
       <button
         type="button"
         className="row-play"
+        data-move="tilt plays"
         aria-label={`Play ${row.title}`}
         onClick={() => play(row.address)}
       >
@@ -154,7 +157,7 @@ function OwnChart({
   };
 
   return (
-    <li>
+    <li data-move="feather">
       <Line row={row} play={play} yours={yours}>
         <button
           type="button"
@@ -255,7 +258,7 @@ export function Charts({ entries, play, withStyle, sayYours }: ChartsProps) {
             play={play}
           />
         ) : (
-          <li key={entry.id}>
+          <li key={entry.id} data-move="feather">
             <Line row={chartRow(entry, withStyle)} play={play} />
           </li>
         ),
@@ -269,7 +272,7 @@ export function Lines({ rows, play }: { rows: readonly Row[]; play: (address: st
   return (
     <ul className="rows">
       {rows.map((row) => (
-        <li key={row.address}>
+        <li key={row.address} data-move="feather">
           <Line row={row} play={play} />
         </li>
       ))}

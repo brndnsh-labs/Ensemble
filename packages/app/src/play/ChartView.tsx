@@ -6,6 +6,7 @@ import type { Chart } from "@ensemble/engine";
 import { keyToString, meterName } from "@ensemble/engine";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { still } from "../motion.ts";
 import type { Reading } from "./ChordSymbol.tsx";
 import { ChordSymbol, Simile } from "./ChordSymbol.tsx";
 import type { PageBar, PageChord, PageSection } from "./page.ts";
@@ -275,7 +276,7 @@ export function ChartView({ chart, reading, playhead, focus, edit }: Props) {
   useEffect(() => {
     const element = frame.current!;
     if (!scrolls || playing === undefined) return;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = still();
     const to = (top: number) => {
       if (Math.abs(top - element.scrollTop) < 2) return;
       element.scrollTo({ top, behavior: calm ? "auto" : "smooth" });

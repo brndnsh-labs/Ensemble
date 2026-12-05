@@ -9,6 +9,7 @@ import type { Sound } from "@ensemble/audio";
 import type { Plan, Seat } from "@ensemble/engine";
 import { secondsAt } from "@ensemble/engine";
 import { useEffect, useRef } from "react";
+import { still } from "../motion.ts";
 
 /** When each seat's notes start, in seconds from the top of the take, in order. */
 export type Onsets = ReadonlyMap<string, readonly number[]>;
@@ -99,7 +100,7 @@ export function useLamps(
   lit.current = heard;
   useEffect(() => {
     if (!playing) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still()) return;
     const shown = new Map<HTMLElement, number>();
     let frame = 0;
     const draw = () => {

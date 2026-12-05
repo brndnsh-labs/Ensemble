@@ -195,7 +195,7 @@ function TakeStage({
       }
       more={(close) => (
         <>
-          <li>
+          <li data-move="feather">
             {naming !== undefined ? (
               <label className="field menu-name">
                 <span>Name</span>
@@ -220,15 +220,21 @@ function TakeStage({
                 />
               </label>
             ) : (
-              <button type="button" className="menu-line" onClick={() => setNaming(ownName(take))}>
+              <button
+                type="button"
+                className="menu-line"
+                data-move="tilt"
+                onClick={() => setNaming(ownName(take))}
+              >
                 <span>Rename</span>
                 <small>Called “{takeName(take)}”</small>
               </button>
             )}
           </li>
-          <li>
+          <li data-move="feather">
             <button
               className="menu-line"
+              data-move="tilt"
               type="button"
               onClick={() => {
                 exportMidi();
@@ -239,9 +245,10 @@ function TakeStage({
               <small>This take, the whole band</small>
             </button>
           </li>
-          <li>
+          <li data-move="feather">
             <button
               className="menu-line"
+              data-move="tilt"
               type="button"
               onClick={() => {
                 download(
@@ -256,8 +263,13 @@ function TakeStage({
               <small>Its recipe, the file the command line's replay reads</small>
             </button>
           </li>
-          <li>
-            <button type="button" className="menu-line danger" onClick={() => remove(take)}>
+          <li data-move="feather">
+            <button
+              type="button"
+              className="menu-line danger"
+              data-move="tilt"
+              onClick={() => remove(take)}
+            >
               <span>Delete this take</span>
             </button>
           </li>
