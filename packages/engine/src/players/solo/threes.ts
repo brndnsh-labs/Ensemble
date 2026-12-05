@@ -61,7 +61,8 @@ function onward(spot: Spot, from: number, way: 1 | -1): number | undefined {
 /**
  * The next note of the style's notes from a pitch, one way, that a group may start on: one that
  * may stand on the spot, and not one that may only pass, since the group's first note is struck
- * louder.
+ * louder. On a pulse only a chord tone may stand, so a group starting there takes the next chord
+ * tone, past any note of the scale between.
  */
 function opening(spot: Spot, from: number, way: 1 | -1): number | undefined {
   const ladder = spot.pool.ladder;

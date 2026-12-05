@@ -13,6 +13,11 @@ const HUMAN_MS = 9;
 /** The largest human change of velocity at humanize 100. */
 const HUMAN_VELOCITY = 10;
 
+/** The most a note's velocity is moved by the player's own touch, either way, at a style's humanize. */
+export function touchRange(feel: FeelStyle): number {
+  return (Math.min(100, Math.max(0, feel.humanize)) / 100) * HUMAN_VELOCITY;
+}
+
 /**
  * How loud a written level is played at an energy: 61% at 0, 85% at 0.7, 95% at 1.
  *
@@ -118,6 +123,7 @@ export function applyFeel(
       touches.set(touchName, touch);
     }
     const placement = (place * 2 - 1) * HUMAN_MS * human * ticksPerMs;
+    // `touchRange` states this range for a player that must stay clear of it: the two move together.
     const velocityShift = (touch * 2 - 1) * HUMAN_VELOCITY * human;
 
     const energy = bar.seats[note.seat] ?? bar.energy;

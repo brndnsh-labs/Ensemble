@@ -8,7 +8,7 @@
 import { PPQ } from "../../chart/types.ts";
 import type { Scored } from "../../critic/choose.ts";
 import { score } from "../../critic/choose.ts";
-import { swing } from "../../perform/feel.ts";
+import { energyGain, swing, touchRange } from "../../perform/feel.ts";
 import { cells, STEP } from "../../perform/grid.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { onAnd, onPulse, pulseAt, pulseTicks } from "../../perform/meter.ts";
@@ -282,6 +282,7 @@ export function soloPart(
           ) {
             return [];
           }
+          if (one.threes && !landsHeld(world, one.threes.lands, air.notes)) return [];
           return [{ phrase: one, notes: air.notes }];
         });
     const offers = breathes.includes(true) ? breathes : keeps;
@@ -948,30 +949,42 @@ function realiseBreathing(
       },
     ];
   });
-  return { notes: grouped(notes, solo.threes?.group ?? 0, touch), reach, blown };
+  return { notes: grouped(notes, solo.threes?.group ?? 0, world), reach, blown };
 }
 
 /**
  * A figure in threes' groups as struck: each group's first note `accent` louder than the
  * loudest of the rest of its group (the line's own levels, the pitch's and the off-beat's, may
- * put a later note above it), within the touch's ceiling, the rest let down where the ceiling
- * leaves no room. Played at any energy, with the player's own touch, it stays the loudest.
+ * put a later note above it), and far enough above it that, played at each note's energy with
+ * the player's own touch moving each either way, it is still struck harder; within the touch's
+ * ceiling, the rest let down where the ceiling leaves no room.
  */
-function grouped(notes: SoloNote[], group: number, touch: World["solo"]["touch"]): SoloNote[] {
+function grouped(notes: SoloNote[], group: number, world: World): SoloNote[] {
   if (group === 0 || !notes.some((note) => note.accent !== undefined)) return notes;
+  const { touch } = world.solo;
+  // Two touches the most apart, and a step for the rounding to a whole velocity.
+  const apart = 2 * touchRange(world.feel) + 1;
+  const gain = (note: SoloNote) => energyGain(note.bar.seats.solo ?? note.bar.energy);
   const out = [...notes];
   for (let i = 0; i < out.length; i++) {
     const first = out[i]!;
     if (first.accent === undefined) continue;
     const rest = out.slice(i + 1, i + group);
     const stress = first.accent;
+    const at = gain(first);
     const top = Math.min(
       touch.ceiling,
-      Math.max(first.velocity, ...rest.map((note) => note.velocity + stress)),
+      Math.max(
+        first.velocity,
+        ...rest.map((note) =>
+          Math.max(note.velocity + stress, Math.ceil((note.velocity * gain(note) + apart) / at)),
+        ),
+      ),
     );
     out[i] = { ...first, velocity: top };
     rest.forEach((note, k) => {
-      out[i + 1 + k] = { ...note, velocity: Math.min(note.velocity, top - stress) };
+      const under = Math.min(top - stress, Math.floor((top * at - apart) / gain(note)));
+      out[i + 1 + k] = { ...note, velocity: Math.max(1, Math.min(note.velocity, under)) };
     });
   }
   return out;
