@@ -1708,6 +1708,20 @@ test("a horn breathes: the alto never plays eight seconds without half a second 
     });
     horn(take, 50, `${chart.file} at 50, seed ${seed}`);
   }
+  // Out of air where the note at the gap is an eighth too short to give a breath up: the horn
+  // breathes at the last note before it that can (the reach back, #2425; 9.0 s without it).
+  const country = STYLES.find((one) => one.id === "country");
+  if (country) {
+    const take = render(chart.text, country, {
+      mode: "jam",
+      passes: 4,
+      seed: 4,
+      solo: true,
+      tempo: 50,
+      soloInstrument: "alto-sax",
+    });
+    horn(take, 50, `${chart.file} in country at 50, seed 4`);
+  }
 });
 
 const bendsIn = ({ solo }: Jam["style"]) =>

@@ -628,6 +628,11 @@ function moveOf(
  * until the next; the note that ends a line is cut to leave a breath, in
  * seconds, before whatever follows (Q-47, SU-B-15); a note stops at a change
  * of chord unless it belongs to the new one (X-B-07).
+ *
+ * A horn whose air is gone before a note, where the note before cannot give a breath up,
+ * breathes at the last note since it last breathed that can (#2425): the phrase is played
+ * again with that note let go early. Each time round asks one more note, and only where a
+ * note could not; where every note could, nothing is asked and the phrase is as it was.
  */
 function realise(
   world: World,
@@ -637,6 +642,27 @@ function realise(
   /** Not stopped at a change it is not a tone of: the idea's own lengths, as a measure. */
   uncut = false,
 ): SoloNote[] {
+  const asked = new Set<number>();
+  for (;;) {
+    const { notes, reach } = realiseBreathing(world, phrase, accent, breathedAt, uncut, asked);
+    if (reach === undefined) return notes;
+    asked.add(reach);
+  }
+}
+
+/**
+ * `realise`, with the notes `asked` to give a breath up let go early, and the note it asks
+ * next: the last since the horn breathed that can give one up, before the first note it runs
+ * out of air on that cannot.
+ */
+function realiseBreathing(
+  world: World,
+  phrase: Phrase,
+  accent: number,
+  breathedAt: number | undefined,
+  uncut: boolean,
+  asked: ReadonlySet<number>,
+): { notes: SoloNote[]; reach: number | undefined } {
   const { solo, instrument, harmony } = world;
   const { slot } = phrase;
   const touch = solo.touch;
@@ -651,8 +677,28 @@ function realise(
   const lungs = (instrument.breath?.lungs ?? Number.POSITIVE_INFINITY) * world.ticksPerSecond;
   // (Or from a pickup into it played before it.)
   let breathed = breathedAt ?? all[0]?.spot.tick ?? 0;
+  // The note it last breathed before, and the note it asks to give a breath up.
+  let since = 0;
+  let reach: number | undefined;
+  // Whether that left a breath is judged as heard too: swing carries the end of a note
+  // cut on an "and" later, and a gap that is a breath on paper may not be one.
+  const heard = (at: number, where: PlanBar) => {
+    const within = at - where.start;
+    const swung = where.meter.unit === 4 && within < where.ticks;
+    return where.start + (swung ? swing(within, world.feel) : within);
+  };
+  // How long a note is let go after to leave a breath, as heard, before the note after it;
+  // undefined where it is too short to give one up.
+  const givesUp = (k: number): number | undefined => {
+    const { tick, bar } = all[k]!.spot;
+    const next = all[k + 1]!.spot;
+    const entry = heard(next.tick, next.bar);
+    let until = next.tick - breath;
+    while (until > tick && entry - heard(until, bar) < breath) until -= STEP;
+    return until - tick >= STEP ? until - tick : undefined;
+  };
 
-  return all.flatMap(({ spot, pitch, lead, bend }, i): SoloNote[] => {
+  const notes = all.flatMap(({ spot, pitch, lead, bend }, i): SoloNote[] => {
     const { bar, tick } = spot;
     const next = all[i + 1];
     const before = all[i - 1];
@@ -741,21 +787,14 @@ function realise(
       value = duration;
       break;
     }
-    // Whether that left a breath is judged as heard too: swing carries the end of a note
-    // cut on an "and" later, and a gap that is a breath on paper may not be one.
-    const heard = (at: number, where: PlanBar) => {
-      const within = at - where.start;
-      const swung = where.meter.unit === 4 && within < where.ticks;
-      return where.start + (swung ? swing(within, world.feel) : within);
-    };
     // A horn whose air is gone before its next note starts breathes before that note: this
     // one is let go early, where it is long enough to give a breath up. It happens where
-    // one bar is most of a breath long: a slow tune in six.
-    if (next && next.spot.tick - breathed >= lungs) {
-      const entry = heard(next.spot.tick, next.spot.bar);
-      let until = next.spot.tick - breath;
-      while (until > tick && entry - heard(until, bar) < breath) until -= STEP;
-      if (until - tick >= STEP) duration = Math.min(duration, until - tick);
+    // one bar is most of a breath long: a slow tune in six. A note asked to give a breath
+    // up does it the same way.
+    const gone = next !== undefined && next.spot.tick - breathed >= lungs;
+    if (gone || asked.has(i)) {
+      const gives = givesUp(i);
+      if (gives !== undefined) duration = Math.min(duration, gives);
     }
     // A breath after it, as heard, and it ends a phrase as heard; the last note of a phrase
     // always has one before whatever follows.
@@ -765,7 +804,15 @@ function realise(
       // heard there as the band swings that bar.
       const stops = held && tick + duration >= endsIn.start ? endsIn : bar;
       const gap = heard(next.spot.tick, next.spot.bar) - heard(tick + duration, stops);
-      if (gap >= breath) breathed = next.spot.tick;
+      if (gap >= breath) {
+        breathed = next.spot.tick;
+        since = i + 1;
+      } else if (gone && reach === undefined) {
+        // Out of air, and this note could not give a breath up: the last before it that can.
+        for (let k = i - 1; k >= since && reach === undefined; k--) {
+          if (!asked.has(k) && givesUp(k) !== undefined) reach = k;
+        }
+      }
       ends = gap >= breath && !lead;
     }
     duration = Math.max(SHORTEST, duration);
@@ -785,6 +832,7 @@ function realise(
       },
     ];
   });
+  return { notes, reach };
 }
 
 /**
