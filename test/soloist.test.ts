@@ -1722,6 +1722,21 @@ test("a horn breathes: the alto never plays eight seconds without half a second 
     });
     horn(take, 50, `${chart.file} in country at 50, seed 4`);
   }
+  // A run of eighths in six at 60, no note long enough to give a breath up: a phrase the
+  // horn cannot breathe in is not offered (#2427; 9.0 s without it).
+  const jazz = STYLES.find((one) => one.id === "jazz");
+  if (jazz) {
+    const allBlues = LIBRARY.find((one) => one.file === "standard-all-blues.chart")!;
+    const take = render(allBlues.text, jazz, {
+      mode: "jam",
+      passes: 4,
+      seed: 1,
+      solo: true,
+      tempo: 60,
+      soloInstrument: "alto-sax",
+    });
+    horn(take, 60, `${allBlues.file} in jazz at 60, seed 1`);
+  }
 });
 
 const bendsIn = ({ solo }: Jam["style"]) =>
