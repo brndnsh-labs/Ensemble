@@ -23,13 +23,24 @@ const waiting = new Map<
 /** Start the worker, so the first press of play does not wait for it. */
 export function warmUp(): void {
   if (worker) return;
-  worker = new Worker(new URL("./band-worker.ts", import.meta.url), { type: "module" });
-  worker.onmessage = ({ data }: MessageEvent<Reply>) => {
+  const started = new Worker(new URL("./band-worker.ts", import.meta.url), { type: "module" });
+  worker = started;
+  started.onmessage = ({ data }: MessageEvent<Reply>) => {
     const asker = waiting.get(data.id);
     waiting.delete(data.id);
     if (!asker) return;
     if (data.failed === undefined) asker.resolve(data);
     else asker.reject(new Unplayable(data.failed));
+  };
+  // The worker did not load, threw outside a request, or sent what could not be read. Nobody
+  // waiting will hear back, so they are told now, and the next ask starts a fresh worker. Not
+  // Unplayable: the take may be fine, and pressing again may well play it.
+  started.onerror = started.onmessageerror = () => {
+    if (worker !== started) return;
+    started.terminate();
+    worker = undefined;
+    for (const asker of waiting.values()) asker.reject(new Error("the band did not start"));
+    waiting.clear();
   };
 }
 
