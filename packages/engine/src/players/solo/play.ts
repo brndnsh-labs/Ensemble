@@ -244,6 +244,17 @@ export function soloPart(
     const keeps = offered.map((phrase, i) => {
       const { inPlace } = phrase;
       if (!inPlace) {
+        // A note added to an idea said again splits a note of the idea still sounding as heard:
+        // not one stopped already, where a chord it is not a tone of arrives (X-B-07, #2441).
+        if (phrase.added && phrase.unchanged) {
+          const was = realise(world, phrase.unchanged, accent, from).map((note) =>
+            sounding(world, note),
+          );
+          for (const tick of phrase.added) {
+            const split = was.findLast((note) => note.tick < tick);
+            if (!split || tick >= split.ends) return false;
+          }
+        }
         // A figure in threes lands held, as a run does.
         if (phrase.threes) return landsHeld(world, phrase.threes.lands, realised[i]!);
         if (!phrase.burst) return true;
