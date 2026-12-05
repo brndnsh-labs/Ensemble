@@ -4,12 +4,13 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Chord, FretWindow, Grip, ToneRole } from "@ensemble/engine";
+import type { Chord, FretWindow, Grip, NeckNote, ToneRole } from "@ensemble/engine";
 import {
   BASE_QUALITIES,
   chordFamily,
   chordTones,
   chordToString,
+  degreeName,
   expand,
   fretsOf,
   makeQuality,
@@ -23,11 +24,16 @@ import {
 } from "@ensemble/engine";
 import { LIBRARY } from "./takes.ts";
 
-/** The hand low on the neck, in the middle and high. */
+/**
+ * The hand low on the neck, in the middle and high, and at each end of what the play screen
+ * lets it reach: the first fret, and the fifteenth.
+ */
 const WINDOWS: readonly FretWindow[] = [
+  [1, 6],
   [2, 7],
   [5, 10],
   [9, 14],
+  [10, 15],
 ];
 
 /** The low E and A strings, and the top four, as the engine counts strings (0 is the low E). */
@@ -56,12 +62,18 @@ interface Voiced {
   readonly grips: readonly Grip[];
 }
 
-/** Every quality the format has, unaltered, on each of the twelve roots in turn. */
-const EVERY_CHORD: readonly { file: string; chords: Chord[] }[] = BASE_QUALITIES.map((base) => ({
-  file: `every "${base}" chord`,
+/**
+ * Every quality the format has, unaltered, on each of the twelve roots in turn; and the 11th
+ * chord with a ♯11, the one chord whose grip holds an altered tone that is not its 5th.
+ */
+const EVERY_CHORD: readonly { file: string; chords: Chord[] }[] = [
+  ...BASE_QUALITIES.map((base) => makeQuality(base)),
+  makeQuality("11", ["#11"]),
+].map((quality) => ({
+  file: `every "${qualityToString(quality)}" chord`,
   chords: Array.from({ length: 12 }, (_, pc) => ({
     root: spellPitchClass(pc, "flat"),
-    quality: makeQuality(base),
+    quality,
     bass: null,
   })),
 }));
@@ -84,6 +96,30 @@ function toneOf(chord: Chord, ...roles: ToneRole[]): number | null {
     if (tone) return mod12(pitchClass(chord.root) + tone.interval);
   }
   return null;
+}
+
+/** A degree's distance above the root in the major scale: what its plain name means. */
+const MAJOR: Readonly<Record<number, number>> = { 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+
+/** How a degree is marked when it is not the major scale's: twice lowered, lowered, as it is, raised. */
+const MARKS: Readonly<Record<number, string>> = { [-2]: "°", [-1]: "♭", 0: "", 1: "♯" };
+
+/**
+ * A note as a player names it against the root: `R`, or the degree its job counts with how far
+ * it is from the major scale's. A suspension is the 2nd or the 4th it is; an 11th is a 4th.
+ */
+function named({ role, interval }: Pick<NeckNote, "role" | "interval">): string {
+  if (role === "root") return "R";
+  const degrees: Partial<Record<ToneRole, number>> = {
+    sus: interval < 4 ? 2 : 4,
+    third: 3,
+    eleventh: 4,
+    fifth: 5,
+    sixth: 6,
+    seventh: 7,
+  };
+  const degree = degrees[role]!;
+  return `${MARKS[interval - MAJOR[degree]!]}${degree}`;
 }
 
 test("the neck: a grip is on the top four strings, and a hand can hold it", () => {
@@ -126,6 +162,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
   let triads = 0;
   let shells = 0;
   let powers = 0;
+  const names = new Set<string>();
   for (const voiced of VOICED) {
     for (const grip of voiced.grips) {
       const at = where(voiced, grip);
@@ -178,12 +215,15 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           ),
           `a note given a job the chord has not: ${at}`,
         );
+        assert.equal(degreeName(note), named(note), `a degree misnamed: ${at}`);
+        names.add(degreeName(note));
       }
       const third = toneOf(chord, "third", "sus", "eleventh");
       const fifth = toneOf(chord, "fifth");
       const seventh = toneOf(chord, "seventh", "sixth");
       if (chordFamily(chord.quality) === "power") {
         assert.deepEqual([...sounded].sort(), [root, fifth].sort(), `not root and 5th: ${at}`);
+        assert.equal(grip.kind, "power", `a power chord not marked one: ${at}`);
         powers++;
       } else if (seventh === null) {
         assert.equal(grip.notes.length, 3, `not three notes: ${at}`);
@@ -192,6 +232,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           [root, third, fifth].sort(),
           `not the triad's tones: ${at}`,
         );
+        assert.equal(grip.kind, "triad", `a triad not marked one: ${at}`);
         triads++;
       } else {
         // Three notes, one each: the 3rd (or what sits in its seat), the 5th (a ♭5 tells a m7♭5
@@ -203,6 +244,7 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
           [third, fifth, seventh].sort(),
           `not the 3rd, 5th and 7th: ${at}`,
         );
+        assert.equal(grip.kind, "shell", `a seventh chord not marked one: ${at}`);
         shells++;
       }
     }
@@ -210,6 +252,12 @@ test("the neck: a triad plays its three tones, a seventh chord its 3rd, 5th and 
   assert.ok(
     triads > 1000 && shells > 2000 && powers > 0,
     `${triads} triads, ${shells} shells and ${powers} power chords were read`,
+  );
+  // Every name a grip's note can have was read: the root, and each degree as the format has it.
+  assert.deepEqual(
+    [...names].sort(),
+    ["R", "2", "♭3", "3", "4", "♯4", "♭5", "5", "♯5", "6", "°7", "♭7", "7"].sort(),
+    "the names read",
   );
 });
 
