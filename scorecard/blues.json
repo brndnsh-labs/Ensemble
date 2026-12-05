@@ -162,10 +162,10 @@
   },
   "bass.changes-by-step": {
     "takes": 200,
-    "mean": 0.5894,
-    "p10": 0.2,
+    "mean": 0.589,
+    "p10": 0.1915,
     "p90": 0.8182,
-    "inTarget": 0.9
+    "inTarget": 0.895
   },
   "chords.top-holds": {
     "takes": 200,
