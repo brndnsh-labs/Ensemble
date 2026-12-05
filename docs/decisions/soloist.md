@@ -881,3 +881,36 @@ The card #2417 added showed it: half of a blues solo's bars (50.5%) and a third 
 - **A breath moves earlier** in four takes, where the phrase ran out of air before reaching the breath `main` took.
 - **Under swing**, a quarter given up sounds 0.40 of a quarter and leaves 0.72 s of air against the 0.5 asked: the cut steps back by sixteenths past where the swing puts the "and".
 - **The scorecard reads none of it.** `pnpm score` plays each chart at its own tempo, which is why nothing on the card moved.
+
+## a note held across a beat, counted where it sounds (2026-12-05, #2426)
+
+The ear review of #2420 heard acoustic's new cells tie beat 3 over from the "and" of 2. A note struck off the pulse and held across the next one is judged where it is struck: the line writer charges `offChordOnBeat` only on a beat, and `solo.beats-on-chord-tones` counts only notes struck on a pulse, so a note not of the chord can sound through a beat and neither sees it. SO-03 and SO-25 give the beat to a chord tone; X-B-07 already holds where the chord changes at the beat (#2426 found all 119 such notes in acoustic were tones of the new chord). This is step 1, the measure: three lines on the soloist's card, no player changes.
+
+- **Three lines on the soloist's card, no target in any style**, each saying "Reported, not judged", beside `beats-on-chord-tones`:
+  - `solo.held-across-beats-on-chord-tones`: of the notes begun off the bar's pulses, struck or slurred to, and still sounding half a sixteenth past the next pulse (the next bar's downbeat for the last), the share that are tones of the chord sounding at that pulse, not the chord they were begun over. These are the notes `solo.pushed` counts and the notes a hand slurs to besides: a hammer-on, pull-off or bend that sounds through the beat is heard there, and the styles step 2 is for are the guitar ones (the slurred-to notes are 17 of acoustic's 204, 13 of country's 291, 19 of rock's 487). `pushed` asks the same helper (`heldPast`) of the struck notes alone, and its figures did not move.
+  - `solo.sounding-on-beats-on-chord-tones`: `beats-on-chord-tones`'s notes (every note begun on a pulse, struck or slurred to, each judged at its own tick) with the held ones added, each judged at the pulse it is held past.
+  - `solo.held-across-beats-avoid-notes`: of the held ones, the share that are neither a tone of the chord at the pulse nor its natural 9th held under a half note. Q-25 is the measurable form of "no avoid notes held" and passes a natural 9th under a half note; the issue's finding (a 9th or 6th over a major triad, a 4th or b7 over a minor one) mixes notes Q-25 passes with notes it does not, so this line parts them. It is not Q-25 itself: Q-25 reads every note held a beat or more or struck on 1 or 3, this one only the notes held across a pulse.
+- **Every pulse, as `onPulse` has it** (the quarters in 4/4 and 3/4, the dotted quarters in 12/8 and 6/8), not Q-25's "beat 1 or 3": `beats-on-chord-tones` reads every pulse, and the second line adds to it, so the two must read the same pulses.
+- **A note held over several pulses is counted once, at the first pulse it is held past**, judged against the chord there; a note held on over a later change is `changes-on-chord-tones`'s. A run in double time is read as played, note by note: its notes are short, and one that is held past a pulse is counted like any other.
+- **Under N.C.** a note at a pulse is not a chord tone, as `beats-on-chord-tones` already reads it.
+- **A natural 9th passes over any chord, as written here**, an altered dominant included, where it is a rub (X-B-08) and not a colour; none is counted on the jazz or neo-soul card (jazz passes one natural 9th over a chord with an alteration, a C over Bbmaj7#11, not a dominant). Step 2 should weigh that before it reads this line.
+- **The figures** (the library on 200 seeds, every column as the scorecard files keep them: the mean of the takes that read the line; "held" is the held notes the line counts over all its takes, then those not of the chord and those neither of the chord nor a natural 9th under a half note):
+
+  | style | `beats-on-chord-tones` | `pushed` | `held-across-beats-on-chord-tones` (takes) | `sounding-on-beats-on-chord-tones` | `held-across-beats-avoid-notes` | held | not of the chord | avoid notes |
+  |---|---|---|---|---|---|---|---|---|
+  | blues | 88.2% | 5.3% | 97.4% (58) | 89.1% | 1.6% | 624 | 15 | 8 |
+  | funk | 93.9% | 4.4% | 99.9% (60) | 94.6% | 0.1% | 614 | 1 | 1 |
+  | jazz | 93.9% | 6.2% | 91.4% (46) | 93.5% | 4.8% | 879 | 91 | 49 |
+  | rock | 85.2% | 2.6% | 83.2% (47) | 84.8% | 14.1% | 487 | 74 | 58 |
+  | disco | 96.7% | 10.7% | 85.0% (57) | 94.2% | 10.6% | 1,750 | 310 | 203 |
+  | neo-soul | 98.1% | 26.1% | 88.5% (60) | 93.1% | 11.2% | 2,813 | 349 | 343 |
+  | reggae | 87.3% | 7.5% | 85.1% (60) | 87.2% | 9.8% | 707 | 101 | 64 |
+  | acoustic | 86.6% | 2.0% | 95.7% (28) | 86.9% | 2.5% | 204 | 15 | 9 |
+  | country | 86.4% | 1.6% | 89.7% (47) | 86.4% | 8.5% | 291 | 33 | 28 |
+
+  Rock's `beats-on-chord-tones` is its baseline, held at `main`'s figure since #2419 (the live card reads 84.8%). Jazz's live figure sits 0.1 off its baseline (93.8%): drift already there, not this change.
+
+  The held line is a mean of takes; a take holds few such notes in acoustic (204 over 28 takes) and country (291 over 47), so a take's share there moves by a note. Where a style's held notes are chord tones less often than its struck ones (disco, neo-soul, jazz, reggae, rock), the two differ by up to 12 points (disco 96.7% against 85.0%); in the blues, funk, acoustic and country the held notes are chord tones as often or more, on `main`'s cells.
+- **Checked**: the three lines recomputed for five styles (acoustic, neo-soul, country, rock, the blues) from the takes' raw events and the plan's chord spans, by a scratch script that does not use the measure's code, equal the card's figure take for take; so do jazz and disco, recomputed in review.
+- **Nothing is changed or judged by them.** A measure the change brought, with nothing else moved, is the critic reading more, not the band playing differently (DOCTRINE). No player and no style changed; no golden moved; `pushed` reads the same notes, its baseline line equal to `main`'s in all nine. The three lines were written into the nine baselines alone by a one-off script, in the card's place, each baseline checked without them against the one in git (values and order): rock's seven lines held at `main`'s figures since #2419 stay as they were. `pnpm score` reports the same movement as before and, by ear, the three lines alone as new.
+- **Step 2 follows**: the concept as data, a style saying whether a note held across a beat is weighed as on it (the line's `offChordOnBeat`, and the critic's reading). Which styles ask is a musical call made from this table and the notes.
