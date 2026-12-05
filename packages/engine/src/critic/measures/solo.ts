@@ -448,6 +448,11 @@ function rhythmDistance(a: BarRhythm, b: BarRhythm): number {
  * before it, where that bar is sounded too: how far apart their rhythms are.
  */
 function againstPhraseBefore(reading: Reading): number[] {
+  return besidePhraseBefore(reading).map(([here, there]) => rhythmDistance(here, there));
+}
+
+/** Each sounded bar of a solo's phrase and the sounded bar in the same place of the phrase before. */
+function besidePhraseBefore(reading: Reading): (readonly [BarRhythm, BarRhythm])[] {
   const rhythms = barRhythms(reading);
   return reading.solos.flatMap((solo) =>
     solo.flatMap((phrase, i) => {
@@ -456,10 +461,22 @@ function againstPhraseBefore(reading: Reading): number[] {
       return phrase.slot.bars.flatMap((bar, k) => {
         const here = rhythms.get(bar.index);
         const there = before.slot.bars[k] && rhythms.get(before.slot.bars[k]!.index);
-        return here && there ? [rhythmDistance(here, there)] : [];
+        return here && there ? [[here, there] as const] : [];
       });
     }),
   );
+}
+
+/**
+ * Whether one bar's rhythm is another's with one thing changed: one onset left out or added,
+ * or one moved by an eighth or less.
+ */
+function changedOnce(here: BarRhythm, there: BarRhythm): boolean {
+  if (here.meter !== there.meter) return false;
+  const added = [...here.onsets].filter((step) => !there.onsets.has(step));
+  const gone = [...there.onsets].filter((step) => !here.onsets.has(step));
+  if (added.length + gone.length === 1) return true;
+  return added.length === 1 && gone.length === 1 && Math.abs(added[0]! - gone[0]!) <= 2;
 }
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
@@ -1070,6 +1087,15 @@ export const soloMeasures: readonly Measure[] = [
     (reading) => {
       const pairs = againstPhraseBefore(reading);
       return share(pairs.filter((apart) => apart === 1).length, pairs.length);
+    },
+  ),
+  measure(
+    "bar-rhythm-changed-once",
+    "share",
+    "Of the same bars, the share that are that bar's rhythm with one thing changed: one onset left out, one added, or one moved by an eighth or less. Every bar `bar-rhythm-near-phrase-before` counts is counted here too, and a bar with one onset moved besides. Reported, not judged.",
+    (reading) => {
+      const pairs = besidePhraseBefore(reading);
+      return share(pairs.filter(([here, there]) => changedOnce(here, there)).length, pairs.length);
     },
   ),
   measure(

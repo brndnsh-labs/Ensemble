@@ -404,6 +404,8 @@ export const countrySolo: SoloStyle = {
       approach: false,
     },
     displace: { chance: 0.35, early: 0.3, roles: ["r", "v"], holds: false },
+    // A restatement with one thing changed: not played. A push and a split would be an eighth.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 2 },
     // The curl into the major third 0.60, the steel's whole-step bend into the root or the 5th
     // 0.40 (ST-country-08), in the phrases where the hand gets lyrical, as rock's.
     bend: { third: 0.6, rootOrFifth: 0.4, around: 1, elsewhere: 0.5 },

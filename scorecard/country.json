@@ -664,6 +664,13 @@
     "p90": 0.2683,
     "inTarget": null
   },
+  "solo.bar-rhythm-changed-once": {
+    "takes": 60,
+    "mean": 0.1827,
+    "p10": 0.1,
+    "p90": 0.2683,
+    "inTarget": null
+  },
   "solo.bar-rhythms-per-bar": {
     "takes": 60,
     "mean": 0.3499,

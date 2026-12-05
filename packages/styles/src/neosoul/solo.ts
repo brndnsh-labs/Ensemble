@@ -412,6 +412,8 @@ export const neosoulSolo: SoloStyle = {
     // chord it is a tone of; about one phrase in a hundred is moved. Not the opening idea
     // brought back (`b`).
     displace: { chance: 0.35, early: 0.2, roles: ["r", "v"], holds: true },
+    // A restatement with one thing changed: not played. A push and a split would be a sixteenth, its running note.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 1 },
     // On a guitar, a bend into the root 0.08 (ST-neosoul-33, SO-53), in phrases the hand gets
     // lyrical in, as every guitar style has it. Its move into the 3rd is not a bend: the notes
     // write it as a half-step slide (below), which was played as a bend while there was none.

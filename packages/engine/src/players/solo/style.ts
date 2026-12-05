@@ -520,6 +520,54 @@ export interface SoloStyle {
       readonly holds: boolean;
     };
     /**
+     * A restatement with one thing changed. Where a phrase says an idea's rhythm bar for bar
+     * (a way that makes `again`, `ending` or `turned`), it is also offered with one figure
+     * changed, beside it, and the critic judges both. One change a phrase, to one figure (a
+     * line bar's rhythm), made alike in every bar of the phrase that plays it, on that cell's
+     * notes and never its first or last eighth (a tie, a held note, a pickup and the note led
+     * into stay), never in a stabbed bar, never the phrase's first or last note, never a note
+     * struck where a chord arrives. Its notes keep the pitches they had, remapped by onset as
+     * a moved idea's are (SU-B-12). The kinds:
+     * - `leave`: an inner note of the bar is not struck. The note before holds through it
+     *   where it ran into it (not over a change of chord), else it is a rest; the two notes
+     *   now side by side are 1 to 4 semitones apart (no leap and no repeated note is made).
+     *   A note on a pulse is left out only where the note held through it is a tone of the
+     *   chord at the pulse (SO-03, SO-25); a rest there is no note.
+     * - `push`: a note on a pulse (not the bar's first: that is the tie's) is struck `by`
+     *   sixteenths early and held over its pulse; the note before stops there. Its pitch
+     *   stays, fitted as any held note is.
+     * - `add`: a note held at least twice `by` is split: a note struck inside it, `by` or
+     *   more from either end, off the pulse and not where a chord arrives, and only where the
+     *   note goes on to another of the phrase (in its bar or the next). The note added walks
+     *   into that one: the step of the scale beside it on the split note's side, or the split
+     *   note struck again where that is already a step from it. It is a step to a third from
+     *   the note it leads to (or the split note again, that note within a third): no leap.
+     * Nothing the change strikes anew or holds longer (the note added, the note held through
+     * one left out, a note pushed) rubs where held (X-B-08: longer than an eighth, a half step
+     * from a chord tone and not one), unless the idea held that pitch there as long.
+     * A figure is changed only where each bar that plays it has a pitch for every attack (none
+     * under N.C.). Drawn by the phrase's place: whether, which kind, which figure, where in it;
+     * a figure is changed alike in every bar of the phrase that plays it. (Two ways of one slot
+     * that play the figure in different bars may change it at different places.) Never in a
+     * solo's first or last phrase, the climb to the top note, where the tune ends, or
+     * straight after a phrase that was itself changed; a changed phrase is not also said a
+     * beat away and takes no double time; two changed phrases a slot at most. What the solo
+     * remembers is the idea unchanged, so changes do not drift.
+     */
+    readonly vary: {
+      /** The chance a slot that says an idea again is offered it changed. At none, never. */
+      readonly chance: number;
+      /** The weight of each kind of change. */
+      readonly kinds: { readonly leave: number; readonly push: number; readonly add: number };
+      /**
+       * Sixteenths: how far early a push strikes its note, and the shortest piece a split
+       * leaves either side (2, an eighth; 1, a sixteenth). Not 1 under a swung eighth.
+       */
+      readonly by: 1 | 2;
+      /** The letters of a form it is done for. Left out, every one. */
+      readonly roles?: readonly Role[];
+    };
+    /**
      * A string pushed up into a note, on an instrument whose hand can (SO-53).
      * Only into a note a phrase lands on: one struck where the chord changes,
      * or the last before a breath. Left at no chance, the style does not bend.

@@ -490,6 +490,13 @@ export const bluesSolo: SoloStyle = {
     // barline (SO-38 and ST-blues-42 give the blues a tie) and is a tone of the chord it is
     // held into. About one phrase in two hundred is moved.
     displace: { chance: 0.35, early: 0.3, holds: true },
+    // The call said again with one thing changed (#2419): every restatement is drawn to be
+    // offered so, beside the call as it was, and the critic judges both. Mostly a held
+    // note split in two (the shuffle's long notes take one); now and then a note left out
+    // (seldom: a phrase thinner than its level costs here, `off-the-density`) or pushed an
+    // eighth early onto the swung "and" (seldom: these cells strike nearly every "and", so a
+    // push mostly has no room).
+    vary: { chance: 1, kinds: { add: 3, leave: 2, push: 1 }, by: 2 },
     // On a guitar: the blue third pushed up into the third, the flat 7th into the root
     // (SO-53, ST-blues-41).
     bend: { third: 0.65, rootOrFifth: 0.45, around: 1, elsewhere: 0.5 },

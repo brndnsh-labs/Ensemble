@@ -429,6 +429,11 @@ export const rockSolo: SoloStyle = {
     // moved lick no more than any other: so few are moved. Not the opening idea brought back
     // (`b`).
     displace: { chance: 0.35, early: 0.3, roles: ["r", "v"], holds: false },
+    // A lick said again with one thing changed (#2419): eight restatements in ten are drawn to
+    // be offered so, beside the lick as it was, and the critic judges both. A note split in two
+    // or left out as often as each other, now and then one pushed an eighth early against the
+    // backbeat (seldom: rock's eighth figures mostly leave it no room).
+    vary: { chance: 0.8, kinds: { add: 2, leave: 2, push: 1 }, by: 2 },
     // The blue third pushed up into the third, the flat 7th into the root or the 4th into the
     // 5th (SO-53, ST-rock-24).
     bend: { third: 0.45, rootOrFifth: 0.55, around: 1, elsewhere: 0.5 },

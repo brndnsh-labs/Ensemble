@@ -424,6 +424,8 @@ export const discoSolo: SoloStyle = {
     // the floor ties nothing over it (`solo.barlines-tied` none, by intent), a moved riff no
     // more than any other. Not the opening idea brought back (`b`).
     displace: { chance: 0.15, early: 0.5, roles: ["r", "v"], holds: false },
+    // A restatement with one thing changed: not played. A push and a split would be a sixteenth, its running note.
+    vary: { chance: 0, kinds: { leave: 0, push: 0, add: 0 }, by: 1 },
     // On a guitar, a bend into the 3rd 0.30 and into the root 0.20 (ST-disco-25), in phrases
     // the hand gets lyrical in, as the blues and rock have it.
     bend: { third: 0.3, rootOrFifth: 0.2, around: 1, elsewhere: 0.5 },

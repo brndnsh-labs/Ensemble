@@ -19,7 +19,7 @@ import { pitchClass } from "../../theory/pitch.ts";
 import { burstOf } from "./burst.ts";
 import { owedBreath } from "./critique.ts";
 import type { Pool } from "./harmony.ts";
-import { climb, EIGHTH, isChordTone, landing, onlyPasses } from "./harmony.ts";
+import { climb, EIGHTH, isChordTone, landing, onlyPasses, rubs, rung } from "./harmony.ts";
 import type { LineBar, Spot } from "./line.ts";
 import { contourOf, settled, spotsOf, writeBends, writeLine } from "./line.ts";
 import type { Part, Slot, World } from "./slots.ts";
@@ -101,6 +101,16 @@ export interface Phrase {
   readonly sounds?: readonly Sounded[];
   /** An idea said a beat away: the pitch each note of `line` has in the idea it says again. */
   readonly idea?: readonly number[];
+  /**
+   * The same idea with one figure changed (`habits.vary`), offered beside this one for the
+   * critic to judge: where the slot drew it and a change fits.
+   */
+  readonly varied?: Phrase;
+  /**
+   * This is an idea said again with one figure changed, and this the idea unchanged: what the
+   * solo remembers if this one is played, so that changes do not drift.
+   */
+  readonly unchanged?: Phrase;
 }
 
 /** How long a note sounds, and its length in the rhythm, in ticks. */
@@ -143,9 +153,48 @@ export interface Memory {
   readonly restEnds: number;
   /** The phrase before ended on an empty bar. */
   readonly endedEmpty: boolean;
+  /** The phrase before was an idea said again with one figure changed (`habits.vary`). */
+  readonly varied: boolean;
 }
 
 type BarPlan = Omit<PhraseBar, "pitches" | "bends">;
+
+/** The kinds of change a restatement may make (`habits.vary`). */
+type Change = "leave" | "push" | "add";
+const CHANGES: readonly Change[] = ["leave", "push", "add"];
+/** What a changed twin's kind says of it. */
+const SAID: Readonly<Record<Change, string>> = {
+  leave: ", a note left out",
+  push: ", pushed",
+  add: ", a note added",
+};
+
+/** One bar's cell changed, and for each attack of it the attack of the old cell it was (null: a note added). */
+interface Edit {
+  readonly cell: Cell;
+  readonly from: readonly (number | null)[];
+}
+
+/** An idea's bars with one figure changed (`varyCells`). */
+interface Varied {
+  readonly plans: readonly BarPlan[];
+  /** For each bar changed, its attacks' old attacks; undefined for a bar as it was. */
+  readonly from: readonly (readonly (number | null)[] | undefined)[];
+  /** The bars changed. */
+  readonly bars: readonly number[];
+}
+
+/** A cell's notes: the step each is struck on, and the step it stops at. */
+function cellNotes(symbols: readonly string[]): { at: number; end: number }[] {
+  const notes: { at: number; end: number }[] = [];
+  symbols.forEach((symbol, at) => {
+    if (symbol !== "x") return;
+    let end = at + 1;
+    while (symbols[end] === "-") end++;
+    notes.push({ at, end });
+  });
+  return notes;
+}
 const PLAIN = { again: false, stab: false, tied: false };
 const REST: BarPlan = { part: "R", cell: "", ...PLAIN };
 const playing = (bar: { part: Part }) => bar.part !== "R";
@@ -531,6 +580,267 @@ export function phrasesFor(
   const lateAllowed = closing.barInSection < closing.section.bars - 1;
 
   /**
+   * Whether an idea said again here is offered with one figure changed, and how
+   * (`habits.vary`): none in a solo's first or last phrase, on the way to the top note,
+   * where the tune ends, straight after a phrase that was itself changed, or wherever the
+   * style's letters of a form leave it out. Drawn once for the phrase, by its place; a style
+   * that does not ask draws nothing.
+   */
+  const change = ((): { readonly kind: Change; readonly draw: Rng } | null => {
+    const { vary } = solo.habits;
+    if (vary.chance <= 0 || slot.first || slot.last || slot.peak || final || memory.varied) {
+      return null;
+    }
+    if (vary.roles && !vary.roles.includes(role)) return null;
+    const draw = rng.fork("vary");
+    if (!draw.chance(vary.chance)) return null;
+    const kinds = CHANGES.filter((kind) => vary.kinds[kind] > 0);
+    if (kinds.length === 0) return null;
+    return { kind: draw.fork("kind").weighted(kinds, (kind) => vary.kinds[kind]), draw };
+  })();
+  /** The changed twins offered in this slot so far: two at most, in the book's order. */
+  let twins = 0;
+
+  /**
+   * An idea's bars with one figure changed by the slot's `change`, alike in every bar that
+   * plays it, and for each bar changed the attack of the old cell each attack of the new one
+   * was (null for a note added). `pitchOf` is the idea as written, by bar and attack: a note
+   * left out leaves two notes side by side that must be a step or a third apart. Null where
+   * no figure will take the change.
+   */
+  const varyCells = (
+    plans: readonly BarPlan[],
+    pitchOf: (bar: number, onset: number) => number | undefined,
+  ): Varied | null => {
+    if (change === null) return null;
+    const { kind, draw } = change;
+    const { by } = solo.habits.vary;
+    const bars = slot.bars.map((_, i) => plans[i] ?? REST);
+    const symbolsOf = (b: number) =>
+      cells(bars[b]!.cell).slice(0, Math.round(slot.bars[b]!.ticks / STEP));
+    const struck = bars.map((plan, b) => (plan.part === "R" ? [] : cellNotes(symbolsOf(b))));
+    const firstBar = struck.findIndex((notes) => notes.length > 0);
+    const lastBar = struck.findLastIndex((notes) => notes.length > 0);
+    // A bar whose every attack has a pitch written for it: none of it under N.C., where the
+    // phrase as made has fewer pitches than its cell has attacks and the two would not line up.
+    const whole = (b: number) =>
+      struck[b]!.length > 0 &&
+      spotsOf(world, slot.bars[b]!, bars[b]!.cell).length === struck[b]!.length;
+    /** Where a chord arrives, in a bar of the slot, a step into it. */
+    const arrives = (b: number, step: number) => {
+      const tick = slot.bars[b]!.start + step * STEP;
+      return world.arrivalAt(tick)?.tick === tick;
+    };
+    /** The changes one bar's cell will take, each by the step it is made at. */
+    const changesIn = (b: number): Map<number, Edit> => {
+      const bar = slot.bars[b]!;
+      const symbols = symbolsOf(b);
+      const notes = struck[b]!;
+      const edits = new Map<number, Edit>();
+      // Never the bar's first or last eighth.
+      const inside = (step: number) =>
+        step * STEP >= EIGHTH && (step + 1) * STEP <= bar.ticks - EIGHTH;
+      const pulse = (step: number) => onPulse(bar.meter, step * STEP);
+      const phraseFirst = (k: number) => b === firstBar && k === 0;
+      const phraseLast = (k: number) => b === lastBar && k === notes.length - 1;
+      notes.forEach((note, k) => {
+        const [before, after] = [notes[k - 1], notes[k + 1]];
+        if (kind === "leave") {
+          if (!before || !after || !inside(note.at) || arrives(b, note.at)) return;
+          const [from, to] = [pitchOf(b, k - 1), pitchOf(b, k + 1)];
+          if (from === undefined || to === undefined) return;
+          const apart = Math.abs(to - from);
+          if (apart < 1 || apart > 4) return;
+          // The note before holds through it where it ran into it, not over a change of chord.
+          let holds = before.end === note.at;
+          for (let step = note.at + 1; step < note.end; step++) if (arrives(b, step)) holds = false;
+          // A note on a pulse left out leaves the note before sounding over the pulse, where it
+          // holds through: only a tone of the chord there (SO-03, SO-25). A rest there is no note.
+          if (holds && pulse(note.at)) {
+            const tick = bar.start + note.at * STEP;
+            const { pool } = world.poolFor(tick, (note.end - note.at) * STEP);
+            if (!pool || !isChordTone(pool, from)) return;
+          }
+          const next = [...symbols];
+          for (let step = note.at; step < note.end; step++) next[step] = holds ? "-" : ".";
+          edits.set(note.at, {
+            cell: next.join(""),
+            from: notes.map((_, i) => i).filter((i) => i !== k),
+          });
+          return;
+        }
+        if (kind === "push") {
+          const at = note.at - by;
+          if (note.at === 0 || !pulse(note.at) || phraseFirst(k) || phraseLast(k)) return;
+          if (!inside(at) || symbols[at] === "x") return;
+          if (arrives(b, note.at) || arrives(b, at)) return;
+          if (before && before.at >= at) return;
+          const next = [...symbols];
+          next[at] = "x";
+          for (let step = at + 1; step < note.end; step++) next[step] = "-";
+          edits.set(note.at, { cell: next.join(""), from: notes.map((_, i) => i) });
+          return;
+        }
+        // A note held twice `by` or more, split where a note struck in it is off the pulse;
+        // only where the note goes on to another of the phrase, in its bar or the next, for
+        // the note added to walk into.
+        const onward =
+          after !== undefined ||
+          (b + 1 < bars.length && !bars[b + 1]!.tied && whole(b + 1) && b + 1 <= lastBar);
+        if (note.end - note.at < 2 * by || phraseLast(k) || !onward) return;
+        for (let at = note.at + by; at <= note.end - by; at += by) {
+          if (!inside(at) || pulse(at) || arrives(b, at) || at % by !== 0) continue;
+          const next = [...symbols];
+          next[at] = "x";
+          const from = notes.map((_, i): number | null => i);
+          from.splice(k + 1, 0, null);
+          edits.set(at, { cell: next.join(""), from });
+        }
+      });
+      return edits;
+    };
+    // The figures that will take it: a line bar's cell, in every bar that plays it a line bar
+    // of one length, not stabbed, the change possible at one place in each.
+    const figures = [...new Set(bars.filter((plan) => plan.part === "L").map((plan) => plan.cell))]
+      .map((cell) => {
+        const where = bars.flatMap((plan, b) =>
+          plan.cell === cell && plan.part !== "R" ? [b] : [],
+        );
+        if (where.some((b) => bars[b]!.part !== "L" || bars[b]!.stab || !whole(b))) return null;
+        if (where.some((b) => slot.bars[b]!.ticks !== slot.bars[where[0]!]!.ticks)) return null;
+        const each = where.map(changesIn);
+        const steps = [...each[0]!.keys()].filter((step) => each.every((edits) => edits.has(step)));
+        return steps.length > 0 ? { cell, where, each, steps } : null;
+      })
+      .filter((figure) => figure !== null);
+    if (figures.length === 0) return null;
+    // Which figure, and where in it: each by a draw keyed by the figure and the place, among
+    // the places every bar of this phrase that plays the figure will take.
+    const first = <T>(items: readonly T[], key: (item: T) => number): T =>
+      items.reduce((best, item) => (key(item) < key(best) ? item : best));
+    const figure = first(figures, ({ cell }) => draw.fork(kind, "figure", cell).next());
+    const step = first(figure.steps, (at) => draw.fork(kind, figure.cell, at).next());
+    const changed = [...bars];
+    const from: (readonly (number | null)[] | undefined)[] = bars.map(() => undefined);
+    figure.where.forEach((b, i) => {
+      const edit = figure.each[i]!.get(step)!;
+      changed[b] = { ...bars[b]!, cell: edit.cell };
+      from[b] = edit.from;
+    });
+    return { plans: changed, from, bars: figure.where };
+  };
+
+  /**
+   * A phrase said again with one figure changed (`varyCells`): its notes those of `plain`,
+   * the phrase as made, remapped by onset as a moved idea's are, a note added walked into
+   * the next. Null where the slot drew no change, has two already, or none fits.
+   */
+  const twinOf = (
+    kind: string,
+    plans: readonly BarPlan[],
+    ask: Ask,
+    plain: Phrase,
+  ): Phrase | null => {
+    if (change === null || twins >= 2) return null;
+    const pitchOf = (b: number, onset: number) => plain.bars[b]?.pitches[onset];
+    const varied = varyCells(plans, pitchOf);
+    if (!varied) return null;
+    const source = (b: number, onset: number) => {
+      const map = varied.from[b];
+      return map ? (map[onset] ?? undefined) : onset;
+    };
+    /**
+     * The note a note added walks into, as the idea has it: the next of its bar, else the
+     * first of the next bar. And the note it was split from, the one before it.
+     */
+    const around = (b: number, onset: number) => {
+      const map = varied.from[b]!;
+      const split = map[onset - 1];
+      const after = map[onset + 1];
+      const next =
+        after === undefined || after === null
+          ? pitchOf(b + 1, source(b + 1, 0) ?? -1)
+          : pitchOf(b, after);
+      return { split: split === null || split === undefined ? undefined : pitchOf(b, split), next };
+    };
+    const phrase = compose(`${kind}${SAID[change.kind]}`, varied.plans, {
+      ...ask,
+      given: (b, spot) => {
+        const was = source(b, spot.onset);
+        if (was !== undefined) return pitchOf(b, was);
+        // A note added walks into the next: the split note struck again where that is already
+        // a step of the scale from it, else the step beside the next note on the split note's side.
+        const { split, next } = around(b, spot.onset);
+        if (split === undefined || next === undefined) return undefined;
+        const steps = Math.abs(rung(spot.pool, split) - rung(spot.pool, next));
+        return steps <= 1 ? split : climb(spot.pool, next, Math.sign(split - next));
+      },
+      bent: (b, spot) => {
+        const was = source(b, spot.onset);
+        const bend = was === undefined ? undefined : plain.bars[b]?.bends[was];
+        return bend === undefined ? undefined : bend > 0;
+      },
+    });
+    // Every note it had, one fewer or one more in each bar changed; and a note left out
+    // leaves the two now side by side a step or a third apart, as written.
+    const more = { leave: -1, push: 0, add: 1 }[change.kind] * varied.bars.length;
+    if (phrase.line.length !== plain.line.length + more) return null;
+    // One thing changed and nothing else: every note it keeps (a pushed one too) has the pitch
+    // the idea has there, and is bent where the idea bent it and nowhere else. The fit of a
+    // remembered pitch to the line (the pool, two remembered notes kept off one pitch) can move
+    // one; such a twin is refused.
+    for (const [b, bar] of phrase.bars.entries()) {
+      const was = plain.bars[b];
+      for (const [onset, pitch] of bar.pitches.entries()) {
+        const from = source(b, onset);
+        if (from === undefined) continue;
+        if (pitch !== was?.pitches[from]) return null;
+        if (bar.bends[onset]! > 0 !== was.bends[from]! > 0) return null;
+      }
+    }
+    // Nothing the change strikes anew or holds longer rubs (X-B-08): a note held more than an
+    // eighth a half step from a chord tone, and not one, is refused, unless the idea held that
+    // pitch there at least as long.
+    const as = new Map(plain.line.map((note) => [note.spot.tick, note]));
+    for (const { spot, pitch } of phrase.line) {
+      if (spot.hold <= EIGHTH || !rubs(spot.pool, pitch)) continue;
+      const was = as.get(spot.tick);
+      if (was?.pitch !== pitch || was.spot.hold < spot.hold) return null;
+    }
+    // A note added makes no leap: it is a step to a third from the note it walks into, or the
+    // split note struck again with that note within a third of it.
+    if (change.kind === "add") {
+      for (const b of varied.bars) {
+        const at = varied.from[b]!.indexOf(null);
+        const pitches = phrase.bars[b]!.pitches;
+        const added = pitches[at];
+        const next = pitches[at + 1] ?? phrase.bars[b + 1]?.pitches[0];
+        if (added === undefined || next === undefined) return null;
+        const apart = Math.abs(added - next);
+        const again = added === pitches[at - 1] && apart <= 4;
+        if (!again && (apart < 1 || apart > 4)) return null;
+      }
+    }
+    if (change.kind === "leave") {
+      for (const b of varied.bars) {
+        const map = varied.from[b]!;
+        const gap = map.findIndex((was, i) => i > 0 && was !== map[i - 1]! + 1);
+        const [from, to] = [phrase.bars[b]!.pitches[gap - 1], phrase.bars[b]!.pitches[gap]];
+        if (from === undefined || to === undefined) return null;
+        const apart = Math.abs(to - from);
+        if (apart < 1 || apart > 4) return null;
+      }
+    }
+    twins++;
+    return { ...phrase, unchanged: plain };
+  };
+  /** A phrase that says an idea's rhythm bar for bar, with its changed twin where there is one. */
+  const withTwin = (kind: string, plans: readonly BarPlan[], ask: Ask, plain: Phrase): Phrase => {
+    const varied = twinOf(kind, plans, ask, plain);
+    return varied ? { ...plain, varied } : plain;
+  };
+
+  /**
    * A phrase's bars said a beat away (`by` sixteenths, early below 0): every note it
    * strikes, as laid in this slot, moved by that much, its rhythm and its line the same
    * and its pitches and bends those it would have had where it was, fitted to the
@@ -694,7 +1004,7 @@ export function phrasesFor(
    * it. Only the idea whole: one with a new ending, grown, or turned is something else.
    */
   const remade = (kind: string, plans: readonly BarPlan[], ask: Ask): Phrase => {
-    const phrase = compose(kind, plans, ask);
+    const phrase = withTwin(kind, plans, ask, compose(kind, plans, ask));
     if (shift === 0) return phrase;
     hooks.drawn?.();
     // The way drawn, else the other where the style goes that way at all.
@@ -790,12 +1100,13 @@ export function phrasesFor(
     if (at < 0 || anchor === undefined) return null;
     const draw = rng.fork("tail", direction);
     bars[at] = { part: "E", cell: endCell(draw, bars[at]!.cell), ...PLAIN };
-    return compose(kind, bars, {
+    const ask: Ask = {
       contour: () => anchor + (direction * span) / 2,
       ending,
       given: remembered(idea, from, (pitch) => pitch, at),
       bent: rememberedBends(idea, from, at),
-    });
+    };
+    return withTwin(kind, bars, ask, compose(kind, bars, ask));
   };
 
   /**
@@ -882,18 +1193,23 @@ export function phrasesFor(
         const kind =
           typeof way.contour === "string" ? way.contour : way.contour[rose ? "rose" : "fell"];
         const plans = barsOf(idea, layout(idea));
-        return compose(`${way.name}, ${kind}`, plans, { contour: shaped(kind), ending });
+        const ask: Ask = { contour: shaped(kind), ending };
+        const name = `${way.name}, ${kind}`;
+        return withTwin(name, plans, ask, compose(name, plans, ask));
       }
     }
   };
   // An idea drawn to be said a beat away is offered so, first, and where it was after it:
-  // the critic judges both, and the draw's way wins a tie.
+  // the critic judges both, and the draw's way wins a tie. So is an idea drawn to be said
+  // with one figure changed, before the idea as it was.
   const offer = (ways: readonly Way[]): (Phrase | null)[] => {
     let fresh = 0;
     return ways.flatMap((way) => {
       const phrase = made(way, way.make === "new" ? fresh++ : 0);
       return phrase
-        ? [phrase.displaced, phrase.admitted, phrase].filter((one) => one !== undefined)
+        ? [phrase.displaced, phrase.admitted, phrase.varied, phrase].filter(
+            (one) => one !== undefined,
+          )
         : [phrase];
     });
   };
@@ -947,16 +1263,25 @@ export function phrasesFor(
   const kept = phrases.filter(honours);
   const fallback =
     kept.length > 0 ? kept : [statement({ name: "statement", make: "new", oneRhythm: true }, 9)];
-  const written = fallback.map((phrase) =>
-    withPickup(world, phrase, memory, rng, opensPass(world.plan, slot.bars[0]!)),
-  );
+  const opens = opensPass(world.plan, slot.bars[0]!);
+  // A changed idea remembers the idea unchanged as it is played: with its pickup, if any.
+  const written = fallback.map((phrase) => {
+    const led = withPickup(world, phrase, memory, rng, opens);
+    return phrase.unchanged
+      ? { ...led, unchanged: withPickup(world, phrase.unchanged, memory, rng, opens) }
+      : led;
+  });
   if (burst === null) return written;
   // A run in double time is offered first, beside the phrase it doubles: the slot drew it,
-  // and it wins a tie. An idea said a beat away is not doubled as well.
-  return written.flatMap((phrase, n) => {
+  // and it wins a tie. An idea said a beat away, or with a figure changed, is not doubled as well.
+  // Each phrase's run is drawn by its place among the phrases a changed twin is not.
+  let n = 0;
+  return written.flatMap((phrase) => {
+    if (phrase.unchanged) return [phrase];
+    const at = n++;
     const doubled = phrase.inPlace
       ? null
-      : burstOf(world, phrase, { longest: burst, ending }, rng.fork("burst", n));
+      : burstOf(world, phrase, { longest: burst, ending }, rng.fork("burst", at));
     return doubled ? [doubled, phrase] : [phrase];
   });
 }
