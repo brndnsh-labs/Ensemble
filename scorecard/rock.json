@@ -643,6 +643,48 @@
     "p90": 0.6825,
     "inTarget": null
   },
+  "solo.bar-rhythm-as-phrase-before": {
+    "takes": 64,
+    "mean": 0.3559,
+    "p10": 0.2,
+    "p90": 0.529,
+    "inTarget": null
+  },
+  "solo.bar-rhythm-near-phrase-before": {
+    "takes": 64,
+    "mean": 0.1465,
+    "p10": 0.0213,
+    "p90": 0.2429,
+    "inTarget": null
+  },
+  "solo.bar-rhythms-per-bar": {
+    "takes": 64,
+    "mean": 0.3595,
+    "p10": 0.1915,
+    "p90": 0.5,
+    "inTarget": null
+  },
+  "solo.top-five-bar-rhythms": {
+    "takes": 64,
+    "mean": 0.751,
+    "p10": 0.6296,
+    "p90": 0.9048,
+    "inTarget": null
+  },
+  "solo.pushed": {
+    "takes": 64,
+    "mean": 0.0229,
+    "p10": 0,
+    "p90": 0.0623,
+    "inTarget": null
+  },
+  "solo.phrases-begun-on-one": {
+    "takes": 64,
+    "mean": 0.6429,
+    "p10": 0.4355,
+    "p90": 0.8621,
+    "inTarget": null
+  },
   "drums.laid-out": {
     "takes": 200,
     "mean": 0,

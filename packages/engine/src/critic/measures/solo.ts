@@ -12,7 +12,7 @@ import { score } from "../../critic/choose.ts";
 import { STEP } from "../../perform/grid.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { contextOf } from "../../perform/harmony.ts";
-import { onPulse } from "../../perform/meter.ts";
+import { meterName, onPulse, pulseStarts } from "../../perform/meter.ts";
 import type { NoteEvent } from "../../perform/notes.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import { pulses, timeOf } from "../../players/drums/groove.ts";
@@ -48,6 +48,8 @@ interface Reading {
   /** The soloist's notes as they were played, with how each one's pitch moves. */
   readonly events: readonly NoteEvent[];
   readonly notes: readonly Sounding[];
+  /** The notes struck, in order: a note a hand slurs to is not struck. */
+  readonly struck: readonly Sounding[];
   /** Every phrase slot with its notes, in order. */
   readonly phrases: readonly Heard[];
   /** The phrases of each solo. */
@@ -67,17 +69,17 @@ function read(take: Take, style: StylePack): Reading | null {
     const world = worldOf(take.plan, style, bass, events[0]!.voice);
     let at = 0;
     const bars = take.plan.bars;
-    const notes = [...events]
-      .sort((a, b) => a.tick - b.tick)
-      .map((event): Sounding => {
-        while (bars[at + 1] && bars[at + 1]!.start <= event.tick) at++;
-        return {
-          bar: bars[at]!,
-          tick: event.tick,
-          ends: event.tick + event.duration,
-          pitch: event.pitch,
-        };
-      });
+    const sorted = [...events].sort((a, b) => a.tick - b.tick);
+    const notes = sorted.map((event): Sounding => {
+      while (bars[at + 1] && bars[at + 1]!.start <= event.tick) at++;
+      return {
+        bar: bars[at]!,
+        tick: event.tick,
+        ends: event.tick + event.duration,
+        pitch: event.pitch,
+      };
+    });
+    const struck = notes.filter((_, i) => !sorted[i]!.slur);
     const phrases = phrasesOf(world, notes);
     const solos: Heard[][] = [];
     for (const phrase of phrases) {
@@ -93,6 +95,7 @@ function read(take: Take, style: StylePack): Reading | null {
       world,
       events,
       notes,
+      struck,
       phrases,
       solos: solos.filter(Boolean),
       get costs() {
@@ -392,6 +395,87 @@ const underFill = (
     return reading ? of(reading) : null;
   },
 });
+
+/** A bar's rhythm: the steps of the sixteenth grid its notes are struck on, in its meter. */
+interface BarRhythm {
+  readonly meter: string;
+  readonly onsets: ReadonlySet<number>;
+  /** The meter and the onsets together: one key for one rhythm. */
+  readonly key: string;
+}
+
+const rhythmsRead = new WeakMap<Reading, Map<number, BarRhythm>>();
+/**
+ * The rhythm of each bar of a take the soloist strikes a note in, by the bar's index. A note
+ * is the bar's it is struck in (a pickup is the bar before's), on the nearest sixteenth;
+ * in 12/8 and 6/8 the eighths fall on every second step. A note a hand slurs to is not struck.
+ */
+function barRhythms(reading: Reading): Map<number, BarRhythm> {
+  const known = rhythmsRead.get(reading);
+  if (known) return known;
+  const onsets = new Map<number, Set<number>>();
+  for (const note of reading.struck) {
+    const steps = Math.round(note.bar.ticks / STEP);
+    const step = Math.min(steps - 1, Math.max(0, Math.round((note.tick - note.bar.start) / STEP)));
+    const set = onsets.get(note.bar.index) ?? new Set<number>();
+    set.add(step);
+    onsets.set(note.bar.index, set);
+  }
+  const bars = reading.world.slots.flatMap((slot) => slot.bars);
+  const meters = new Map(bars.map((bar) => [bar.index, meterName(bar.meter)]));
+  const found = new Map<number, BarRhythm>();
+  for (const [index, set] of onsets) {
+    const meter = meters.get(index);
+    if (meter === undefined) continue;
+    const key = `${meter}|${[...set].sort((a, b) => a - b).join(",")}`;
+    found.set(index, { meter, onsets: set, key });
+  }
+  rhythmsRead.set(reading, found);
+  return found;
+}
+
+/** How many onsets are in one bar's rhythm and not the other's: the onsets added and taken away. */
+function rhythmDistance(a: BarRhythm, b: BarRhythm): number {
+  if (a.meter !== b.meter) return Infinity;
+  let apart = 0;
+  for (const step of a.onsets) if (!b.onsets.has(step)) apart++;
+  for (const step of b.onsets) if (!a.onsets.has(step)) apart++;
+  return apart;
+}
+
+/**
+ * Each sounded bar of a solo's phrase beside the bar in the same place of the solo's phrase
+ * before it, where that bar is sounded too: how far apart their rhythms are.
+ */
+function againstPhraseBefore(reading: Reading): number[] {
+  const rhythms = barRhythms(reading);
+  return reading.solos.flatMap((solo) =>
+    solo.flatMap((phrase, i) => {
+      const before = solo[i - 1];
+      if (!before) return [];
+      return phrase.slot.bars.flatMap((bar, k) => {
+        const here = rhythms.get(bar.index);
+        const there = before.slot.bars[k] && rhythms.get(before.slot.bars[k]!.index);
+        return here && there ? [rhythmDistance(here, there)] : [];
+      });
+    }),
+  );
+}
+
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+
+/** Each solo's sounded bars, counted by rhythm, commonest first. */
+function rhythmCounts(reading: Reading): number[][] {
+  const rhythms = barRhythms(reading);
+  return reading.solos.flatMap((solo) => {
+    const counts = new Map<string, number>();
+    for (const bar of solo.flatMap((phrase) => phrase.slot.bars)) {
+      const rhythm = rhythms.get(bar.index);
+      if (rhythm) counts.set(rhythm.key, (counts.get(rhythm.key) ?? 0) + 1);
+    }
+    return counts.size === 0 ? [] : [[...counts.values()].sort((a, b) => b - a)];
+  });
+}
 
 /** A measure of one way of playing: on the scorecard only of a style that sets it a target. */
 const idiom = (...args: Parameters<typeof measure>): Measure => ({
@@ -968,5 +1052,69 @@ export const soloMeasures: readonly Measure[] = [
     "share",
     "Beside the fills: every bar under the solo where the drummer plays no fill, read over the same spans as the take's fills, and the share of them the soloist strikes a note in. Reported, not judged.",
     (reading) => unfilledShare(reading.unfilled),
+  ),
+  // The soloist's rhythm (#2417): counted, not judged. No style sets these a target.
+  measure(
+    "bar-rhythm-as-phrase-before",
+    "share",
+    "Of the bars the soloist strikes a note in that have a struck bar in the same place of the solo's phrase before, the share whose onsets on the sixteenth grid are the same. Reported, not judged.",
+    (reading) => {
+      const pairs = againstPhraseBefore(reading);
+      return share(pairs.filter((apart) => apart === 0).length, pairs.length);
+    },
+  ),
+  measure(
+    "bar-rhythm-near-phrase-before",
+    "share",
+    "Of the same bars, the share whose onsets differ from that bar's by one: one added or one taken away (one moved is two). Reported, not judged.",
+    (reading) => {
+      const pairs = againstPhraseBefore(reading);
+      return share(pairs.filter((apart) => apart === 1).length, pairs.length);
+    },
+  ),
+  measure(
+    "bar-rhythms-per-bar",
+    "per bar",
+    "The different bar rhythms (onsets on the sixteenth grid) of a solo, for each bar of it the soloist strikes a note in; a take's is the mean of its solos'. Reported, not judged.",
+    (reading) => mean(rhythmCounts(reading).map((counts) => counts.length / sum(counts))),
+  ),
+  measure(
+    "top-five-bar-rhythms",
+    "share",
+    "Of the bars of a solo the soloist strikes a note in, the share its five commonest bar rhythms take; a take's is the mean of its solos'. Reported, not judged.",
+    (reading) => mean(rhythmCounts(reading).map((counts) => sum(counts.slice(0, 5)) / sum(counts))),
+  ),
+  measure(
+    "pushed",
+    "share",
+    "Of the notes struck, the share begun off the bar's pulses and still sounding half a sixteenth past the next pulse. Reported, not judged.",
+    (reading) => {
+      const pushed = reading.struck.filter((note) => {
+        const at = note.tick - note.bar.start;
+        if (onPulse(note.bar.meter, at)) return false;
+        const next = pulseStarts(note.bar.meter).find((start) => start > at) ?? note.bar.ticks;
+        return note.ends >= note.bar.start + next + STEP / 2;
+      });
+      return share(pushed.length, reading.struck.length);
+    },
+  ),
+  measure(
+    "phrases-begun-on-one",
+    "share",
+    "Of the phrases as heard (a solo's first note, and each note after a breath, a silence of a beat or more), the share begun on the first beat of a bar. Reported, not judged.",
+    (reading) => {
+      let phrases = 0;
+      let onOne = 0;
+      for (const solo of reading.solos) {
+        const notes = solo.flatMap((phrase) => phrase.notes);
+        notes.forEach((note, i) => {
+          const before = notes[i - 1];
+          if (before && note.tick - before.ends < PPQ - POCKET) return;
+          phrases++;
+          if (note.tick === note.bar.start) onOne++;
+        });
+      }
+      return share(onOne, phrases);
+    },
   ),
 ];
