@@ -9,7 +9,7 @@
       "url": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
       "version": "aea5b8d3e11e2f7102593789a4e0a0e41b30271a",
       "licence": "CC-BY-NC-4.0",
-      "changes": "Every recorded note, F1 to C7 (fifteen notes, every fourth white key), at every dynamic the source maps (up to five, at the source's velocity tops); the full-length mono recordings, trimmed to the onset, cut at a length cap and faded; each levelled to one loudness; roots measured; encoded as Opus."
+      "changes": "Every recorded note, F1 to C7 (fifteen notes, every fourth white key), at every dynamic the source maps (up to five); the full-length mono recordings, trimmed to the onset, cut at a length cap and faded; each levelled to one loudness; roots measured; encoded as Opus."
     }
   ],
   "audio": {
@@ -17,8 +17,8 @@
     "codec": "opus",
     "sampleRate": 48000,
     "channels": 1,
-    "bytes": 3913463,
-    "decodedBytes": 65677552
+    "bytes": 3489225,
+    "decodedBytes": 59277096
   },
   "level": {
     "measure": "loudness",
@@ -168,7 +168,7 @@
           ]
         },
         {
-          "top": 72,
+          "top": 57,
           "zones": [
             {
               "root": 29.025,
@@ -308,7 +308,7 @@
           ]
         },
         {
-          "top": 95,
+          "top": 66,
           "zones": [
             {
               "root": 29.098,
@@ -395,7 +395,7 @@
               "root": 71.037,
               "takes": [
                 {
-                  "file": "n71-v3-1.webm",
+                  "file": "n71-v2-1.webm",
                   "seconds": 4.432833
                 }
               ]
@@ -404,7 +404,7 @@
               "root": 76.046,
               "takes": [
                 {
-                  "file": "n76-v3-1.webm",
+                  "file": "n76-v2-1.webm",
                   "seconds": 4.246271
                 }
               ]
@@ -413,7 +413,7 @@
               "root": 81.043,
               "takes": [
                 {
-                  "file": "n81-v3-1.webm",
+                  "file": "n81-v2-1.webm",
                   "seconds": 4.059708
                 }
               ]
@@ -422,7 +422,7 @@
               "root": 86.038,
               "takes": [
                 {
-                  "file": "n86-v3-1.webm",
+                  "file": "n86-v2-1.webm",
                   "seconds": 3.873125
                 }
               ]
@@ -431,7 +431,7 @@
               "root": 91.05,
               "takes": [
                 {
-                  "file": "n91-v3-1.webm",
+                  "file": "n91-v2-1.webm",
                   "seconds": 3.105292
                 }
               ]
@@ -440,7 +440,7 @@
               "root": 96.037,
               "takes": [
                 {
-                  "file": "n96-v3-1.webm",
+                  "file": "n96-v2-1.webm",
                   "seconds": 1.369958
                 }
               ]
@@ -448,7 +448,7 @@
           ]
         },
         {
-          "top": 111,
+          "top": 74,
           "zones": [
             {
               "root": 29.042,
@@ -693,7 +693,7 @@
               "root": 81.04,
               "takes": [
                 {
-                  "file": "n81-v5-1.webm",
+                  "file": "n81-v4-1.webm",
                   "seconds": 4.059708
                 }
               ]
@@ -702,7 +702,7 @@
               "root": 86.035,
               "takes": [
                 {
-                  "file": "n86-v5-1.webm",
+                  "file": "n86-v4-1.webm",
                   "seconds": 3.873125
                 }
               ]
@@ -711,7 +711,7 @@
               "root": 91.046,
               "takes": [
                 {
-                  "file": "n91-v5-1.webm",
+                  "file": "n91-v4-1.webm",
                   "seconds": 2.946792
                 }
               ]
@@ -720,7 +720,7 @@
               "root": 96.031,
               "takes": [
                 {
-                  "file": "n96-v5-1.webm",
+                  "file": "n96-v4-1.webm",
                   "seconds": 1.368896
                 }
               ]

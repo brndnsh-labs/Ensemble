@@ -18,8 +18,20 @@ import { basename, join } from "node:path";
 import { capByNote, type Recipe } from "../recipe.ts";
 import { alternate, keys, readSfz, velocities } from "../sfz.ts";
 
-/** The mapping's own layer tops: it splits the four dynamics at 32, 64 and 96. */
-const TOPS = [32, 64, 96, 127];
+/** The mapping's own tops for its four dynamics, softest first: how its recordings are found. */
+const SOURCE_TOPS = [32, 64, 96, 127];
+/**
+ * The pack's tops for the same four dynamics, split where the band plays (#2395). Counted over
+ * every library chart of country and acoustic, seeds 1 to 3, as the sampler is handed them:
+ * the chords play 45 to 63 held quiet in country (median 51) and 32 to 53 in acoustic (median
+ * 38); 37 to 97 at the working level (medians 75 and 68); 60 to 98 held hot (medians 67 and
+ * 80). Acoustic's soloist plays 40 to 101 (median 71 at the working level), a grip strummed on
+ * the neck 84. The mapping's even splits put all of that on its two middle dynamics. Here the
+ * softest plays the quiet passes (69% of notes held quiet), the two middle ones the working
+ * level (35% and 48%, the softest 3% and the hardest 14%), and the hardest the top of the loud
+ * passes (39% held hot, against 23% and 38% for the middle two).
+ */
+const TOPS = [50, 66, 82, 127];
 /** Alternates in a zone: the first two of the source's four. */
 const ALTERNATES = 2;
 /**
@@ -51,7 +63,7 @@ export const steelGuitar: Recipe = {
     {
       source: "shinyguitar",
       changes:
-        "The microphone recordings only (not the magnetic pickup's): every recorded note, Db2 to C6 (seventeen notes), at all four dynamics at the source's velocity tops, the first two of its four alternates each; " +
+        "The microphone recordings only (not the magnetic pickup's): every recorded note, Db2 to C6 (seventeen notes), at all four dynamics, the first two of its four alternates each; " +
         "mono recordings, trimmed to the onset, cut at a length cap or where the tail has gone, and faded; each levelled to one loudness; roots measured; encoded as Opus.",
     },
   ],
@@ -64,7 +76,7 @@ export const steelGuitar: Recipe = {
       top,
       zones: notes.map((note) => {
         const own = regions
-          .filter((r) => keys(r).center === note && velocities(r).hi === top)
+          .filter((r) => keys(r).center === note && velocities(r).hi === SOURCE_TOPS[li])
           .sort((a, b) => alternate(a) - alternate(b))
           .slice(0, ALTERNATES);
         if (own.length !== ALTERNATES) throw new Error(`note ${note} layer ${li}: ${own.length}`);

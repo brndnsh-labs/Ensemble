@@ -242,14 +242,26 @@ function cutPack(recipe: Recipe): boolean {
   mkdirSync(out, { recursive: true });
 
   const written: Written[] = [];
+  // A mapping may give one recording to two layers (the electric piano's upper notes have
+  // fewer dynamics than it has layers). The same take cut the same way is cut once, and every
+  // zone that maps it names that one file.
+  const cuts = new Map<string, { readonly file: string; readonly cut: Cut }>();
+  let shared = 0;
   const voices: Record<string, PackVoice> = {};
   for (const voice of recipe.voices(dir, dirOf)) {
     const layers = voice.layers.map((layer, li) => ({
       top: layer.top,
       zones: layer.zones.map((zone) => {
         const takes = zone.takes.map((take, ti) => {
-          const file = fileName(voice.name, li, take.mapped, ti);
           const level = voice.level ?? recipe.level;
+          const key = JSON.stringify([level, voice.measureRoots !== false, take]);
+          const same = cuts.get(key);
+          if (same) {
+            shared++;
+            const seconds = round(same.cut.pcm.length / RATE, 6);
+            return { file: same.file, seconds, cut: same.cut, mapped: take.mapped };
+          }
+          const file = fileName(voice.name, li, take.mapped, ti);
           const cut = encodeLevelled(
             recipe,
             level,
@@ -267,6 +279,7 @@ function cutPack(recipe: Recipe): boolean {
             parts: take.parts,
           };
           written.push(take.mapped === undefined ? entry : { ...entry, mapped: take.mapped });
+          cuts.set(key, { file, cut });
           return { file, seconds: round(cut.pcm.length / RATE, 6), cut, mapped: take.mapped };
         });
         const mapped = takes[0]!.mapped;
@@ -323,6 +336,10 @@ function cutPack(recipe: Recipe): boolean {
   writeFileSync(join(out, "LICENCE"), licenceText(sources));
 
   const ok = report(recipe, pack, written, out);
+  if (shared > 0)
+    console.log(
+      `${shared} takes are a file cut for another zone: the same recording, cut the same way`,
+    );
   const mb = decodedBytes / 1e6;
   if (mb > recipe.budgetMB) {
     console.log(`OVER BUDGET: ${mb.toFixed(1)} MB decoded, budget ${recipe.budgetMB} MB`);

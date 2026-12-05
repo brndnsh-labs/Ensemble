@@ -9,7 +9,7 @@
       "url": "https://github.com/sfzinstruments/karoryfer.shinyguitar",
       "version": "57243cca85277dbcc120ce17c6178032f93c80f3",
       "licence": "CC0-1.0",
-      "changes": "The microphone recordings only (not the magnetic pickup's): every recorded note, Db2 to C6 (seventeen notes), at all four dynamics at the source's velocity tops, the first two of its four alternates each; mono recordings, trimmed to the onset, cut at a length cap or where the tail has gone, and faded; each levelled to one loudness; roots measured; encoded as Opus."
+      "changes": "The microphone recordings only (not the magnetic pickup's): every recorded note, Db2 to C6 (seventeen notes), at all four dynamics, the first two of its four alternates each; mono recordings, trimmed to the onset, cut at a length cap or where the tail has gone, and faded; each levelled to one loudness; roots measured; encoded as Opus."
     }
   ],
   "audio": {
@@ -28,7 +28,7 @@
     "": {
       "layers": [
         {
-          "top": 32,
+          "top": 50,
           "zones": [
             {
               "root": 36.918,
@@ -254,7 +254,7 @@
           ]
         },
         {
-          "top": 64,
+          "top": 66,
           "zones": [
             {
               "root": 36.98,
@@ -480,7 +480,7 @@
           ]
         },
         {
-          "top": 96,
+          "top": 82,
           "zones": [
             {
               "root": 37.055,
