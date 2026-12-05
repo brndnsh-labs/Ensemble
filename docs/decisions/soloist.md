@@ -1289,3 +1289,9 @@ The ear review of #2421 read 45 adds as transcriptions and found two faults in #
 
 **Known and left** (from review): the late check compares the added note's written tick with a sounding end that has the swing in it. It is exact where a chord's arrival cuts the split note and where the split note is on an "and"; where a split note on a beat is cut at another tick (by a horn's air, or a legato over a long span) it can let through an add heard up to a swing's offset late (25 to 55 ticks). No take was found that does it; the property reads the same way.
 
+
+## jazz's four lines, accepted after his pass on the restatements (2026-12-05, #2421)
+
+#2421 left four of jazz's baseline lines at `main`'s figures: three had lost in-target share inside tolerance, and accepting a drop is Brandon's. He has passed the page by ear (his words are in the entry after this one), so the baseline now holds what the band he heard measures, and what it measures today (#2441 has merged since; it moved none of the four in target). In target: `chords.held` 92.4% → 91.6% (one take of 119), `chords.on-the-soloists-note` 29.4% → 26.5% (one of 34), `solo.entered-early` 93.5% → 91.3% (one of 46). With them `chords.overlap-over-chance`, no drop (88.2% both, mean 0.0211 → 0.0207), kept back with the other three. Written from the live card (`score --update` into a scratch file); the file differs from `main`'s in those four lines and no other.
+
+Still kept back in jazz, and not his pass's to settle: the five lines that fell with #2401 (`chords.overlap`, `chords.struck-with-the-soloist`, `chords.breaths-over-the-line`, `solo.builds`, `solo.chromatic-approaches`), which #2440 asks him about. Jazz stays at `chance: 0.8`: going to 1 would take `chords.on-the-soloists-note` to 23.5%, a further fall he has not been asked about on a page.
