@@ -14,6 +14,8 @@ import type { Arrival } from "../../perform/harmony.ts";
 import { contextOf } from "../../perform/harmony.ts";
 import { onPulse } from "../../perform/meter.ts";
 import type { NoteEvent } from "../../perform/notes.ts";
+import type { PlanBar } from "../../plan/types.ts";
+import { pulses, timeOf } from "../../players/drums/groove.ts";
 import type { Burst, Heard, SoloCandidate, Sounding } from "../../players/solo/critique.ts";
 import {
   bassStruck,
@@ -35,7 +37,7 @@ import type { Take } from "../../take.ts";
 import { chordTones } from "../../theory/chord.ts";
 import { mod12, pitchClass } from "../../theory/pitch.ts";
 import { chordScale } from "../../theory/scale.ts";
-import { mean, notesOf, share } from "../read.ts";
+import { mean, musicBars, notesOf, share } from "../read.ts";
 import type { Measure, Measurement } from "../types.ts";
 
 /** Slack, in ticks, for "still sounding": the pocket moves a note's end a little. */
@@ -296,6 +298,97 @@ const measure = (
   unit,
   of: (take, style) => {
     const reading = read(take, style);
+    return reading ? of(reading) : null;
+  },
+});
+
+/**
+ * The soloist and the drum fills under its solo (SO-65): of each bar the soloist has, with the
+ * drummer playing, the fill played at its end, if one is, and the notes the soloist strikes
+ * there. The ending's own two bars are left out: the ending bar, and the bar before it, whose
+ * fill is the set-up into the final hit and not a fill at the end of a phrase or a section.
+ */
+interface UnderFills {
+  /** Each fill under the solo: the notes struck inside its span, and the span in quarter notes. */
+  readonly fills: readonly { readonly notes: number; readonly beats: number }[];
+  /**
+   * Each bar under the solo with no fill, read over the spans of the take's fills in bars as
+   * long as it: the share of those spans it strikes a note in. With no such fill, not read.
+   */
+  readonly unfilled: readonly { readonly struck: number; readonly phraseEnd: boolean }[];
+}
+
+/**
+ * The ticks a bar's fill takes at its end: the length the style's table gives the mark's
+ * boundary and tier, short of the bar's first beat (DR-13, CO-44). Nought where no fill is
+ * owed, or its length is nought and the drummer plays time. It is the length he plays unless
+ * his own tier (`bar.seats.drums`) is above the mark's and that tier's shapes are all shorter:
+ * the style's checks reach only the tiers at or under the mark's.
+ */
+function fillSpan(bar: PlanBar, style: StylePack): number {
+  const mark = bar.fill;
+  if (!mark || bar.ending || bar.seats.drums === null) return 0;
+  const beats = pulses(bar.meter);
+  const steps = beats.reduce((sum, pulse) => sum + pulse, 0);
+  const length = timeOf(style.drums, bar).fills.length[mark.boundary][mark.tier];
+  return Math.max(0, Math.min(length, steps - (beats[0] ?? steps))) * STEP;
+}
+
+const underFills = new WeakMap<Take, UnderFills | null>();
+function fillsUnder(take: Take, style: StylePack): UnderFills | null {
+  if (underFills.has(take)) return underFills.get(take) ?? null;
+  // Struck: a note a hand slurs to is not struck.
+  const struck = notesOf(take, "solo").filter((note) => !note.slur);
+  const strikes = (bar: PlanBar, span: number) => {
+    const end = bar.start + bar.ticks;
+    return struck.filter((note) => note.tick >= end - span && note.tick < end).length;
+  };
+  const music = musicBars(take);
+  const bars = music.filter(
+    (bar, i) =>
+      bar.solo !== null && !bar.ending && !music[i + 1]?.ending && bar.seats.drums !== null,
+  );
+  const filled = bars
+    .map((bar) => ({ bar, span: fillSpan(bar, style) }))
+    .filter(({ span }) => span > 0);
+  let reading: UnderFills | null = null;
+  if (filled.length > 0) {
+    const unfilled = bars.flatMap((bar) => {
+      if (fillSpan(bar, style) > 0) return [];
+      const spans = filled.filter((fill) => fill.bar.ticks === bar.ticks).map((fill) => fill.span);
+      if (spans.length === 0) return [];
+      const hits = spans.filter((span) => strikes(bar, span) > 0).length;
+      return [{ struck: hits / spans.length, phraseEnd: bar.phrase.bar === bar.phrase.length - 1 }];
+    });
+    reading = {
+      fills: filled.map(({ bar, span }) => ({ notes: strikes(bar, span), beats: span / PPQ })),
+      unfilled,
+    };
+  }
+  underFills.set(take, reading);
+  return reading;
+}
+
+/** Struck in the unfilled bars, as a share of those read: each bar counts once, whatever its spans. */
+function unfilledShare(bars: UnderFills["unfilled"]): Measurement | null {
+  return share(
+    bars.reduce((sum, bar) => sum + bar.struck, 0),
+    bars.length,
+  );
+}
+
+const underFill = (
+  id: string,
+  unit: Measure["unit"],
+  says: string,
+  of: (reading: UnderFills) => Measurement | null,
+): Measure => ({
+  id: `solo.${id}`,
+  seat: "solo",
+  says,
+  unit,
+  of: (take, style) => {
+    const reading = fillsUnder(take, style);
     return reading ? of(reading) : null;
   },
 });
@@ -847,4 +940,33 @@ export const soloMeasures: readonly Measure[] = [
     const costs = reading.costs.filter((_, i) => reading.phrases[i]!.notes.length > 0);
     return costs.length === 0 ? null : { value: Math.max(...costs), cases: costs.length };
   }),
+  // The soloist and the drum fills (SO-65): counted, not judged. No style sets these a target.
+  underFill(
+    "struck-through-fills",
+    "share",
+    "Of the drum fills under the solo, the share the soloist strikes a note in: a note begins inside the fill's span, the end of the bar the fill takes. Reported, not judged.",
+    (reading) => share(reading.fills.filter((fill) => fill.notes > 0).length, reading.fills.length),
+  ),
+  underFill(
+    "notes-per-beat-through-fills",
+    "per beat",
+    "The notes the soloist strikes inside the drum fills under the solo, for each quarter note the fills take, in every meter. Reported, not judged.",
+    (reading) => {
+      const beats = reading.fills.reduce((sum, fill) => sum + fill.beats, 0);
+      const notes = reading.fills.reduce((sum, fill) => sum + fill.notes, 0);
+      return { value: notes / beats, cases: reading.fills.length };
+    },
+  ),
+  underFill(
+    "struck-at-unfilled-phrase-ends",
+    "share",
+    "Beside the fills: the last bars of phrases under the solo where the drummer plays no fill, read over the same spans as the take's fills, and the share of them the soloist strikes a note in. Reported, not judged.",
+    (reading) => unfilledShare(reading.unfilled.filter((bar) => bar.phraseEnd)),
+  ),
+  underFill(
+    "struck-in-unfilled-bars",
+    "share",
+    "Beside the fills: every bar under the solo where the drummer plays no fill, read over the same spans as the take's fills, and the share of them the soloist strikes a note in. Reported, not judged.",
+    (reading) => unfilledShare(reading.unfilled),
+  ),
 ];
