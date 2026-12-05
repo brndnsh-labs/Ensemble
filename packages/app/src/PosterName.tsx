@@ -75,12 +75,18 @@ interface Props {
   readonly width: number;
   /** A heading where the name is the screen's own; otherwise a line of a larger thing. */
   readonly heading?: boolean;
+  /** The moves it asks for (`motion.ts`). */
+  readonly move?: string;
 }
 
-export function PosterName({ name, width, heading = false }: Props) {
+export function PosterName({ name, width, heading = false, move }: Props) {
   const Tag = heading ? "h1" : "span";
   return (
-    <Tag className="poster-name" style={{ "--w": width.toFixed(3) } as CSSProperties}>
+    <Tag
+      className="poster-name"
+      data-move={move}
+      style={{ "--w": width.toFixed(3) } as CSSProperties}
+    >
       {name}
     </Tag>
   );

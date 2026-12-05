@@ -15,14 +15,18 @@ interface Props {
   readonly title: ReactNode;
   /** A class of the sheet's own, for what is laid out inside it. */
   readonly kind?: string;
+  /** The band is playing, or starting: over the chart nothing new moves, so its options are not staged. */
+  readonly playing: boolean;
   readonly children: ReactNode;
 }
 
-export function Sheet({ open, close, title, kind, children }: Props) {
+export function Sheet({ open, close, title, kind, playing, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const shut = useRef(close);
   shut.current = close;
+  const quiet = useRef(playing);
+  quiet.current = playing;
 
   useEffect(() => {
     const sheet = dialog.current;
@@ -32,7 +36,7 @@ export function Sheet({ open, close, title, kind, children }: Props) {
     // The sheet itself takes the focus: the next Tab is its first control, and nothing is
     // ringed by a touch.
     sheet.focus({ preventScroll: true });
-    stageSheet(sheet);
+    if (!quiet.current) stageSheet(sheet);
     return () => {
       sheet.close();
       opener?.focus({ preventScroll: true });
