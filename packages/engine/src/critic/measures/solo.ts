@@ -117,6 +117,29 @@ const isTone = (arrival: Arrival | undefined, pitch: number): boolean => {
   return chordTones(chord.quality).some((tone) => mod12(root + tone.interval) === mod12(pitch));
 };
 
+/**
+ * Where a note begun off the bar's pulses is still sounding half a sixteenth past the next
+ * pulse (the next bar's downbeat, for the last), the tick of that pulse; otherwise null. A note
+ * held over several pulses is heard at the first.
+ */
+function heldPast(note: Sounding): number | null {
+  const at = note.tick - note.bar.start;
+  if (onPulse(note.bar.meter, at)) return null;
+  const next = pulseStarts(note.bar.meter).find((start) => start > at) ?? note.bar.ticks;
+  return note.ends >= note.bar.start + next + STEP / 2 ? note.bar.start + next : null;
+}
+
+/**
+ * Of some notes, those begun off the pulse and held past the next one, each with the pulse it
+ * is heard at. `solo.pushed` asks of the notes struck; the lines on a note held across a beat
+ * ask of every note, a note a hand slurs to included, since it is heard through the beat too.
+ */
+const heldAcross = (notes: readonly Sounding[]) =>
+  notes.flatMap((note) => {
+    const pulse = heldPast(note);
+    return pulse === null ? [] : [{ note, pulse }];
+  });
+
 /** The chord a note answers to: the one it is struck over, or the one it leans into. */
 function chordFor(world: World, note: Sounding): Arrival | undefined {
   const here = world.arrivalAt(note.tick);
@@ -558,6 +581,52 @@ export const soloMeasures: readonly Measure[] = [
       );
       const tones = on.filter((note) => isTone(reading.world.arrivalAt(note.tick), note.pitch));
       return share(tones.length, on.length);
+    },
+  ),
+  // A note held across a beat, judged where it sounds (#2426): counted, not judged. No style
+  // sets these a target.
+  measure(
+    "held-across-beats-on-chord-tones",
+    "share",
+    "Of the notes begun off the bar's pulses, struck or slurred to, and still sounding half a sixteenth past the next pulse (the notes `solo.pushed` counts, and the notes a hand slurs to besides), the share that are tones of the chord sounding at that pulse, not the one they were begun over. A note held over several pulses is counted once, at the first. Reported, not judged.",
+    (reading) => {
+      const held = heldAcross(reading.notes);
+      const tones = held.filter(({ note, pulse }) =>
+        isTone(reading.world.arrivalAt(pulse), note.pitch),
+      );
+      return share(tones.length, held.length);
+    },
+  ),
+  measure(
+    "sounding-on-beats-on-chord-tones",
+    "share",
+    "Of the notes sounding at a pulse of the bar, every pulse as `solo.beats-on-chord-tones` reads them: begun on it, struck or slurred to, or begun off the pulses and held past it as `solo.held-across-beats-on-chord-tones` counts them, the share that are tones of the chord at that pulse. Reported, not judged.",
+    (reading) => {
+      const on = reading.notes.filter((note) =>
+        onPulse(note.bar.meter, note.tick - note.bar.start),
+      );
+      const struck = on.filter((note) => isTone(reading.world.arrivalAt(note.tick), note.pitch));
+      const held = heldAcross(reading.notes);
+      const tones = held.filter(({ note, pulse }) =>
+        isTone(reading.world.arrivalAt(pulse), note.pitch),
+      );
+      return share(struck.length + tones.length, on.length + held.length);
+    },
+  ),
+  measure(
+    "held-across-beats-avoid-notes",
+    "share",
+    "Of the same notes held across a pulse, the share that are neither a tone of the chord at that pulse nor its natural 9th held under a half note (Q-25's pass): the avoid notes held into a beat. Reported, not judged.",
+    (reading) => {
+      const held = heldAcross(reading.notes);
+      const avoid = held.filter(({ note, pulse }) => {
+        const arrival = reading.world.arrivalAt(pulse);
+        if (isTone(arrival, note.pitch)) return false;
+        const chord = arrival?.chord;
+        const ninth = chord && mod12(note.pitch - pitchClass(chord.root)) === 2;
+        return !(ninth && note.ends - note.tick < 2 * PPQ);
+      });
+      return share(avoid.length, held.length);
     },
   ),
   measure(
@@ -1114,15 +1183,7 @@ export const soloMeasures: readonly Measure[] = [
     "pushed",
     "share",
     "Of the notes struck, the share begun off the bar's pulses and still sounding half a sixteenth past the next pulse. Reported, not judged.",
-    (reading) => {
-      const pushed = reading.struck.filter((note) => {
-        const at = note.tick - note.bar.start;
-        if (onPulse(note.bar.meter, at)) return false;
-        const next = pulseStarts(note.bar.meter).find((start) => start > at) ?? note.bar.ticks;
-        return note.ends >= note.bar.start + next + STEP / 2;
-      });
-      return share(pushed.length, reading.struck.length);
-    },
+    (reading) => share(heldAcross(reading.struck).length, reading.struck.length),
   ),
   measure(
     "phrases-begun-on-one",

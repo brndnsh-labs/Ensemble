@@ -391,6 +391,27 @@
     "p90": 1,
     "inTarget": 1
   },
+  "solo.held-across-beats-on-chord-tones": {
+    "takes": 60,
+    "mean": 0.8853,
+    "p10": 0.7838,
+    "p90": 1,
+    "inTarget": null
+  },
+  "solo.sounding-on-beats-on-chord-tones": {
+    "takes": 60,
+    "mean": 0.9313,
+    "p10": 0.8696,
+    "p90": 1,
+    "inTarget": null
+  },
+  "solo.held-across-beats-avoid-notes": {
+    "takes": 60,
+    "mean": 0.1123,
+    "p10": 0,
+    "p90": 0.2162,
+    "inTarget": null
+  },
   "solo.phrase-ends-on-chord-tones": {
     "takes": 60,
     "mean": 0.9873,
