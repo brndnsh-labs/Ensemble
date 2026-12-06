@@ -27,6 +27,7 @@ import { breathed, fitShape, levelIndex, lungsOf, soloIn } from "./slots.ts";
 import type { Cell, Contour, Idea, Role, Way } from "./style.ts";
 import { CONTOURS } from "./style.ts";
 import { threesOf } from "./threes.ts";
+import { type TripletShape, tripletOf } from "./triplet.ts";
 
 export type { Part } from "./slots.ts";
 
@@ -88,8 +89,8 @@ export interface Phrase {
    */
   readonly inPlace?: Phrase;
   /**
-   * This phrase has a run in double time in it (`burst.ts`) or a figure in threes
-   * (`threes.ts`), and this is the phrase it was made from: what the solo remembers if this one
+   * This phrase has a run in double time in it (`burst.ts`), a figure in threes (`threes.ts`)
+   * or a triplet on one pulse (`triplet.ts`), and this is the phrase it was made from: what the solo remembers if this one
    * is played, so that what follows is made from the line as it runs and neither is said again.
    */
   readonly plain?: Phrase;
@@ -97,6 +98,8 @@ export interface Phrase {
   readonly burst?: { readonly from: number; readonly lands: number };
   /** Where its figure in threes starts, and the tick of the note it lands on. */
   readonly threes?: { readonly from: number; readonly lands: number };
+  /** Where its triplet on one pulse starts (the pulse's tick), and its shape (`triplet.ts`). */
+  readonly triplet?: { readonly at: number; readonly shape: TripletShape };
   /**
    * The tones its last note was asked to rest on: the style's `settle` for an answer or a solo's
    * last phrase, its `hang` for anything left open, the tune's home where the tune ends. A
@@ -327,6 +330,11 @@ export function phrasesFor(
    * idea moved, changed or doubled is offered with one in it too, first, where one will go.
    */
   threes = false,
+  /**
+   * This phrase is offered a triplet on one pulse (`triplet.ts`): each phrase made that is not an
+   * idea moved, changed, doubled or in threes is offered with one in it too, first, where one will go.
+   */
+  triplet = false,
 ): Phrase[] {
   const { instrument } = world;
   // The rhythms are those written for the phrase's meter, where the style has written any.
@@ -1315,14 +1323,25 @@ export function phrasesFor(
             : burstOf(world, phrase, { longest: burst, ending }, rng.fork("burst", at));
           return run ? [run, phrase] : [phrase];
         });
-  if (!threes) return doubled;
   // So is a figure in threes, beside the phrase it is made from: never in an idea said a beat
   // away, with a figure changed, or with a run in double time. Drawn by its place among those.
   let m = 0;
-  return doubled.flatMap((phrase) => {
-    if (phrase.unchanged || phrase.inPlace || phrase.burst) return [phrase];
-    const grouped = threesOf(world, phrase, rng.fork("threes", m++));
-    return grouped ? [grouped, phrase] : [phrase];
+  const grouped = !threes
+    ? doubled
+    : doubled.flatMap((phrase) => {
+        if (phrase.unchanged || phrase.inPlace || phrase.burst) return [phrase];
+        const made = threesOf(world, phrase, rng.fork("threes", m++));
+        return made ? [made, phrase] : [phrase];
+      });
+  if (!triplet) return grouped;
+  // And a triplet on one pulse, beside the phrase it is made from: never in an idea said a beat
+  // away, with a figure changed, with a run in double time or in threes, so it is never inside
+  // any of them. Drawn by its place among those.
+  let t = 0;
+  return grouped.flatMap((phrase) => {
+    if (phrase.unchanged || phrase.inPlace || phrase.burst || phrase.threes) return [phrase];
+    const made = tripletOf(world, phrase, rng.fork("triplet", t++));
+    return made ? [made, phrase] : [phrase];
   });
 }
 

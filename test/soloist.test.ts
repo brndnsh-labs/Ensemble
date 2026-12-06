@@ -39,6 +39,7 @@ import {
   tierOf,
   timedNotes,
   toMidi,
+  tripletPhrases,
 } from "@ensemble/engine";
 import { barAt, chordsUnder, harmonyOf, POCKET, strikesOf } from "./reading.ts";
 import {
@@ -1998,6 +1999,189 @@ test("a figure in threes is late, rare and lands: the line's running notes in gr
     if (floor !== undefined && seen < enough(floor)) {
       fail("some", `${style.id}: ${seen}`);
     }
+  }
+  const said = [...failures].map(
+    ([clause, wheres]) => `${clause}: ${wheres.length}, e.g. ${wheres.slice(0, 2).join("; ")}`,
+  );
+  assert.equal(said.length, 0, said.join("\n"));
+});
+
+/**
+ * The triplets on one pulse a style must show over its solo takes on the full run, at the least
+ * (scaled to the seeds in play): about half of what each shows there (jazz 93, country 68); a
+ * push shows 43 and 21 against floors of 15 and 11.
+ */
+const TRIPLETS: Readonly<Record<string, number>> = {
+  jazz: 45,
+  country: 33,
+};
+
+test("a triplet on one pulse is even as heard and stays in the line: in a style that plays one, three solo notes a third of a quarter apart as the band hears them (its swing and the player's own timing taken in, never bent into a swung pair), no quicker than the instrument plays; the first on a pulse of a bar of quarter pulses and a tone of the chord, a fourth at most from the note before it and not that note again; the next pulse of the bar struck a third after the last; a turn (the note, the step above, the note, then down a step into the next pulse's note) or a run of three steps one way into it, a step no wider than the style's, and no trill with the note before or after; in the phrase's register; one a phrase at most, never in a phrase with a run in double time or a figure in threes, nor in an idea moved a beat or changed, and offered beside the phrase it was made from; no solo note anywhere off the sixteenth grid but a run's or a triplet's; none in a style without it, and some in each style with it", () => {
+  const failures = new Map<string, string[]>();
+  const fail = (clause: string, where: string) =>
+    failures.set(clause, [...(failures.get(clause) ?? []), where]);
+  for (const style of STYLES) {
+    const plays = (style.solo.triplet?.chance ?? 0) > 0;
+    const { step } = style.solo.line;
+    let seen = 0;
+    for (const { chart, options, take } of soloTakes().filter((jam) => jam.style === style)) {
+      const said = `${style.id}, ${chart.file} ${JSON.stringify(options)}`;
+      const solo = notesOf(take, "solo");
+      const heard = (note: { tick: number; offset: number }) => note.tick + note.offset;
+      // The triplets as heard, found from the notes alone (not by the engine's reader): three
+      // notes in a row, each a third of a quarter after the last as heard, a 24th of a beat
+      // either way, the middle one written off the sixteenth grid. (A style that swings its
+      // eighths to a triplet makes three such notes of its own grid, which are no device: the
+      // blues' sixteenths at swing 100.)
+      const even = (from: (typeof solo)[number], to: (typeof solo)[number] | undefined) =>
+        to !== undefined && Math.abs(heard(to) - heard(from) - PPQ / 3) <= PPQ / 24;
+      const heardAt: number[] = [];
+      for (let i = 0; i + 2 < solo.length; i++) {
+        const middle = solo[i + 1];
+        const offGrid =
+          middle !== undefined &&
+          (middle.tick - barAt(take.plan.bars, middle.tick)!.start) % (PPQ / 4) !== 0;
+        if (offGrid && even(solo[i]!, middle) && even(middle!, solo[i + 2])) {
+          heardAt.push(i);
+          i += 2;
+        }
+      }
+      const runs = burstPhrases(take, style);
+      // Nothing off the sixteenth grid but a run's notes and a triplet's.
+      const allowed = new Set([
+        ...runs.flatMap(({ burst }) => [...burst.notes, burst.landing].map((note) => note.tick)),
+        ...heardAt.flatMap((i) => [0, 1, 2].map((j) => solo[i + j]!.tick)),
+      ]);
+      for (const note of solo) {
+        const bar = barAt(take.plan.bars, note.tick)!;
+        if ((note.tick - bar.start) % (PPQ / 4) !== 0 && !allowed.has(note.tick)) {
+          fail("a note off the grid that is no run's or triplet's", `${said}, bar ${bar.index}`);
+        }
+      }
+      const found = tripletPhrases(take, style);
+      // The engine's reader and the notes agree (the phrase checks below go by its reading).
+      const read = new Set(found.map(({ triplet }) => triplet.notes[0].tick));
+      const heardFirsts = new Set(heardAt.map((i) => solo[i]!.tick));
+      for (const tick of heardFirsts) {
+        if (!read.has(tick) && plays)
+          fail("heard as a triplet, not read as one", `${said}, tick ${tick}`);
+      }
+      for (const tick of read) {
+        if (!heardFirsts.has(tick))
+          fail("read as a triplet, not heard as one", `${said}, tick ${tick}`);
+      }
+      if (heardAt.length === 0) continue;
+      if (!plays) fail("in a style without one", said);
+      seen += heardAt.length;
+      const harmony = harmonyOf(take);
+      const toneAt = (tick: number, pitch: number) => {
+        const chord = harmony.findLast((arrival) => arrival.tick <= tick)?.chord;
+        if (!chord) return false;
+        const root = pitchClass(chord.root);
+        return chordTones(chord.quality).some((tone) => (root + tone.interval) % 12 === pitch % 12);
+      };
+      const fastest = SOLO_INSTRUMENTS[solo[0]!.voice ?? ""]!.fastest;
+      const perSecond = (take.plan.quarters * PPQ) / 60;
+      for (const i of heardAt) {
+        const [a, b, c] = [solo[i]!, solo[i + 1]!, solo[i + 2]!];
+        const [before, next] = [solo[i - 1], solo[i + 3]];
+        const bar = barAt(take.plan.bars, a.tick)!;
+        const at = a.tick - bar.start;
+        const where = `${said}, bar ${bar.index} pulse ${at / PPQ + 1}`;
+        const pitches = [a, b, c, next].map((note) => note?.pitch);
+        // Playable: three to the quarter as heard, no quicker than the instrument plays.
+        const rate = perSecond / ((heard(c) - heard(a)) / 2);
+        if (rate > fastest + 0.01) {
+          fail("quicker than its instrument plays", `${where}: ${rate.toFixed(2)} a second`);
+        }
+        if (!onPulse(bar.meter, at) || pulseTicks(bar.meter).some((pulse) => pulse !== PPQ)) {
+          fail("not on a pulse of a bar of quarter pulses", where);
+        }
+        if (!next || at + PPQ >= bar.ticks || next.tick !== a.tick + PPQ || !even(c, next)) {
+          fail("the next pulse of the bar not struck a third after the last", where);
+        }
+        if (!toneAt(a.tick, a.pitch)) fail("its first note not a tone of the chord", where);
+        // Come to as a line's note is: the note before it as played, a pickup's included.
+        if (!before || before.pitch === a.pitch || Math.abs(before.pitch - a.pitch) > 5) {
+          fail(
+            "the note before it the same or more than a fourth away",
+            `${where}: ${before?.pitch} to ${a.pitch}`,
+          );
+        }
+        // A turn, or a run of three steps one way, into the next pulse's note by step.
+        if (next) {
+          const moves = pitches.slice(1).map((pitch, j) => pitch! - pitches[j]!);
+          const byStep = (move: number) => move !== 0 && Math.abs(move) <= step;
+          const turn =
+            a.pitch === c.pitch &&
+            moves[0]! > 0 &&
+            byStep(moves[0]!) &&
+            moves[2]! < 0 &&
+            byStep(moves[2]!);
+          const run =
+            moves.every(byStep) && moves.every((move) => Math.sign(move) === Math.sign(moves[0]!));
+          if (!turn && !run) {
+            fail("neither a turn nor a run by steps", `${where}: ${pitches.join(" ")}`);
+          }
+        }
+        // No trill (a-b-a-b, SO-25) with the note before or after.
+        const around = solo.slice(Math.max(0, i - 1), i + 5).map((note) => note.pitch);
+        for (let j = 0; j + 3 < around.length; j++) {
+          const [w, x, y, z] = around.slice(j, j + 4);
+          if (w === y && x === z && w !== x) {
+            fail("a trill with the note before or after", `${where}: ${around.join(" ")}`);
+          }
+        }
+      }
+      const perPhrase = new Map<object, number>();
+      const doubled = new Set(runs.map((one) => one.phrase));
+      const grouped = new Set(threesPhrases(take, style).map((one) => one.phrase));
+      for (const { phrase, triplet } of found) {
+        const [a] = triplet.notes;
+        const where = `${said}, bar ${a.bar.index} pulse ${(a.tick - a.bar.start) / PPQ + 1}`;
+        const pitches = [...triplet.notes, triplet.next].map((note) => note.pitch);
+        perPhrase.set(phrase, (perPhrase.get(phrase) ?? 0) + 1);
+        if (doubled.has(phrase)) fail("in a phrase with a run in double time", where);
+        if (grouped.has(phrase)) fail("in a phrase with a figure in threes", where);
+        if (
+          triplet.notes.some(
+            (note) => note.pitch < phrase.slot.low || note.pitch > phrase.slot.high,
+          )
+        ) {
+          fail("out of the phrase's register", `${where}: ${pitches.join(" ")}`);
+        }
+      }
+      for (const [, count] of perPhrase) if (count > 1) fail("more than one a phrase", said);
+      // What the soloist chose there, played again.
+      const played = options.soloInstrument
+        ? { ...style, solo: { ...style.solo, instrument: options.soloInstrument } }
+        : style;
+      const choices = choicesOf(take, played, options.seed ?? 0);
+      if (!choices) {
+        fail("the soloist played again is not the take", said);
+        continue;
+      }
+      for (const { phrase, triplet } of found) {
+        const where = `${said}, bar index ${phrase.slot.bars[0]!.index}`;
+        const choice = choices.find((one) => one.slot.bars[0] === phrase.slot.bars[0]);
+        const written = choice?.chosen.triplet;
+        if (!choice || !written || written.at !== triplet.notes[0].tick) {
+          fail("read as a triplet where none was played", where);
+          continue;
+        }
+        const shape = triplet.notes[0].pitch === triplet.notes[2].pitch ? "turn" : "run";
+        if (written.shape !== shape) fail("read as another shape than written", where);
+        if (changeOf(choice.chosen.kind) || choice.chosen.moved) {
+          fail("in an idea changed or moved a beat", where);
+        }
+        const plain = choice.chosen.kind.replace(/, a triplet (turn|run)$/, "");
+        if (!choice.candidates.some(({ candidate }) => candidate.kind === plain)) {
+          fail("the phrase it was made from not offered", where);
+        }
+      }
+    }
+    const floor = TRIPLETS[style.id];
+    if (floor !== undefined && seen < enough(floor)) fail("some", `${style.id}: ${seen}`);
   }
   const said = [...failures].map(
     ([clause, wheres]) => `${clause}: ${wheres.length}, e.g. ${wheres.slice(0, 2).join("; ")}`,

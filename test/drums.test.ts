@@ -20,6 +20,7 @@ import {
   strongPulses,
   TIER_MID,
   tierOf,
+  tripletPhrases,
 } from "@ensemble/engine";
 import { barAt, POCKET } from "./reading.ts";
 import {
@@ -408,7 +409,7 @@ const jazzPlayed = (): Jam[] => [
 ];
 
 test(
-  'jazz: the whole band plays eighths only: in a bar of quarter-note beats nothing between a beat and its swung "and"; in a bar of dotted pulses, its own triplet, nothing between the eighths and nothing swings them, the fills and the soloist too (but for runs in double time in a solo, held to a property of their own)',
+  'jazz: the whole band plays eighths only: in a bar of quarter-note beats nothing between a beat and its swung "and"; in a bar of dotted pulses, its own triplet, nothing between the eighths and nothing swings them, the fills and the soloist too (but for runs in double time and triplets on one pulse in a solo, each held to a property of its own)',
   only("jazz"),
   () => {
     let compoundNotes = 0;
@@ -425,13 +426,18 @@ test(
           burst.notes.map((note) => note.tick),
         ),
       );
+      const tripled = new Set(
+        (jazz ? tripletPhrases(take, jazz) : []).flatMap(({ triplet }) =>
+          triplet.notes.map((note) => note.tick),
+        ),
+      );
       for (const note of (["drums", "bass", "chords", "solo"] as const).flatMap((seat) =>
         notesOf(take, seat),
       )) {
         const bar = barAt(take.plan.bars, note.tick)!;
         if (bar.kind !== "music" || (bar.meter.unit !== 4 && !isCompound(bar.meter))) continue;
         const where = `${chart.file} ${JSON.stringify(options)} bar ${bar.index}: the ${note.seat} (${note.voice})`;
-        const run = note.seat === "solo" && doubled.has(note.tick);
+        const run = note.seat === "solo" && (doubled.has(note.tick) || tripled.has(note.tick));
         if (!run) {
           assert.equal((note.tick - bar.start) % (2 * STEP), 0, `${where} between the eighths`);
         }

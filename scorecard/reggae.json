@@ -433,6 +433,13 @@
     "p90": 0,
     "inTarget": null
   },
+  "solo.triplets": {
+    "takes": 60,
+    "mean": 0,
+    "p10": 0,
+    "p90": 0,
+    "inTarget": null
+  },
   "solo.displaced-early": {
     "takes": 2,
     "mean": 0,

@@ -591,6 +591,12 @@ export const jazzSolo: SoloStyle = {
     slow: { from: 0.75, longest: 0.5 },
   },
 
+  // A triplet on one pulse (#2423): the swung eighths' grid cannot hold a triplet, so it is
+  // written off the grid, even as heard; a turn or a run of three steps into the next
+  // pulse's note. A turn weighs three to a run's one: it is tried first more often, since it fits
+  // fewer places and a run would otherwise be nearly all of them. 0.15 of phrases are offered one.
+  triplet: { chance: 0.15, turn: 3, run: 1 },
+
   habits: {
     // A bar seldom comes straight back (SO-18); when it does it is a sequence.
     riff: 0.08,

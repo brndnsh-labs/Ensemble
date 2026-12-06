@@ -461,6 +461,13 @@
     "p90": 0,
     "inTarget": null
   },
+  "solo.triplets": {
+    "takes": 60,
+    "mean": 0,
+    "p10": 0,
+    "p90": 0,
+    "inTarget": null
+  },
   "solo.moved-played": {
     "takes": 28,
     "mean": 0,
