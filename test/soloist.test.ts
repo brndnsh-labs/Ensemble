@@ -425,7 +425,7 @@ test("the soloist lands the changes: a note struck where a chord arrives is a to
   assert.ok(landings > enough(200), `only ${landings} landings`);
 });
 
-test("a solo breathes and keeps going: no silence inside it reaches three bars (in six-eight, where a bar is two pulses, three bars of four pulses: the same stretch of time); a note tied over the barline inside a line sounds on past it, an eighth at least or up to the next note, in every meter; and it has one top note, in its last chorus", () => {
+test("a solo breathes and keeps going: no silence inside it reaches three bars (in six-eight, where a bar is two pulses, three bars of four pulses: the same stretch of time); a note tied over the barline inside a line, sounding past it, does not stop short with silence after: it sounds an eighth past the barline at least, or up to the next note; and it has one top note, in its last chorus", () => {
   let solos = 0;
   let ties = 0;
   const eighth = PPQ / 2;
@@ -459,7 +459,8 @@ test("a solo breathes and keeps going: no silence inside it reaches three bars (
       // the downbeat not struck. Held into the downbeat, it is heard there as a note on it would
       // be: an eighth past the barline at least, or up to the next note, with less than an
       // eighth's silence before it. A note of an idea said a beat away is the idea's, as long as
-      // it was where it was said, and is not asked.
+      // it was where it was said, and is not asked. A tie cut back to the barline itself is not
+      // seen: by its notes it is an eighth written before a rest. The golden holds that (#2452).
       const moved = new Set(
         take.moved
           .filter((idea) => idea.played)
@@ -493,9 +494,9 @@ test("a solo breathes and keeps going: no silence inside it reaches three bars (
   }
   assert.ok(solos > enough(40), `only ${solos} solos`);
   // A style that ties over the barline (SO-38) is asked of enough ties to mean something: jazz
-  // has about 750 on the full run, 225 on a push.
+  // has about 570 on the full run, 160 on a push.
   if (STYLES.some((style) => style.solo.habits.tie > 0))
-    assert.ok(ties > enough(450), `only ${ties} notes tied over the barline`);
+    assert.ok(ties > enough(400), `only ${ties} notes tied over the barline`);
 });
 
 /**
