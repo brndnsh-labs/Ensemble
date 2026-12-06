@@ -400,6 +400,12 @@ export const countrySolo: SoloStyle = {
     slow: { from: 0.75, longest: 1 },
   },
 
+  // A triplet on one pulse (#2423): a picked triplet in the straight eighths, a turn or a run of
+  // three steps (a rung of the pentatonic each) into the next pulse's note. A turn weighs three
+  // to a run's one: it is tried first more often, since it fits fewer places and a run would
+  // otherwise be nearly all of them. 0.2 of phrases are offered one.
+  triplet: { chance: 0.2, turn: 3, run: 1 },
+
   habits: {
     // A lick said again 0.35 (ST-country-08), as it was.
     riff: 0.35,

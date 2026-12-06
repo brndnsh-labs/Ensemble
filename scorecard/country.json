@@ -302,9 +302,9 @@
   },
   "chords.on-the-soloists-note": {
     "takes": 60,
-    "mean": 0.1418,
+    "mean": 0.1419,
     "p10": 0.0998,
-    "p90": 0.2039,
+    "p90": 0.1952,
     "inTarget": null
   },
   "chords.in-the-soloists-register-with-room": {
@@ -323,7 +323,7 @@
   },
   "chords.overlap": {
     "takes": 60,
-    "mean": 0.7415,
+    "mean": 0.7417,
     "p10": 0.6534,
     "p90": 0.8116,
     "inTarget": null
@@ -332,21 +332,21 @@
     "takes": 60,
     "mean": 0.0326,
     "p10": -0.0222,
-    "p90": 0.0988,
+    "p90": 0.0997,
     "inTarget": null
   },
   "chords.struck-with-the-soloist": {
     "takes": 60,
-    "mean": 0.4056,
+    "mean": 0.4045,
     "p10": 0.3186,
-    "p90": 0.4803,
+    "p90": 0.4791,
     "inTarget": null
   },
   "chords.breaths-over-the-line": {
     "takes": 60,
-    "mean": 1.0029,
+    "mean": 1.0031,
     "p10": 0.7771,
-    "p90": 1.2407,
+    "p90": 1.2394,
     "inTarget": null
   },
   "chords.top-leaps-under-the-solo": {
@@ -365,70 +365,70 @@
   },
   "solo.thirds-and-sevenths-on-changes": {
     "takes": 54,
-    "mean": 0.5693,
-    "p10": 0.4138,
+    "mean": 0.5705,
+    "p10": 0.4211,
     "p90": 0.7222,
     "inTarget": 1
   },
   "solo.beats-on-chord-tones": {
     "takes": 60,
     "mean": 0.8622,
-    "p10": 0.8012,
+    "p10": 0.8,
     "p90": 0.9279,
     "inTarget": 1
   },
   "solo.held-across-beats-on-chord-tones": {
     "takes": 58,
-    "mean": 0.8557,
+    "mean": 0.8514,
     "p10": 0.6667,
     "p90": 1,
     "inTarget": null
   },
   "solo.sounding-on-beats-on-chord-tones": {
     "takes": 60,
-    "mean": 0.8616,
-    "p10": 0.8065,
-    "p90": 0.9172,
+    "mean": 0.8614,
+    "p10": 0.8046,
+    "p90": 0.9215,
     "inTarget": null
   },
   "solo.held-across-beats-avoid-notes": {
     "takes": 58,
-    "mean": 0.0905,
+    "mean": 0.0953,
     "p10": 0,
-    "p90": 0.2105,
+    "p90": 0.2308,
     "inTarget": null
   },
   "solo.phrase-ends-on-chord-tones": {
     "takes": 59,
-    "mean": 0.9692,
+    "mean": 0.9694,
     "p10": 0.9,
     "p90": 1,
     "inTarget": 0.9831
   },
   "solo.phrases-related": {
     "takes": 60,
-    "mean": 0.6749,
+    "mean": 0.6757,
     "p10": 0.4286,
     "p90": 0.8873,
     "inTarget": null
   },
   "solo.phrase-likeness": {
     "takes": 60,
-    "mean": 0.6441,
-    "p10": 0.5171,
+    "mean": 0.6428,
+    "p10": 0.5183,
     "p90": 0.7741,
     "inTarget": null
   },
   "solo.phrase-same-as-last": {
     "takes": 60,
-    "mean": 0.1866,
+    "mean": 0.185,
     "p10": 0,
     "p90": 0.3478,
     "inTarget": null
   },
   "solo.displaced": {
     "takes": 60,
-    "mean": 0.005,
+    "mean": 0.0035,
     "p10": 0,
     "p90": 0,
     "inTarget": null
@@ -447,8 +447,15 @@
     "p90": 0,
     "inTarget": null
   },
+  "solo.triplets": {
+    "takes": 60,
+    "mean": 0.0273,
+    "p10": 0,
+    "p90": 0.0833,
+    "inTarget": null
+  },
   "solo.displaced-early": {
-    "takes": 5,
+    "takes": 4,
     "mean": 0,
     "p10": 0,
     "p90": 0,
@@ -463,15 +470,15 @@
   },
   "solo.bars-that-rhyme": {
     "takes": 60,
-    "mean": 0.81,
-    "p10": 0.625,
+    "mean": 0.8058,
+    "p10": 0.6154,
     "p90": 0.963,
     "inTarget": null
   },
   "solo.empty-bars": {
     "takes": 60,
-    "mean": 0.1341,
-    "p10": 0.0729,
+    "mean": 0.1338,
+    "p10": 0.0694,
     "p90": 0.2083,
     "inTarget": null
   },
@@ -505,14 +512,14 @@
   },
   "solo.notes-per-second-first": {
     "takes": 54,
-    "mean": 1.3282,
+    "mean": 1.331,
     "p10": 0.7313,
     "p90": 2.1354,
     "inTarget": null
   },
   "solo.notes-per-second-last": {
     "takes": 54,
-    "mean": 2.3053,
+    "mean": 2.3051,
     "p10": 1.4625,
     "p90": 3.0208,
     "inTarget": null
@@ -526,9 +533,9 @@
   },
   "solo.rises": {
     "takes": 54,
-    "mean": 4.4646,
+    "mean": 4.4491,
     "p10": 3.2671,
-    "p90": 5.6412,
+    "p90": 5.503,
     "inTarget": null
   },
   "solo.top-in-last-chorus": {
@@ -540,30 +547,30 @@
   },
   "solo.top-falls": {
     "takes": 60,
-    "mean": 0.8683,
+    "mean": 0.8681,
     "p10": 0.7802,
     "p90": 0.9817,
     "inTarget": null
   },
   "solo.high-points-deserved": {
     "takes": 60,
-    "mean": 0.8181,
-    "p10": 0.6667,
+    "mean": 0.8146,
+    "p10": 0.625,
     "p90": 1,
     "inTarget": null
   },
   "solo.range": {
     "takes": 60,
-    "mean": 17.8378,
+    "mean": 17.8267,
     "p10": 16,
     "p90": 22,
     "inTarget": null
   },
   "solo.steps": {
     "takes": 60,
-    "mean": 0.815,
+    "mean": 0.8161,
     "p10": 0.7699,
-    "p90": 0.8579,
+    "p90": 0.8608,
     "inTarget": null
   },
   "solo.wide-leaps": {
@@ -574,22 +581,22 @@
     "inTarget": 1
   },
   "solo.leaps-resolved": {
-    "takes": 29,
-    "mean": 0.4213,
+    "takes": 28,
+    "mean": 0.4107,
     "p10": 0,
     "p90": 1,
     "inTarget": null
   },
   "solo.trills": {
     "takes": 60,
-    "mean": 0.0214,
+    "mean": 0.0207,
     "p10": 0.0047,
-    "p90": 0.0424,
-    "inTarget": 0.95
+    "p90": 0.0415,
+    "inTarget": 0.9667
   },
   "solo.repeated-notes": {
     "takes": 60,
-    "mean": 0.0072,
+    "mean": 0.0073,
     "p10": 0,
     "p90": 0.0194,
     "inTarget": null
@@ -610,21 +617,21 @@
   },
   "solo.bends": {
     "takes": 60,
-    "mean": 0.0779,
+    "mean": 0.0782,
     "p10": 0.0347,
     "p90": 0.125,
     "inTarget": 0.9167
   },
   "solo.whole-step-bends": {
     "takes": 33,
-    "mean": 0.4635,
-    "p10": 0.2,
+    "mean": 0.4651,
+    "p10": 0.25,
     "p90": 0.7143,
-    "inTarget": 0.9091
+    "inTarget": 0.9394
   },
   "solo.shakes": {
     "takes": 60,
-    "mean": 0.4309,
+    "mean": 0.4306,
     "p10": 0.25,
     "p90": 0.5938,
     "inTarget": 0.95
@@ -638,91 +645,91 @@
   },
   "solo.cost": {
     "takes": 60,
-    "mean": 2.1485,
-    "p10": 1.8876,
-    "p90": 2.477,
+    "mean": 2.1555,
+    "p10": 1.892,
+    "p90": 2.5029,
     "inTarget": null
   },
   "solo.worst-phrase": {
     "takes": 60,
-    "mean": 3.4723,
+    "mean": 3.4714,
     "p10": 2.6899,
     "p90": 4.5166,
     "inTarget": null
   },
   "solo.struck-through-fills": {
     "takes": 60,
-    "mean": 0.1256,
+    "mean": 0.1252,
     "p10": 0,
     "p90": 0.4,
     "inTarget": null
   },
   "solo.notes-per-beat-through-fills": {
     "takes": 60,
-    "mean": 0.225,
+    "mean": 0.2238,
     "p10": 0,
     "p90": 0.6667,
     "inTarget": null
   },
   "solo.struck-at-unfilled-phrase-ends": {
     "takes": 60,
-    "mean": 0.1713,
+    "mean": 0.1718,
     "p10": 0,
     "p90": 0.4,
     "inTarget": null
   },
   "solo.struck-in-unfilled-bars": {
     "takes": 60,
-    "mean": 0.3324,
-    "p10": 0.2143,
+    "mean": 0.3302,
+    "p10": 0.2083,
     "p90": 0.4634,
     "inTarget": null
   },
   "solo.bar-rhythm-as-phrase-before": {
     "takes": 60,
-    "mean": 0.3645,
-    "p10": 0.2353,
+    "mean": 0.3597,
+    "p10": 0.2321,
     "p90": 0.5,
     "inTarget": null
   },
   "solo.bar-rhythm-near-phrase-before": {
     "takes": 60,
-    "mean": 0.1701,
-    "p10": 0.0976,
-    "p90": 0.2432,
+    "mean": 0.165,
+    "p10": 0.0833,
+    "p90": 0.25,
     "inTarget": null
   },
   "solo.bar-rhythm-changed-once": {
     "takes": 60,
-    "mean": 0.1781,
-    "p10": 0.1026,
+    "mean": 0.176,
+    "p10": 0.1081,
     "p90": 0.2703,
     "inTarget": null
   },
   "solo.bar-rhythms-per-bar": {
     "takes": 60,
-    "mean": 0.3518,
-    "p10": 0.2111,
-    "p90": 0.5,
+    "mean": 0.3569,
+    "p10": 0.2,
+    "p90": 0.5022,
     "inTarget": null
   },
   "solo.top-five-bar-rhythms": {
     "takes": 60,
-    "mean": 0.6773,
-    "p10": 0.5652,
+    "mean": 0.675,
+    "p10": 0.5682,
     "p90": 0.834,
     "inTarget": null
   },
   "solo.pushed": {
     "takes": 60,
-    "mean": 0.0438,
+    "mean": 0.0444,
     "p10": 0.0144,
-    "p90": 0.0855,
+    "p90": 0.0865,
     "inTarget": null
   },
   "solo.phrases-begun-on-one": {
     "takes": 60,
-    "mean": 0.6211,
+    "mean": 0.621,
     "p10": 0.3846,
     "p90": 0.875,
     "inTarget": null

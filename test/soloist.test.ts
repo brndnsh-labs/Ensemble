@@ -39,6 +39,7 @@ import {
   tierOf,
   timedNotes,
   toMidi,
+  tripletPhrases,
 } from "@ensemble/engine";
 import { barAt, chordsUnder, harmonyOf, POCKET, strikesOf } from "./reading.ts";
 import {
@@ -1998,6 +1999,143 @@ test("a figure in threes is late, rare and lands: the line's running notes in gr
     if (floor !== undefined && seen < enough(floor)) {
       fail("some", `${style.id}: ${seen}`);
     }
+  }
+  const said = [...failures].map(
+    ([clause, wheres]) => `${clause}: ${wheres.length}, e.g. ${wheres.slice(0, 2).join("; ")}`,
+  );
+  assert.equal(said.length, 0, said.join("\n"));
+});
+
+/**
+ * The triplets on one pulse a style must show over its solo takes on the full run, at the least
+ * (scaled to the seeds in play): about half of what each shows there (jazz 89, country 70); a
+ * push shows 42 and 22 against floors of 15 and 11.
+ */
+const TRIPLETS: Readonly<Record<string, number>> = {
+  jazz: 45,
+  country: 33,
+};
+
+test("a triplet on one pulse is even as heard and stays in the line: in a style that plays one, a pulse of a bar of quarter pulses that is not the bar's last, three notes a third of the pulse apart as the band hears them (its swing and the player's own timing taken in, never bent into a swung pair), the first on the pulse and a tone of the chord, the next pulse struck a third after the last, no chord arriving inside it; a turn (the note, the step above, the note, then down a step into the next pulse's note) or a run of three steps one way into it, a step no wider than the style's; in the phrase's register; one a phrase at most, never in a phrase with a run in double time or a figure in threes, nor in an idea moved a beat or changed, and offered beside the phrase it was made from; no solo note anywhere off the sixteenth grid but a run's or a triplet's; none in a style without it, and some in each style with it", () => {
+  const failures = new Map<string, string[]>();
+  const fail = (clause: string, where: string) =>
+    failures.set(clause, [...(failures.get(clause) ?? []), where]);
+  for (const style of STYLES) {
+    const plays = (style.solo.triplet?.chance ?? 0) > 0;
+    const { step } = style.solo.line;
+    let seen = 0;
+    for (const { chart, options, take } of soloTakes().filter((jam) => jam.style === style)) {
+      const said = `${style.id}, ${chart.file} ${JSON.stringify(options)}`;
+      const found = tripletPhrases(take, style);
+      const runs = burstPhrases(take, style);
+      const solo = notesOf(take, "solo");
+      // Nothing off the sixteenth grid but a run's notes and a triplet's: a triplet no reader
+      // hears as one, or one in a style that plays none, is a note off the grid.
+      const allowed = new Set([
+        ...runs.flatMap(({ burst }) => [...burst.notes, burst.landing].map((note) => note.tick)),
+        ...found.flatMap(({ triplet }) => triplet.notes.map((note) => note.tick)),
+      ]);
+      for (const note of solo) {
+        const bar = barAt(take.plan.bars, note.tick)!;
+        if ((note.tick - bar.start) % (PPQ / 4) !== 0 && !allowed.has(note.tick)) {
+          fail("a note off the grid that is no run's or triplet's", `${said}, bar ${bar.index}`);
+        }
+      }
+      if (found.length === 0) continue;
+      if (!plays) fail("in a style without one", said);
+      seen += found.length;
+      const harmony = harmonyOf(take);
+      const toneAt = (tick: number, pitch: number) => {
+        const chord = harmony.findLast((arrival) => arrival.tick <= tick)?.chord;
+        if (!chord) return false;
+        const root = pitchClass(chord.root);
+        return chordTones(chord.quality).some((tone) => (root + tone.interval) % 12 === pitch % 12);
+      };
+      const byTick = new Map(solo.map((note) => [note.tick, note]));
+      const perPhrase = new Map<object, number>();
+      const doubled = new Set(runs.map((one) => one.phrase));
+      const grouped = new Set(threesPhrases(take, style).map((one) => one.phrase));
+      for (const { phrase, triplet } of found) {
+        const [a, b, c] = triplet.notes;
+        const { bar } = a;
+        const at = a.tick - bar.start;
+        const where = `${said}, bar ${bar.index} pulse ${at / PPQ + 1}`;
+        perPhrase.set(phrase, (perPhrase.get(phrase) ?? 0) + 1);
+        if (doubled.has(phrase)) fail("in a phrase with a run in double time", where);
+        if (grouped.has(phrase)) fail("in a phrase with a figure in threes", where);
+        // Even as heard: each a third of the pulse after the last, the band's swing and the
+        // player's placement taken in (a 24th of a beat either way).
+        const heard = [a, b, c, triplet.next].map((note) => {
+          const event = byTick.get(note.tick)!;
+          return event.tick + event.offset;
+        });
+        const gaps = heard.slice(1).map((tick, j) => tick - heard[j]!);
+        if (gaps.some((gap) => Math.abs(gap - PPQ / 3) > PPQ / 24)) {
+          fail("not even as heard", `${where}: ${gaps.join(" ")}`);
+        }
+        if (!onPulse(bar.meter, at) || pulseTicks(bar.meter).some((pulse) => pulse !== PPQ)) {
+          fail("not on a quarter pulse", where);
+        }
+        if (at + PPQ >= bar.ticks || triplet.next.tick !== a.tick + PPQ) {
+          fail("the next pulse of the bar not struck", where);
+        }
+        const arrives = harmony.some(
+          (one) =>
+            one.tick > a.tick && one.tick < a.tick + PPQ && (one.changed || one.chord === null),
+        );
+        if (arrives) fail("a chord arriving inside it", where);
+        if (!toneAt(a.tick, a.pitch)) fail("its first note not a tone of the chord", where);
+        // A turn, or a run of three steps one way, into the next pulse's note by step.
+        const pitches = [a, b, c, triplet.next].map((note) => note.pitch);
+        const moves = pitches.slice(1).map((pitch, j) => pitch - pitches[j]!);
+        const byStep = (move: number) => move !== 0 && Math.abs(move) <= step;
+        const turn =
+          a.pitch === c.pitch &&
+          moves[0]! > 0 &&
+          byStep(moves[0]!) &&
+          moves[2]! < 0 &&
+          byStep(moves[2]!);
+        const run =
+          moves.every(byStep) && moves.every((move) => Math.sign(move) === Math.sign(moves[0]!));
+        if (!turn && !run)
+          fail("neither a turn nor a run by steps", `${where}: ${pitches.join(" ")}`);
+        if (
+          [a, b, c].some((note) => note.pitch < phrase.slot.low || note.pitch > phrase.slot.high)
+        ) {
+          fail("out of the phrase's register", `${where}: ${pitches.join(" ")}`);
+        }
+      }
+      for (const [, count] of perPhrase) if (count > 1) fail("more than one a phrase", said);
+      // What the soloist chose there, played again.
+      const played = options.soloInstrument
+        ? { ...style, solo: { ...style.solo, instrument: options.soloInstrument } }
+        : style;
+      const choices = choicesOf(take, played, options.seed ?? 0);
+      if (!choices) {
+        fail("the soloist played again is not the take", said);
+        continue;
+      }
+      for (const { phrase, triplet } of found) {
+        const where = `${said}, bar index ${phrase.slot.bars[0]!.index}`;
+        const choice = choices.find((one) => one.slot.bars[0] === phrase.slot.bars[0]);
+        const written = choice?.chosen.triplet;
+        if (!choice || !written || written.at !== triplet.notes[0].tick) {
+          fail("read as a triplet where none was played", where);
+          continue;
+        }
+        const shape = triplet.notes[0].pitch === triplet.notes[2].pitch ? "turn" : "run";
+        if (written.shape !== shape) fail("read as another shape than written", where);
+        if (changeOf(choice.chosen.kind) || choice.chosen.moved) {
+          fail("in an idea changed or moved a beat", where);
+        }
+        const plain = choice.chosen.kind.replace(/, a triplet (turn|run)$/, "");
+        if (!choice.candidates.some(({ candidate }) => candidate.kind === plain)) {
+          fail("the phrase it was made from not offered", where);
+        }
+      }
+    }
+    const floor = TRIPLETS[style.id];
+    if (floor !== undefined && seen < enough(floor)) fail("some", `${style.id}: ${seen}`);
   }
   const said = [...failures].map(
     ([clause, wheres]) => `${clause}: ${wheres.length}, e.g. ${wheres.slice(0, 2).join("; ")}`,

@@ -324,6 +324,16 @@ export function validateSoloStyle(solo: SoloStyle): string[] {
       "threes: an accent is none to 24 velocity louder.",
     );
   }
+  const { triplet } = solo;
+  if (triplet) {
+    chance(triplet.chance, "triplet");
+    say(
+      triplet.turn >= 0 &&
+        triplet.run >= 0 &&
+        (triplet.chance <= 0 || triplet.turn > 0 || triplet.run > 0),
+      "triplet: a turn and a run each weigh none or more, and one some where the chance is not none.",
+    );
+  }
   chance(solo.habits.bend.third, "habits, bend into a third");
   chance(solo.habits.bend.rootOrFifth, "habits, bend into a root or fifth");
   chance(solo.habits.bend.elsewhere, "habits, bend elsewhere");

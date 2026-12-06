@@ -19,7 +19,12 @@ export * from "./chart/types.ts";
 export * from "./critic/choose.ts";
 export { MEASURES, METER_MEASURES } from "./critic/measures/index.ts";
 export type { BurstPhrase, DisplacedPhrase, ThreesPhrase } from "./critic/measures/solo.ts";
-export { burstPhrases, displacedPhrases, threesPhrases } from "./critic/measures/solo.ts";
+export {
+  burstPhrases,
+  displacedPhrases,
+  threesPhrases,
+  tripletPhrases,
+} from "./critic/measures/solo.ts";
 export * from "./critic/read.ts";
 export * from "./critic/scorecard.ts";
 export type * from "./critic/types.ts";
