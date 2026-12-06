@@ -74,6 +74,7 @@ import {
   STYLES,
   soloistTakes,
   TWO_SOLOS,
+  takeOf,
   takes,
 } from "./takes.ts";
 
@@ -1820,7 +1821,21 @@ test("a dominant with a written b9 or #9 over its natural fifth, on its way down
   let chords = 0;
   let judged = 0;
   const wrong: string[] = [];
-  for (const { chart, options, take } of takes()) {
+  // The library's takes meet these chords in another style's chart, and only now and then
+  // with the soloist (#2449): a take each where a style's soloist once broke the rule, a
+  // key's note over such a chord struck on a pulse and held, or left by a whole step.
+  const pinned: readonly [string, string, number, number][] = [
+    ["blues", "neosoul-ballad-twelve-db.chart", 6, 60],
+    ["funk", "standard-stella-by-starlight.chart", 15, 105],
+    ["reggae", "jazz-ballad-twelve-ab.chart", 2, 76],
+  ];
+  const once = pinned.flatMap(([id, file, seed, tempo]) => {
+    const style = STYLES.find((one) => one.id === id);
+    const chart = LIBRARY.find((one) => one.file === file)!;
+    const options = { mode: "jam", passes: 4, solo: true, seed, tempo } as const;
+    return style ? [takeOf({ style, chart, options })] : [];
+  });
+  for (const { chart, options, take } of [...takes(), ...once]) {
     const harmony = harmonyOf(take);
     const bars = take.plan.bars;
     const toMinor = harmony.filter((arrival) => {

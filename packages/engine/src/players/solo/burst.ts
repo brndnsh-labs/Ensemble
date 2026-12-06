@@ -27,8 +27,9 @@ export interface BurstAsk {
 /** The notes a run may be made of on a spot: a chord tone on a pulse or where a chord arrives. */
 function allowed(spot: Spot, pitch: number): boolean {
   const { pool } = spot;
-  // The bebop scale's note from outside the chord's scale leads to the note a half step on,
-  // which a run that skips to a chord tone does not always play: it is left out.
+  // A note that only leads (the bebop scale's passing tone, a key's note an altered dominant
+  // has no place for) goes to the note a half step on, which a run that skips to a chord tone
+  // does not always play: it is left out.
   if (pool.leading.has(((pitch % 12) + 12) % 12)) return false;
   const lands = spot.lands || onPulse(spot.bar.meter, spot.tick - spot.bar.start);
   return !lands || isChordTone(pool, pitch);
