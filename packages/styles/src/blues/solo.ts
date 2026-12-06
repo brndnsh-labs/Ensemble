@@ -496,7 +496,8 @@ export const bluesSolo: SoloStyle = {
     // practice none goes early, since a blues call opens on the one and early would cross
     // the barline into a pickup's ground. As the line ties over the barline (`tie`, above), a
     // moved call may hold a note over it: one that, a beat late, sounds past the barline
-    // (SO-38, ST-blues-42) and is a tone of the chord it is held into. About one phrase in two hundred is moved.
+    // (SO-38, ST-blues-42) and is a tone of the chord it is held into. About one phrase in two
+    // hundred is moved.
     displace: { chance: 0.35, early: 0.3, holds: true },
     // The call said again with one thing changed (#2419): every restatement is drawn to be
     // offered so, beside the call as it was, and the critic judges both. Mostly a held
