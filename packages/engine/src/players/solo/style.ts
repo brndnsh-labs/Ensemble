@@ -460,6 +460,25 @@ export interface SoloStyle {
     readonly accent: number;
   };
 
+  /**
+   * A triplet on one pulse: one pulse of a line bar that is two eighths becomes three notes,
+   * even as heard (thirds of the pulse, written where the band's swing puts them there), the
+   * first on the pulse. A `turn` (the note, the step above, the note, then down a step into the
+   * next pulse's note) or a `run` (three steps one way into the next pulse's note, the first a
+   * chord tone): a step is a rung of the style's notes no wider than `line.step`. Only in a bar
+   * of quarter pulses, on a pulse that is not the bar's last, the next pulse struck, among eighths,
+   * no chord arriving inside it; once a phrase at most, never in a phrase moved a beat, changed,
+   * doubled or in threes. Offered beside the phrase it is made from, for the critic to judge.
+   * Left out, never.
+   */
+  readonly triplet?: {
+    /** The chance a phrase is offered one. */
+    readonly chance: number;
+    /** How the shapes are weighed against each other: the first tried is drawn by these. */
+    readonly turn: number;
+    readonly run: number;
+  };
+
   readonly habits: {
     /** A line bar plays the bar before it again: a riff, a sequence (SO-18). */
     readonly riff: number;

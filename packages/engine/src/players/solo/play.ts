@@ -231,6 +231,7 @@ export function soloPart(
           })),
       },
       !grouped && threesAt(world, s, heldRng(rng, "threes", "phrase", first)),
+      tripletAt(world, heldRng(rng, "triplet", "phrase", first)),
     );
     // The pass before's pickup into this phrase is played as it was made, whichever is chosen.
     const leading = lead ? writeLead(lead, first) : [];
@@ -320,6 +321,7 @@ export function soloPart(
         ...(phrase.inPlace && { moved: true }),
         ...(plain && { heardAs: heardOf(realise(world, plain, accent, from)) }),
         ...(phrase.threes && { threes: phrase.threes }),
+        ...(phrase.triplet && { triplet: phrase.triplet }),
         world,
       };
     });
@@ -450,6 +452,17 @@ function threesAt(world: World, s: number, draw: Rng): boolean {
   const { threes } = world.solo;
   if (!threes || threes.chance <= 0 || !mayGroup(world.solo, world.slots[s]!)) return false;
   return draw.chance(threes.chance);
+}
+
+/**
+ * Whether the phrase in a slot is offered a triplet on one pulse: where the style plays one, as
+ * often as it says, drawn by the phrase's place. A style that plays none draws nothing. Whether
+ * one will go is the phrase's own (`tripletOf`).
+ */
+function tripletAt(world: World, draw: Rng): boolean {
+  const { triplet } = world.solo;
+  if (!triplet || triplet.chance <= 0) return false;
+  return draw.chance(triplet.chance);
 }
 
 /** What a phrase of the solo played: its notes struck in its own bars, its beats, its empty bars. */

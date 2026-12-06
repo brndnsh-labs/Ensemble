@@ -16,7 +16,14 @@ import { meterName, onPulse } from "../../perform/meter.ts";
 import type { NoteEvent } from "../../perform/notes.ts";
 import type { PlanBar } from "../../plan/types.ts";
 import { pulses, timeOf } from "../../players/drums/groove.ts";
-import type { Burst, Heard, SoloCandidate, Sounding, Threes } from "../../players/solo/critique.ts";
+import type {
+  Burst,
+  Heard,
+  SoloCandidate,
+  Sounding,
+  Threes,
+  Triplet,
+} from "../../players/solo/critique.ts";
 import {
   bassStruck,
   body,
@@ -31,6 +38,7 @@ import {
   rhythmsAgain,
   SOLO_FEATURES,
   threesIn,
+  tripletsIn,
 } from "../../players/solo/critique.ts";
 import type { World } from "../../players/solo/slots.ts";
 import { worldOf } from "../../players/solo/slots.ts";
@@ -304,6 +312,35 @@ function figures(reading: Reading): ThreesPhrase[] {
 export function threesPhrases(take: Take, style: StylePack): ThreesPhrase[] {
   const reading = read(take, style);
   return reading ? figures(reading) : [];
+}
+
+/** A triplet on one pulse in a phrase of a solo. */
+export interface TripletPhrase {
+  readonly phrase: Heard;
+  readonly triplet: Triplet;
+  /** Every phrase of its solo, in order. */
+  readonly solo: readonly Heard[];
+}
+const tripled = new WeakMap<Reading, TripletPhrase[]>();
+function triplets(reading: Reading): TripletPhrase[] {
+  const known = tripled.get(reading);
+  if (known) return known;
+  const found = reading.solos.flatMap((solo) =>
+    solo.flatMap((phrase) =>
+      tripletsIn(reading.world, phrase.notes).map((triplet) => ({ phrase, triplet, solo })),
+    ),
+  );
+  tripled.set(reading, found);
+  return found;
+}
+
+/**
+ * The triplets on one pulse in a take's solos, read from the notes (`tripletsIn`), each with its
+ * phrase: what `solo.triplets` counts, for a property or a page that wants to find them.
+ */
+export function tripletPhrases(take: Take, style: StylePack): TripletPhrase[] {
+  const reading = read(take, style);
+  return reading ? triplets(reading) : [];
 }
 
 const seconds = (reading: Reading, ticks: number) => ticks / reading.world.ticksPerSecond;
@@ -733,6 +770,16 @@ export const soloMeasures: readonly Measure[] = [
       const solos = reading.solos.filter((solo) => solo.some((phrase) => phrase.notes.length > 0));
       const grouped = new Set(figures(reading).map((one) => one.solo));
       return share(solos.filter((solo) => grouped.has(solo)).length, solos.length);
+    },
+  ),
+  measure(
+    "triplets",
+    "share",
+    "Now and then one pulse of the line's two eighths is three notes, even as heard: a turn, or a run of three steps into the next pulse's note. The share of a solo's phrases (with any note) that have one. Reported, not judged.",
+    (reading) => {
+      const phrases = reading.phrases.filter((phrase) => phrase.notes.length > 0);
+      const tripletted = new Set(triplets(reading).map((one) => one.phrase));
+      return share(tripletted.size, phrases.length);
     },
   ),
   measure(

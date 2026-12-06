@@ -17,6 +17,7 @@ import { mod12 } from "../../theory/pitch.ts";
 import { isChordTone, ranked } from "./harmony.ts";
 import type { Slot, World } from "./slots.ts";
 import type { SoloStyle } from "./style.ts";
+import { tripletBar } from "./triplet.ts";
 
 /** A note of the solo as it sounds: where it is struck on the grid and when it stops. */
 export interface Sounding {
@@ -69,6 +70,8 @@ export interface SoloCandidate extends Heard {
   readonly heardAs?: Heard;
   /** Where its figure in threes starts and the tick it lands on, for a report: no feature reads it. */
   readonly threes?: { readonly from: number; readonly lands: number };
+  /** Where its triplet on one pulse is struck and its shape, for a report: no feature reads it. */
+  readonly triplet?: { readonly at: number; readonly shape: "turn" | "run" };
   readonly world: World;
 }
 
@@ -159,17 +162,62 @@ export function burstsIn(world: World, notes: readonly Sounding[]): Burst[] {
   return bursts;
 }
 
+/** A triplet on one pulse in a solo: its three notes, and the next pulse's note. */
+export interface Triplet {
+  /** Its three notes, the first on the pulse. */
+  readonly notes: readonly [Sounding, Sounding, Sounding];
+  /** The note struck on the next pulse. */
+  readonly next: Sounding;
+}
+
+/** How far from a third of the pulse, as heard, a triplet's note may be read: a 48th of a beat. */
+const EVEN = PPQ / 48;
+
 /**
- * A phrase's notes as the line runs (`Heard.run`), where it has a burst in double time:
- * each other note of the run, struck where the line's own grid is heard nearest it, and the
- * note it lands on, and the bars the run goes through. Undefined where it has none.
+ * The triplets on one pulse in a solo's notes (`SoloStyle.triplet`; a style that plays none
+ * reads none, since a hard shuffle's "e" is a triplet's note already): in a bar of quarter
+ * pulses, three notes in one pulse that is not the bar's last, the first on it, each a third of
+ * the pulse after the one before as heard (within a 48th of a beat), and a note struck on the
+ * next pulse a third after the last.
+ */
+export function tripletsIn(world: World, notes: readonly Sounding[]): Triplet[] {
+  if ((world.solo.triplet?.chance ?? 0) <= 0) return [];
+  const found: Triplet[] = [];
+  for (let i = 0; i + 3 < notes.length; i++) {
+    const [a, b, c, d] = [notes[i]!, notes[i + 1]!, notes[i + 2]!, notes[i + 3]!];
+    const { bar } = a;
+    if (!tripletBar(bar.meter) || b.bar !== bar || c.bar !== bar || d.bar !== bar) continue;
+    const at = a.tick - bar.start;
+    if (!onPulse(bar.meter, at) || d.tick !== a.tick + PPQ) continue;
+    const heard = [a, b, c, d].map((note) => heardIn(bar, note.tick, world.feel));
+    const even = heard.slice(1).every((h, j) => Math.abs(h - heard[j]! - PPQ / 3) <= EVEN);
+    if (!even) continue;
+    found.push({ notes: [a, b, c], next: d });
+    i += 2;
+  }
+  return found;
+}
+
+/**
+ * A phrase's notes as the line runs (`Heard.run`), where it has a burst in double time or a
+ * triplet on one pulse: each other note of a run, struck where the line's own grid is heard
+ * nearest it, and the note it lands on, and the bars the run goes through; a triplet as the
+ * pulse's two eighths, its first note and its last, struck on the "and". Undefined where it has
+ * neither.
  */
 export function runOf(world: World, notes: readonly Sounding[]): Run | undefined {
   const bursts = burstsIn(world, notes);
-  if (bursts.length === 0) return undefined;
+  const triplets = tripletsIn(world, notes);
+  if (bursts.length === 0 && triplets.length === 0) return undefined;
   const skipped = new Set<Sounding>();
   const placed = new Map<Sounding, Sounding>();
   const bars = new Set<number>();
+  for (const {
+    notes: [first, middle, last],
+  } of triplets) {
+    skipped.add(middle);
+    placed.set(last, { ...last, tick: first.tick + PPQ / 2 });
+  }
   for (const burst of bursts) {
     burst.notes.forEach((note, i) => {
       bars.add(note.bar.index);
@@ -597,7 +645,8 @@ const held = (note: Sounding) => note.ends - note.tick >= PPQ * 0.75;
 /** The bars of a phrase that carry a line (three notes or more), each as the gaps between its attacks. */
 export function lineBars(heard: Heard): string[] {
   const bars = new Map<number, number[]>();
-  for (const note of body(heard)) {
+  // A triplet on one pulse is read as the pulse's two eighths.
+  for (const note of body(asRun(heard))) {
     // A bar a run in double time goes through is the phrase's flurry, not a bar of its line.
     if (heard.run?.bars.has(note.bar.index)) continue;
     bars.set(note.bar.index, [...(bars.get(note.bar.index) ?? []), note.tick]);
@@ -753,7 +802,7 @@ export const SOLO_FEATURES: readonly Feature<SoloCandidate>[] = [
       if (!before || before.slot.bars.length !== bars.length) return 0;
       const onsets = (heard: Heard): Map<number, string> => {
         const struck = new Map<number, number[]>();
-        for (const note of body(heard)) {
+        for (const note of body(asRun(heard))) {
           struck.set(note.bar.index, [
             ...(struck.get(note.bar.index) ?? []),
             note.tick - note.bar.start,
