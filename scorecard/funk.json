@@ -531,6 +531,13 @@
     "p90": 0,
     "inTarget": null
   },
+  "solo.phrases-begun-on-the-grid": {
+    "takes": 64,
+    "mean": 1,
+    "p10": 1,
+    "p90": 1,
+    "inTarget": null
+  },
   "solo.displaced-early": {
     "takes": 5,
     "mean": 0.2,

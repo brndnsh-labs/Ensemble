@@ -6,7 +6,7 @@ import { barSteps, pulseTicks } from "../../perform/meter.ts";
 import { readMeter } from "../../style/meters.ts";
 import { SOLO_INSTRUMENTS } from "./instruments.ts";
 import type { Cell, Role, SoloStyle, SoloTime, Way } from "./style.ts";
-import { CONTOURS, MOST_BUSY, ROLES } from "./style.ts";
+import { CONTOURS, MOST_BUSY, PHRASINGS, ROLES } from "./style.ts";
 
 const STEPS = 16;
 
@@ -332,6 +332,13 @@ export function validateSoloStyle(solo: SoloStyle): string[] {
         triplet.run >= 0 &&
         (triplet.chance <= 0 || triplet.turn > 0 || triplet.run > 0),
       "triplet: a turn and a run each weigh none or more, and one some where the chance is not none.",
+    );
+  }
+  const { phrasing } = solo;
+  if (phrasing) {
+    say(
+      phrasing.length > 0 && phrasing.every((one) => one in PHRASINGS),
+      `phrasing: one or more of ${Object.keys(PHRASINGS).join(", ")}.`,
     );
   }
   chance(solo.habits.bend.third, "habits, bend into a third");

@@ -783,6 +783,20 @@ export const soloMeasures: readonly Measure[] = [
     },
   ),
   measure(
+    "phrases-begun-on-the-grid",
+    "share",
+    "Of the phrases heard, the share begun in the first bar of the form's phrase, its four-bar group (a pickup counts in the bar it leads into): the rest start off the grid, a phrase begun a bar or more into the form's (SO-66). Reported, not judged.",
+    (reading) => {
+      const heard = reading.phrases.filter((phrase) => phrase.notes.length > 0);
+      const begun = heard.filter((phrase) => {
+        const opens = phrase.slot.bars[0]!;
+        const first = phrase.notes[0]!;
+        return (first.tick < opens.start ? opens : first.bar).phrase.bar === 0;
+      });
+      return share(begun.length, heard.length);
+    },
+  ),
+  measure(
     "displaced-early",
     "share",
     "Of the ideas said again a beat away (solo.displaced), the share said a beat early: an idea that opens on the one cannot go early without crossing the barline, which is a pickup's ground, so most go late.",

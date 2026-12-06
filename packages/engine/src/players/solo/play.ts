@@ -31,7 +31,7 @@ import { placeOf, spotsOf } from "./line.ts";
 import type { Memory, PassPickup, Phrase } from "./phrases.ts";
 import { opensPass, passPickup, phrasesFor } from "./phrases.ts";
 import type { Slot, World } from "./slots.ts";
-import { displaceOf, doubleChanceOf, fourPulses, levelIndex, worldOf } from "./slots.ts";
+import { displaceOf, doubleChanceOf, fourPulses, heldBy, levelIndex, worldOf } from "./slots.ts";
 import type { Form, Role } from "./style.ts";
 import { mayGroup } from "./threes.ts";
 
@@ -172,6 +172,8 @@ export function soloPart(
   };
   world.slots.forEach((slot, s) => {
     const first = slot.bars[0]!;
+    // Its draws are its form's phrase's, wherever the style's phrasing moved its first bar.
+    const place = heldBy(slot);
     if (slot.solo !== solo) {
       solo = slot.solo;
       // A new solo remembers nothing of the last but where its last note stopped: a pickup
@@ -215,11 +217,11 @@ export function soloPart(
       slot,
       role,
       memory,
-      heldRng(rng, "phrase", "phrase", first),
+      heldRng(rng, "phrase", "phrase", place),
       lead?.first ?? null,
       doubled || !earned(lastPhrase, firstChorus)
         ? null
-        : doubleTimeAt(world, s, heldRng(rng, "double time", "phrase", first)),
+        : doubleTimeAt(world, s, heldRng(rng, "double time", "phrase", place)),
       {
         drawn: () => {
           drawn = true;
@@ -230,8 +232,8 @@ export function soloPart(
             value: note.lasts ?? note.value,
           })),
       },
-      !grouped && threesAt(world, s, heldRng(rng, "threes", "phrase", first)),
-      tripletAt(world, heldRng(rng, "triplet", "phrase", first)),
+      !grouped && threesAt(world, s, heldRng(rng, "threes", "phrase", place)),
+      tripletAt(world, heldRng(rng, "triplet", "phrase", place)),
     );
     // The pass before's pickup into this phrase is played as it was made, whichever is chosen.
     const leading = lead ? writeLead(lead, first) : [];
@@ -275,7 +277,13 @@ export function soloPart(
     // (#2427). Where none of the slot's can, each that is led into is offered without its
     // pickup, where that breathes: short of air, the horn starts on the line (#2437). Where
     // none does either, they are offered as before: they all run out of air.
-    const breathes = keeps.map((kept, i) => kept && !airs[i]!.blown);
+    // An idea with a figure changed breathes only where the idea as it was does: it is offered
+    // beside that idea, never in its place.
+    const breathes = keeps.map((kept, i) => {
+      const { unchanged } = offered[i]!;
+      if (!kept || airs[i]!.blown) return false;
+      return !unchanged || !realiseAir(world, unchanged, accent, from).blown;
+    });
     const bare = breathes.includes(true)
       ? []
       : offered.flatMap((phrase, i) => {

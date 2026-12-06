@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type {
   NoteEvent,
+  Plan,
   PlanBar,
   Seat,
   SoloChoice,
@@ -66,8 +67,110 @@ import {
 
 // ── the soloist ─────────────────────────────────────────────────────────────
 
-test("the soloist is off unless asked for; asked for, it rests through the intro and a written ending, lays out and returns, and never solos more than three choruses in a row; and on a chart with a section labelled Solo, asked for, the soloist has the lead in exactly those sections, every time round from the first pass, and in no other bar; each time round is the next chorus of an arc of at most three, which knows its length", () => {
+/** A section of eight bars and a twelve-bar blues: the blues is a chorus's second eight-bar span. */
+const EIGHT_AND_A_BLUES = parse(
+  "title: Eight and a Blues\nkey: F\n\n[A]\n| F | Bb | F | C7 |\n| F | Bb | C7 | F |\n\n[B]\n| F7 | % | % | % |\n| Bb7 | % | F7 | % |\n| C7 | Bb7 | F7 | C7 |\n",
+).chart;
+
+/** Where a take's solo phrases start, as the soloist reads them from the plan: their first bars. */
+const phraseStarts = (roadmap: Plan, style: Jam["style"]): number[] =>
+  [...soloRoles(roadmap, style, 1).keys()].sort((a, b) => a - b);
+
+/**
+ * Checks that a plan's solo phrases tile the bars the soloist leads and are the form's phrases
+ * but where the style's phrasing regroups an eight-bar span: two whole four-bar phrases of one
+ * section, the first an odd one of the section, in a section of a multiple of eight bars, the
+ * soloist's throughout; taken in turn by the spans counted on from the solo's second chorus,
+ * its first keeping the form's fours, and in its last chorus the climb and the wind-down too.
+ * Returns the phrases regrouped.
+ */
+function phrasedAsAsked(roadmap: Plan, style: Jam["style"], where: string): number {
+  const phrasing = style.solo.phrasing ?? [];
+  const leads = (bar: PlanBar | undefined) => bar?.kind === "music" && bar.solo !== null;
+  const asked = new Set<number>();
+  /** Where a span regrouped moves its second phrase's first bar to. */
+  const moves = new Map<number, number>();
+  let chorus: PlanBar | undefined;
+  /** Each solo counted from 1, and the chorus each phrase the form starts belongs to. */
+  let solo = 0;
+  const choruses = new Map<number, number>();
+  const candidates: { bar: PlanBar; chorus: number; solo: number }[] = [];
+  let regrouped = 0;
+  roadmap.bars.forEach((bar, i) => {
+    if (!leads(bar)) return;
+    const before = roadmap.bars[i - 1];
+    const fresh =
+      !leads(before) ||
+      before!.section.occurrence !== bar.section.occurrence ||
+      before!.solo!.chorus !== bar.solo!.chorus ||
+      before!.pass !== bar.pass;
+    if (!leads(before) || before!.solo!.chorus !== bar.solo!.chorus) {
+      chorus = bar;
+      if (bar.solo!.chorus === 0) solo++;
+    }
+    if (fresh || bar.phrase.bar === 0) {
+      asked.add(bar.index);
+      choruses.set(bar.index, chorus!.index);
+    }
+    // An eight-bar span the style may regroup starts here.
+    const eight = roadmap.bars.slice(i, i + 8);
+    const spans =
+      phrasing.length > 0 &&
+      bar.phrase.bar === 0 &&
+      bar.phrase.index % 2 === 0 &&
+      bar.section.bars % 8 === 0 &&
+      eight.length === 8 &&
+      eight.every(
+        (one, k) =>
+          leads(one) &&
+          one.solo!.chorus === chorus!.solo!.chorus &&
+          one.section.occurrence === bar.section.occurrence &&
+          one.phrase.length === 4 &&
+          one.phrase.bar === k % 4,
+      );
+    // The solo's first chorus keeps the form's fours.
+    if (spans && bar.solo!.chorus > 0) candidates.push({ bar, chorus: chorus!.index, solo });
+  });
+  // The spans are counted on through a solo from its second chorus.
+  let span = 0;
+  let counting = 0;
+  // In the solo's last chorus its climb and its wind-down keep the form's phrases (SO-05): the
+  // phrase `fromEnd` from the chorus's end, and its last.
+  const { fromEnd } = style.solo.arc.peak;
+  for (const { bar, chorus: key, solo: one } of candidates) {
+    if (one !== counting) [counting, span] = [one, 0];
+    const own = [...asked].filter((start) => choruses.get(start) === key).sort((a, b) => a - b);
+    const [index, count] = [own.indexOf(bar.index), own.length];
+    const climbs = (k: number) => k === Math.max(0, count - 1 - fromEnd) || k === count - 1;
+    if (bar.solo!.chorus === bar.solo!.of - 1 && (climbs(index) || climbs(index + 1))) continue;
+    const first = Number(phrasing[span++ % phrasing.length]!.split("+")[0]);
+    if (first !== 4) {
+      moves.set(bar.index + 4, bar.index + first);
+      regrouped += 2;
+    }
+  }
+  for (const [from, to] of moves) {
+    asked.delete(from);
+    asked.add(to);
+  }
+  const starts = phraseStarts(roadmap, style);
+  for (const start of starts) {
+    assert.ok(
+      leads(roadmap.bars[start]),
+      `${where}: a phrase in bar ${start}, which it does not lead`,
+    );
+  }
+  assert.deepEqual(
+    starts,
+    [...asked].sort((a, b) => a - b),
+    `${where}: the phrases are not the form's, regrouped as ${style.id}'s phrasing says (a phrase across a section, a chorus or a pass, or one regrouped where it is not asked)`,
+  );
+  return regrouped;
+}
+
+test("the soloist is off unless asked for; asked for, it rests through the intro and a written ending, lays out and returns, and never solos more than three choruses in a row; its phrases tile the bars it leads, none across a section, a chorus or a pass, each the form's own but where the style phrases off the four-bar grid (two four-bar phrases of a section regrouped 3+5 or 5+3, as its phrasing says in turn over the eight-bar spans counted on from the solo's second chorus, its first on the grid, and in its last the span of the climb and the wind-down left as the form has it), and made longer an open jam phrases what it played as it did; and on a chart with a section labelled Solo, asked for, the soloist has the lead in exactly those sections, every time round from the first pass, and in no other bar; each time round is the next chorus of an arc of at most three, which knows its length", () => {
   for (const style of STYLES) {
+    let regrouped = 0;
     for (const chart of ownCharts(style)) {
       const written = parse(chart.text).chart;
       for (const passes of [1, 2, 3, 4, 6, 9]) {
@@ -113,20 +216,39 @@ test("the soloist is off unless asked for; asked for, it rests through the intro
         if (passes >= 6) {
           assert.ok(turns.slice(1).includes(null), `${where}: the soloist never lays out`);
         }
+        regrouped += phrasedAsAsked(roadmap, style, where);
 
-        // An open jam's solo does not depend on how long the jam turns out to be.
+        // An open jam's solo does not depend on how long the jam turns out to be, nor how it is phrased.
         const open = (n: number) =>
-          plan(written, style, { mode: "jam", open: true, passes: n, solo: true }).bars;
+          plan(written, style, { mode: "jam", open: true, passes: n, solo: true });
         const shorter = open(passes);
+        const longer = open(passes + 1);
         assert.deepEqual(
-          open(passes + 1)
-            .slice(0, shorter.length)
-            .map((bar) => bar.solo),
-          shorter.map((bar) => bar.solo),
+          longer.bars.slice(0, shorter.bars.length).map((bar) => bar.solo),
+          shorter.bars.map((bar) => bar.solo),
           `${where}: an open jam's solos moved when it grew`,
+        );
+        assert.deepEqual(
+          phraseStarts(longer, style).filter((bar) => bar < shorter.bars.length),
+          phraseStarts(shorter, style),
+          `${where}: an open jam's phrases moved when it grew`,
         );
       }
     }
+
+    // Never a twelve-bar blues, whose IV wants its fifth bar, in any style: here one that is a
+    // chorus's second eight bars, after a section of eight.
+    for (const passes of [2, 4]) {
+      const where = `${style.id}, eight bars and a blues, ${passes} passes`;
+      phrasedAsAsked(
+        plan(EIGHT_AND_A_BLUES, style, { mode: "jam", passes, solo: true }),
+        style,
+        where,
+      );
+    }
+    // A style that phrases off the grid does, on its own charts; one that does not, never.
+    const offGrid = (style.solo.phrasing ?? []).some((one) => one !== "4+4");
+    assert.equal(regrouped > 0, offGrid, `${style.id}: ${regrouped} phrases regrouped`);
 
     // A chart with a section labelled Solo has said where the solo goes.
     const sectioned = parse(SOLO_SECTION.text).chart;
@@ -139,6 +261,7 @@ test("the soloist is off unless asked for; asked for, it rests through the intro
         `${where}: a soloist nobody asked for`,
       );
       const roadmap = plan(sectioned, style, { mode: "jam", passes, solo: true });
+      phrasedAsAsked(roadmap, style, where);
       const times = new Map<number, PlanBar[]>();
       for (const bar of roadmap.bars) {
         assert.equal(bar.solo !== null, bar.seats.solo !== null, `${where}: bar ${bar.index}`);
