@@ -464,10 +464,10 @@ export const bluesSolo: SoloStyle = {
     riff: 0.35,
     // A blues riff is a sequence: the bar again, moved along the line.
     riffIs: "sequence",
-    // No figure stabbed on one note, and nothing tied over the barline (SO-38: not built
-    // for the blues at stage 3).
+    // No figure stabbed on one note. A line bar's last eighth that runs into the next downbeat
+    // is tied over the barline four times in ten (SO-38, ST-blues-42; #2435).
     stab: 0,
-    tie: 0,
+    tie: 0.4,
     // The half step under a landing: most often the blue third sliding into the third.
     chromatic: 0.2,
     enclosure: 0.05,
@@ -494,10 +494,10 @@ export const bluesSolo: SoloStyle = {
     // phrases that say it again bar for bar consider it; the critic judges it beside the
     // call where it was). Drawn early 0.3 of the time where it could go either way; in
     // practice none goes early, since a blues call opens on the one and early would cross
-    // the barline into a pickup's ground. The line ties nothing over the barline (`tie` 0,
-    // above), but a moved call may hold a note over it: one that, a beat late, sounds past the
-    // barline (SO-38 and ST-blues-42 give the blues a tie) and is a tone of the chord it is
-    // held into. About one phrase in two hundred is moved.
+    // the barline into a pickup's ground. As the line ties over the barline (`tie`, above), a
+    // moved call may hold a note over it: one that, a beat late, sounds past the barline
+    // (SO-38, ST-blues-42) and is a tone of the chord it is held into. About one phrase in two
+    // hundred is moved.
     displace: { chance: 0.35, early: 0.3, holds: true },
     // The call said again with one thing changed (#2419): every restatement is drawn to be
     // offered so, beside the call as it was, and the critic judges both. Mostly a held
