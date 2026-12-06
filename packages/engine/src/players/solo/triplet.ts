@@ -62,6 +62,9 @@ function stepFrom(pool: Pool, from: number, way: 1 | -1, step: number): number |
 export function tripletOf(world: World, phrase: Phrase, rng: Rng): Phrase | null {
   const triplet = world.solo.triplet;
   if (!triplet) return null;
+  // Never quicker than the instrument plays, by the measure a run in double time is held to:
+  // three notes to the quarter, as heard.
+  if ((3 * world.ticksPerSecond) / PPQ > world.instrument.fastest + 1e-9) return null;
   const { slot } = phrase;
   const line = phrase.line;
   const step = world.solo.line.step;
@@ -85,16 +88,15 @@ export function tripletOf(world: World, phrase: Phrase, rng: Rng): Phrase | null
     if (a.spot.hold !== half || b.spot.bar !== bar || b.spot.tick !== tick + half) return;
     if (b.spot.hold !== half || c.spot.bar !== bar || c.spot.tick !== tick + PPQ) return;
     if (c.spot.hold < half) return;
+    // Not the phrase's first note: a pickup (its own, or one the pass before made) is written to
+    // land on that note, and a triplet rewrites it from the next pulse backwards. Nor straight
+    // after a note of a pickup.
     const before = line[i - 1];
-    if (before && tick - before.spot.tick < half) return;
+    if (!before || before.lead || tick - before.spot.tick < half) return;
     // A note from outside the chord's scale before it (a chromatic approach, the bebop scale's
     // passing tone) is on its way to the pulse's note a half step on, which the triplet would
     // take the place of: it is not left hanging.
-    if (
-      before &&
-      (leads(before.spot.pool, before.pitch) || outside(before.spot.pool, before.pitch))
-    )
-      return;
+    if (leads(before.spot.pool, before.pitch) || outside(before.spot.pool, before.pitch)) return;
     const here = world.arrivalAt(tick);
     if (!here || world.arrivalAt(tick + PPQ - 1)?.index !== here.index) return;
     places.push(i);
@@ -116,13 +118,14 @@ export function tripletOf(world: World, phrase: Phrase, rng: Rng): Phrase | null
     for (const i of pulses) {
       const c = line[i + 2]!;
       const { pool } = line[i]!.spot;
-      const before = line[i - 1];
+      const before = line[i - 1]!;
       // The pulse's note: a chord tone, as a note on a pulse is (not one that may only pass),
       // come to from the note before by a fourth at most and not that note again.
       const opens = (first: number) =>
         isChordTone(pool, first) &&
         !pool.passing.has(((first % 12) + 12) % 12) &&
-        (!before || (first !== before.pitch && Math.abs(first - before.pitch) <= INTO));
+        first !== before.pitch &&
+        Math.abs(first - before.pitch) <= INTO;
       let pitches: number[] | null = null;
       if (shape === "turn") {
         // The note, the step above, the note; the note a step above the next pulse's note, so
@@ -130,7 +133,8 @@ export function tripletOf(world: World, phrase: Phrase, rng: Rng): Phrase | null
         // trill, a-b-a-b, not a turn.)
         const note = stepFrom(pool, c.pitch, 1, step);
         const above = note === undefined ? undefined : stepFrom(pool, note, 1, step);
-        if (note !== undefined && above !== undefined && opens(note)) {
+        // Not the note before again: before, note, above, note would be a trill (SO-25).
+        if (note !== undefined && above !== undefined && opens(note) && above !== before.pitch) {
           pitches = [note, above, note];
         }
       } else {
