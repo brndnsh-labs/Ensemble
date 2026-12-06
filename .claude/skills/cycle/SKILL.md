@@ -2,7 +2,7 @@
 name: cycle
 description: Build and ship ensemble work end to end — read the issue, build it, run the gates, review it at the depth its risk deserves, fix what review finds, and open the PR (queuing server-side auto-merge for a safe story). Stops only on a brake or a real judgment call. Usage `/cycle #<n>` · `/cycle next` · `/cycle --all` · `/cycle <plain-English idea>` · add `--deploy`.
 ---
-<!-- cycle:rendered template=skills/cycle.md.tmpl hash=4c40a1ba60a7 — managed by the-cycle; edit the template, not this file -->
+<!-- cycle:rendered template=skills/cycle.md.tmpl hash=65f4d2bf56bf — managed by the-cycle; edit the template, not this file -->
 
 # /cycle — build and ship
 
@@ -64,4 +64,6 @@ green gate, or CI transition for about 30 minutes, stop and report what's stuck.
 - `docs/decisions/` (its area's file) gets the entry for any call made along the way (in the PR, not after it). The state of the work goes on the issue and the PR, not in `PLAN.md`.
 - **Whether a change that can be heard waits on his ear is measured, not assumed** (DOCTRINE, "Measured before asked"): paste the last block of each moved style's `pnpm score` report ("against what he has passed by ear") into the PR body. Inside in every style, no new kind of sound, and not the one in five: `Closes #<n>`, and the closing comment says "inside what he has passed".
 - **Work that waits on Brandon's ear or eye does not close on merge.** Write `part of #<n>` in the PR body, not `Closes #<n>`. Once it has merged, set the issue to `status:needs-ear` and comment where the page is (`out/<name>/`) and what was measured. `/unblock` closes it on his verdict.
-- The PR body reports scorecard movement and which goldens changed, in numbers, and makes no claim about how it sounds.
+- **A change that moves the scorecard writes its baselines**: `pnpm ensemble score --update` (with `--issue <n>` on a change sorted outside, so its drops are held under the issue), and the files it writes go in the PR; never hand-edit a baseline. `pnpm score` fails on a line that moved and was not written.
+- **One scorecard-moving pull request at a time.** A pull request that changes a `scorecard/*.json` is rebased onto `origin/main` and `pnpm ensemble score --update` run again immediately before it is pushed, and it is not pushed while another scorecard-moving pull request is waiting to merge: `main` must equal its card after every merge, and branch protection does not require a pull request to be up to date.
+- The PR body reports scorecard movement and which goldens changed, in numbers, and makes no claim about how it sounds. It names every drop: each "accepted with the change" (also in the decision record, and told to him at the end of the sitting) and each held one with its issue.

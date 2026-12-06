@@ -127,6 +127,12 @@ export interface BaselineLine {
   readonly p10: number;
   readonly p90: number;
   readonly inTarget: number | null;
+  /**
+   * A drop kept at these figures until Brandon passes it (`score --update` holds it; `--update
+   * --drops` writes it): the issue it waits on, or true where none was named. Absent on every
+   * other line, and on every line of a file written before it was kept.
+   */
+  readonly held?: number | true;
 }
 
 export type Baseline = Readonly<Record<string, BaselineLine>>;

@@ -65,7 +65,8 @@
   // `pnpm check` is typecheck, lint and the engine suite under its time budget.
   // `pnpm score` is every style's scorecard against its accepted baseline; it
   // fails on a drop past a metric's tolerance, on a measure reading more than a
-  // quarter fewer takes than its baseline, and on one gone. The browser smoke journeys
+  // quarter fewer takes than its baseline, on one gone, and on a line that moved and
+  // was not written (`score --update`) or held. The browser smoke journeys
   // (`pnpm smoke`) run in CI on the PR, per docs/TESTING.md, not here.
   "gates": {
     "check": "pnpm check",
@@ -89,7 +90,7 @@
     "the release path: the release in `.github/workflows/` (`ci.yml`'s release jobs, `release.yml`) and `.github/actions/release/`, `hosting/`, `scripts/image.sh`, repository secrets and variables, branch protection",
     "a sample pack's source or licence: `scripts/packs/sources.ts`, a pack's `LICENCE` file, the credits",
     "what the app keeps in the browser: the stored lists (`packages/app/src/stored.ts` and the keys and shapes kept through it) and the service worker (`packages/app/service-worker.js`, `offline.ts`)",
-    "loosening a gate: raising a budget's figures or changing its rule (a budget that grows by `docs/TESTING.md`'s own rule, a style added, is not raised), raising a scorecard tolerance, accepting a scorecard drop, deleting or weakening a property"
+    "loosening a gate: raising a budget's figures or changing its rule (a budget that grows by `docs/TESTING.md`'s own rule, a style added, is not raised), raising a scorecard tolerance, accepting a scorecard drop past tolerance or on a change sorted outside what he has passed by ear (a drop inside tolerance on a change sorted inside is written with the merge: DOCTRINE, \"Measured before asked\"), deleting or weakening a property"
   ],
   "branch": {
     "minor_edits_direct": true
