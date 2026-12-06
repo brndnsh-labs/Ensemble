@@ -526,11 +526,10 @@
   },
   "solo.builds": {
     "takes": 54,
-    "mean": 1.9113,
-    "p10": 1.3077,
+    "mean": 1.9046,
+    "p10": 1.2964,
     "p90": 2.4643,
-    "inTarget": 0.9074,
-    "held": 2423
+    "inTarget": 0.8889
   },
   "solo.rises": {
     "takes": 54,
@@ -604,11 +603,10 @@
   },
   "solo.short-notes": {
     "takes": 60,
-    "mean": 0.7501,
+    "mean": 0.7492,
     "p10": 0.6239,
     "p90": 0.8209,
-    "inTarget": 0.8,
-    "held": 2423
+    "inTarget": 0.7833
   },
   "solo.barlines-tied": {
     "takes": 57,

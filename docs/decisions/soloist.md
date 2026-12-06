@@ -1463,3 +1463,11 @@ The blues soloist ties over the barline: `habits.tie` 0 to 0.4, as SO-38 and ST-
   - on the alto no tied landing is scooped (the engine scoops only a note struck on a strong beat): 13 landings `main` scooped are tied now, 11 of them shaken; scoops over the 210 alto takes 128 → 117;
   - in 4/4, 189 of 637 ties are the third of three notes on beat 4, often the blue third rising a half step into the third and held (`blues-12-bar-a` seed 10, bar 43: A5, C6, C#6).
 - **For his ear** (`out/blues-ties/`): eight pairs, `main` beside this build, the same chart, seed and bars; vibes but one on the alto; one held at 0.3 and two at 0.85; two in 12/8 and one in 6/8, two of them ties that stopped short before #2452; one a run of six short ties on every other barline (`blues-intro-outro-d` seed 6 at 0.85, bars 29 to 39). Each names the tied notes. Two questions: do the ties sit, or stall the line, and is six in a row too much; and does the top note, struck an eighth early, still land. `pnpm score` sorts the blues outside what he has passed, by the new line.
+
+## the ten lines held for the triplet and the ties, written after his pass (2026-12-06, #2423, #2452, #2435)
+
+#2423, #2452 and #2435 each left baseline lines at `main`'s figures, held under their issue: in-target share that fell inside tolerance on a change sorted outside what he had passed. He has passed all three pages by ear (his words are in the entry after this one), so the baselines now hold what the band he heard measures. Written with `score --update --drops --issue <n>`, once for each issue; the three files differ from `main`'s in these ten lines and no other, and `pnpm score` ends `held: none`. In target:
+
+- **country** (#2423): `solo.builds` 90.7% → 88.9% (one take of 54), `solo.short-notes` 80.0% → 78.3% (one of 60).
+- **jazz** (#2452): `chords.strikes-under-the-line` 100% → 97.1% (one of 34), `solo.bars-that-rhyme` 100% → 97.8% (one of 46), `solo.barlines-tied` 100% → 95.1% (38 of 38 takes read → 39 of 41; mean 18.9% → 15.5%, the ties that sound and the chance at 0.3).
+- **blues** (#2435): `chords.on-the-soloists-note` 83.7% → 81.4% (one of 43), `solo.thirds-and-sevenths-on-changes` 98.3% → 98.2% (57 of 58 → 55 of 56), `solo.phrases-related` 100% → 98.2% (one of 56), `solo.phrase-same-as-last` 98.2% → 96.4% (one of 56), `solo.builds` 80.0% → 76.7% (two of 60).
