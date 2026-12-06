@@ -1250,6 +1250,32 @@
       "seat": "soloist",
       "styles": ["blues"],
       "heard": "out/blues-ties/: eight pairs, main (d6e8f0f1) beside the build that merged as 7002bf53, the same chart, seed and bars: the blues soloist tying over the barline four times in ten where its line may. The vibes but one pair on the alto sax; one pair held at energy 0.3 and two at 0.85; two in 12/8 and one in 6/8; pair 7 blues-intro-outro-d seed 6 at 0.85, six ties in a row. A jam of four passes. Sixteen clips."
+    },
+    {
+      "id": "blues-reggae-plain-v-pass",
+      "date": "2026-12-06",
+      "words": "listened to both pages - the soloist keeps sounding better than ever. seriously amazing work",
+      "source": "docs/decisions/soloist.md: his ear on the plain V of a minor chord and on phrases off the grid (2026-12-06, #2450, #2424)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "7db1f67a",
+      "doubt": "One line for two pages; he named no clip and answered neither question apart (does the note that replaced the major 9th or 13th sit; reggae's #9 a half step under the piano's major 3rd, pairs 7 and 8). The change was sorted inside what he had passed and was on a page as the one in five. Heard only where a style plays another style's chart: the blues and reggae on jazz, standard and disco charts, not their own. The eight takes are the blues and reggae as main played them at f5359895.",
+      "seat": "soloist",
+      "styles": ["blues", "reggae"],
+      "heard": "out/solo-plain-v/: eight pairs, main (b30d92f1) beside the build that merged as f5359895, the same chart, seed and bars: over a plain V on its way to a minor chord the soloist no longer strikes and holds the key's major 9th, #11 or major 13th. Five pairs of the blues on the vibes, three of reggae on the alto sax, each on another style's chart. A jam of four passes. Sixteen clips."
+    },
+    {
+      "id": "jazz-country-phrasing-pass",
+      "date": "2026-12-06",
+      "words": "listened to both pages - the soloist keeps sounding better than ever. seriously amazing work",
+      "source": "docs/decisions/soloist.md: his ear on the plain V of a minor chord and on phrases off the grid (2026-12-06, #2450, #2424)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "7db1f67a",
+      "doubt": "One line for two pages; he named no clip and answered neither question apart (does jazz's five starting a bar early sit or sound like the form lost; is country's four, a bar of rest, three heard as across the grid or as a square four with a late answer, pairs 5 to 7). Jazz solo.builds fell past tolerance with this (68.2% to 61.4% in target) and was written on this pass; he did not name the line. Two pairs were held at energy 0.85. The eight takes are jazz and country as main plays them from the merge of #2460.",
+      "seat": "soloist",
+      "styles": ["jazz", "country"],
+      "heard": "out/solo-phrasing/: eight pairs, main (f5359895) beside the build that merged as a19e2d7e, the same chart, seed and bars: an eight-bar span of the solo's second chorus phrased three bars and five (jazz, the alto sax, four pairs) or five and three (country, the clean guitar, four pairs), where main phrased four and four. A jam of four passes. Sixteen clips."
     }
   ],
   "leftOut": [
