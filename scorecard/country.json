@@ -372,11 +372,10 @@
   },
   "solo.beats-on-chord-tones": {
     "takes": 60,
-    "mean": 0.8621,
-    "p10": 0.8,
-    "p90": 0.9256,
-    "inTarget": 1,
-    "held": 2424
+    "mean": 0.8575,
+    "p10": 0.8061,
+    "p90": 0.918,
+    "inTarget": 0.9833
   },
   "solo.held-across-beats-on-chord-tones": {
     "takes": 58,
@@ -597,11 +596,10 @@
   },
   "solo.trills": {
     "takes": 60,
-    "mean": 0.0207,
-    "p10": 0.0047,
+    "mean": 0.0224,
+    "p10": 0.008,
     "p90": 0.0415,
-    "inTarget": 0.9667,
-    "held": 2424
+    "inTarget": 0.95
   },
   "solo.repeated-notes": {
     "takes": 60,
@@ -626,19 +624,17 @@
   },
   "solo.bends": {
     "takes": 60,
-    "mean": 0.0781,
-    "p10": 0.0347,
+    "mean": 0.0788,
+    "p10": 0.0313,
     "p90": 0.125,
-    "inTarget": 0.9167,
-    "held": 2424
+    "inTarget": 0.9
   },
   "solo.whole-step-bends": {
-    "takes": 33,
-    "mean": 0.4645,
-    "p10": 0.25,
+    "takes": 34,
+    "mean": 0.45,
+    "p10": 0.2,
     "p90": 0.7143,
-    "inTarget": 0.9394,
-    "held": 2424
+    "inTarget": 0.9118
   },
   "solo.shakes": {
     "takes": 60,

@@ -743,19 +743,17 @@
   },
   "solo.builds": {
     "takes": 44,
-    "mean": 1.5744,
-    "p10": 1.2685,
-    "p90": 1.9417,
-    "inTarget": 0.6818,
-    "held": 2424
+    "mean": 1.567,
+    "p10": 1.2927,
+    "p90": 1.9375,
+    "inTarget": 0.6136
   },
   "solo.rises": {
     "takes": 44,
-    "mean": 3.9852,
-    "p10": 2.9554,
-    "p90": 5.0943,
-    "inTarget": 1,
-    "held": 2424
+    "mean": 3.8732,
+    "p10": 2.8872,
+    "p90": 4.8941,
+    "inTarget": 0.9773
   },
   "solo.top-in-last-chorus": {
     "takes": 44,
@@ -821,12 +819,11 @@
     "inTarget": 1
   },
   "solo.chromatic-approaches": {
-    "takes": 37,
-    "mean": 0.2946,
-    "p10": 0.1786,
-    "p90": 0.3968,
-    "inTarget": 1,
-    "held": 2424
+    "takes": 38,
+    "mean": 0.3106,
+    "p10": 0.1875,
+    "p90": 0.4444,
+    "inTarget": 0.9737
   },
   "solo.short-notes": {
     "takes": 46,
@@ -851,11 +848,10 @@
   },
   "solo.cost": {
     "takes": 46,
-    "mean": 2.1566,
-    "p10": 1.8753,
-    "p90": 2.3679,
-    "inTarget": 0.8913,
-    "held": 2424
+    "mean": 2.1984,
+    "p10": 1.9452,
+    "p90": 2.4024,
+    "inTarget": 0.8478
   },
   "solo.worst-phrase": {
     "takes": 46,
