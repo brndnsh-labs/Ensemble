@@ -379,7 +379,7 @@
   },
   "chords.held": {
     "takes": 119,
-    "mean": 0.1712,
+    "mean": 0.1713,
     "p10": 0.0596,
     "p90": 0.2895,
     "inTarget": 0.916
@@ -470,8 +470,8 @@
   },
   "chords.on-the-soloists-note": {
     "takes": 34,
-    "mean": 0.1918,
-    "p10": 0.1165,
+    "mean": 0.1934,
+    "p10": 0.1185,
     "p90": 0.258,
     "inTarget": 0.2647
   },
@@ -491,21 +491,21 @@
   },
   "chords.overlap": {
     "takes": 34,
-    "mean": 0.6658,
+    "mean": 0.6642,
     "p10": 0.5829,
-    "p90": 0.7407,
+    "p90": 0.738,
     "inTarget": 0.9118
   },
   "chords.overlap-over-chance": {
     "takes": 34,
-    "mean": 0.0207,
-    "p10": -0.0322,
+    "mean": 0.0204,
+    "p10": -0.0296,
     "p90": 0.07,
     "inTarget": 0.8824
   },
   "chords.struck-with-the-soloist": {
     "takes": 34,
-    "mean": 0.2185,
+    "mean": 0.2177,
     "p10": 0.176,
     "p90": 0.2786,
     "inTarget": 0.9706
@@ -526,8 +526,8 @@
   },
   "chords.breaths-over-the-line": {
     "takes": 34,
-    "mean": 1.0917,
-    "p10": 0.8477,
+    "mean": 1.0946,
+    "p10": 0.8478,
     "p90": 1.3554,
     "inTarget": 0.7647
   },
@@ -736,9 +736,9 @@
   },
   "solo.builds": {
     "takes": 44,
-    "mean": 1.5806,
-    "p10": 1.213,
-    "p90": 1.9167,
+    "mean": 1.5522,
+    "p10": 1.2188,
+    "p90": 1.9056,
     "inTarget": 0.6364
   },
   "solo.rises": {
@@ -813,7 +813,7 @@
   },
   "solo.chromatic-approaches": {
     "takes": 37,
-    "mean": 0.3092,
+    "mean": 0.3062,
     "p10": 0.1875,
     "p90": 0.4231,
     "inTarget": 0.9189
@@ -834,7 +834,7 @@
   },
   "solo.entered-early": {
     "takes": 46,
-    "mean": 0.279,
+    "mean": 0.2793,
     "p10": 0.0741,
     "p90": 0.5,
     "inTarget": 0.913
