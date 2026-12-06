@@ -820,6 +820,12 @@ function realiseBreathing(
     const swung = where.meter.unit === 4 && within < where.ticks;
     return where.start + (swung ? swing(within, world.feel) : within);
   };
+  // The bar a note struck in `from` ends in, to hear its end in: a note held over the
+  // barline ends in the bar it is held into, and is heard there as the band swings that bar.
+  const endingIn = (at: number, from: PlanBar): PlanBar =>
+    at < from.start + from.ticks
+      ? from
+      : (slot.bars.find((bar) => bar.start <= at && at < bar.start + bar.ticks) ?? from);
   // How long a note is let go after to leave a breath, as heard, before the note after it;
   // undefined where it is too short to give one up.
   const givesUp = (k: number): number | undefined => {
@@ -827,7 +833,7 @@ function realiseBreathing(
     const next = all[k + 1]!.spot;
     const entry = heard(next.tick, next.bar);
     let until = next.tick - breath;
-    while (until > tick && entry - heard(until, bar) < breath) until -= STEP;
+    while (until > tick && entry - heard(until, endingIn(until, bar)) < breath) until -= STEP;
     return until - tick >= STEP ? until - tick : undefined;
   };
   // The last note before the `i`th since the horn last breathed that can give a breath up and
@@ -883,8 +889,10 @@ function realiseBreathing(
     const inSlot = slot.bars.indexOf(bar);
     const over = tick + spot.hold > bar.start + bar.ticks ? slot.bars[inSlot + 1] : undefined;
     const endsIn = over ?? bar;
-    const held = over !== undefined && phrase.bars[inSlot + 1]?.held === true;
-    const endsLine = !next || next.spot.tick - (tick + spot.hold) >= PPQ || next.spot.bar !== bar;
+    // It ends the line where no note follows it in the bar it ends in: a note tied over the
+    // barline goes on in the line where the next note is struck in the bar it is held into.
+    const endsLine =
+      !next || next.spot.tick - (tick + spot.hold) >= PPQ || next.spot.bar !== endsIn;
     const part = phrase.bars[over ? inSlot + 1 : inSlot]?.part;
     // An idea said a beat away sounds as long as it did where it was (`Phrase.sounds`): its
     // breaths are where they were, a pulse on; its last note may give up a pulse to the end
@@ -940,10 +948,8 @@ function realiseBreathing(
     // always has one before whatever follows.
     let ends = !next;
     if (next) {
-      // A moved idea's note held over the barline ends in the bar it is held into, and is
-      // heard there as the band swings that bar.
-      const stops = held && tick + duration >= endsIn.start ? endsIn : bar;
-      const gap = heard(next.spot.tick, next.spot.bar) - heard(tick + duration, stops);
+      const end = tick + duration;
+      const gap = heard(next.spot.tick, next.spot.bar) - heard(end, endingIn(end, bar));
       if (gap >= breath) {
         breathed = next.spot.tick;
         since = i + 1;
