@@ -602,8 +602,10 @@ export const jazzSolo: SoloStyle = {
     riff: 0.08,
     riffIs: "sequence",
     stab: 0,
-    // Half the barlines a run could be tied over (ST-jazz-38).
-    tie: 0.5,
+    // SO-38 measures 10 to 20% of the barlines a line crosses tied in jazz; at 0.3, with a tie
+    // sounding through, the card hears about 15%. The half SO-38, ST-jazz-38 and ST-jazz-45 give
+    // was heard as that range only while a third and more of the ties were cut short (#2452).
+    tie: 0.3,
     chromatic: 0.45,
     enclosure: 0.25,
     // Most phrases that would start on the one are led in from beat 4 (ST-jazz-38). The
