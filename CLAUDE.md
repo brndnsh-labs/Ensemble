@@ -40,7 +40,8 @@ pnpm typecheck          # tsc --build across packages
 pnpm lint               # biome check; `pnpm format` to fix
 pnpm test               # engine suite under the budget: every property, two seeds
 pnpm test:full          # the same on six seeds (three times the push budget: 660 CPU seconds, about 85 on the clock); run before a gate
-pnpm score              # every style's scorecard against its accepted baseline (budget: 150 CPU seconds, about 68 on the clock)
+pnpm score              # every style's scorecard against its accepted baseline (budget: 150 CPU seconds, about 68 on the clock); fails
+                        # on a drop past tolerance and on a line that moved and was not written; names the lines held for his pass
                         # on a branch it also sorts the change against what Brandon has passed by ear: inside, or the measures outside
 pnpm ears               # Brandon's verdicts by ear (scorecard/ear-cases.json) beside the scorecards as they stood in git: which
                         # measures told a band he refused from its answer, and where today's sits against what he has passed;
@@ -80,8 +81,8 @@ pnpm -s ensemble render library/blues-12-bar-a.chart --out take.mid [--save take
 pnpm -s ensemble replay take.json --out take.mid
 pnpm -s ensemble read   library/blues-12-bar-a.chart [the take flags of render] [--bars 13-24] [--seats solo,bass] [--timing]
                         # the take as a transcription: each bar, each seat's notes, roles and moves, for reading
-pnpm -s ensemble score  [chart...] [--style blues] [--seeds 200] [--update | --check]
+pnpm -s ensemble score  [chart...] [--style blues] [--seeds 200] [--check | --update [--issue 2440] [--drops]]
 pnpm -s ensemble score  --style rock --meter "7/8 (3+2+2)"   # a style's charts played in a meter, read and not kept
 ```
 
-A take is its chart, style, options, and seed: the same four always give the same MIDI file. `score --update` accepts the current scorecard as the baseline in `scorecard/<style>.json`.
+A take is its chart, style, options, and seed: the same four always give the same MIDI file. A baseline (`scorecard/<style>.json`) says what `main` plays: `score --update` writes the current scorecard into it, every line but a drop (a share in target that fell). A drop inside tolerance on a change sorted inside what Brandon has passed is written too and named; any other drop is held at the file's figures under the issue it waits on (`--issue`), until `--update --drops` on his pass. `score --check` fails on a line that moved and was not written.

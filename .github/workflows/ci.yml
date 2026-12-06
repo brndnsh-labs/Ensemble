@@ -73,7 +73,8 @@ jobs:
         run: pnpm check
 
       # Reports movement, and fails on a drop past a metric's tolerance, on a measure reading more
-      # than a quarter fewer takes than its baseline was made of, and on a baseline measure that is gone.
+      # than a quarter fewer takes than its baseline was made of, on a baseline measure that is gone,
+      # and on a line that moved and was not written (`score --update`) or held.
       - name: The scorecards
         run: pnpm score
 

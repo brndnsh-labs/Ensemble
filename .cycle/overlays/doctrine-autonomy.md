@@ -15,3 +15,5 @@
 4. **One inside change in five goes to his ear anyway**, so the ranges are checked and not only trusted: an inside change whose issue number divides by five gets its page and `status:needs-ear` like an outside one, and says it is the sample.
 
 An inside change carries no `status:needs-ear`, so it does not count toward a seat's two unheard changes.
+
+**A scorecard drop follows the sort** (a line whose share in target fell; his word, 2026-12-05, #2440: "don't wait on me - i don't want to be a bottleneck. just note what you've found and let me know at the end - we can always revisit if something becomes a more serious problem"). A drop inside tolerance on a change sorted inside what he has passed is written with the merge by `score --update`, named in the PR body and in the decision record, and told to him at the end of the sitting. A drop on a change sorted outside is held by `score --update --issue <n>` and waits for his pass on its page; `score --update --drops` writes it then. A drop past tolerance, raising a tolerance or a budget, and deleting or weakening a property stay §5 brakes.

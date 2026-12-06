@@ -361,7 +361,8 @@
     "mean": 0.0941,
     "p10": 0.0204,
     "p90": 0.1553,
-    "inTarget": 0.8372
+    "inTarget": 0.8372,
+    "held": 2435
   },
   "chords.in-the-soloists-register-with-room": {
     "takes": 43,
@@ -459,7 +460,8 @@
     "mean": 0.741,
     "p10": 0.5926,
     "p90": 0.8611,
-    "inTarget": 0.9828
+    "inTarget": 0.9828,
+    "held": 2435
   },
   "solo.beats-on-chord-tones": {
     "takes": 60,
@@ -501,7 +503,8 @@
     "mean": 0.6848,
     "p10": 0.5,
     "p90": 0.875,
-    "inTarget": 1
+    "inTarget": 1,
+    "held": 2435
   },
   "solo.phrase-likeness": {
     "takes": 60,
@@ -515,7 +518,8 @@
     "mean": 0.1092,
     "p10": 0,
     "p90": 0.25,
-    "inTarget": 0.9821
+    "inTarget": 0.9821,
+    "held": 2435
   },
   "solo.displaced": {
     "takes": 60,
@@ -620,7 +624,8 @@
     "mean": 2.0814,
     "p10": 1.4194,
     "p90": 3.0476,
-    "inTarget": 0.8
+    "inTarget": 0.8,
+    "held": 2435
   },
   "solo.rises": {
     "takes": 60,

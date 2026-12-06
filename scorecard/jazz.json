@@ -515,7 +515,8 @@
     "mean": 0.1247,
     "p10": 0.1081,
     "p90": 0.1405,
-    "inTarget": 1
+    "inTarget": 1,
+    "held": 2452
   },
   "chords.strikes-in-breaths": {
     "takes": 34,
@@ -683,7 +684,8 @@
     "mean": 0.7196,
     "p10": 0.5,
     "p90": 0.9195,
-    "inTarget": 1
+    "inTarget": 1,
+    "held": 2452
   },
   "solo.empty-bars": {
     "takes": 46,
@@ -830,7 +832,8 @@
     "mean": 0.1885,
     "p10": 0,
     "p90": 0.375,
-    "inTarget": 1
+    "inTarget": 1,
+    "held": 2452
   },
   "solo.entered-early": {
     "takes": 46,

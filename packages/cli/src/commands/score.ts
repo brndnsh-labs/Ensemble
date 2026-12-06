@@ -5,6 +5,12 @@
 // rendered and listened to. With --check, a drop past the tolerance fails, and so
 // does a measure that reads far fewer takes than its baseline was made of.
 //
+// A baseline says what `main` plays. --update writes every line that is no drop (a line
+// whose share in target fell), and a drop inside tolerance where the change is sorted
+// inside what he has passed; any other drop is held at the file's figures, marked with
+// the issue it waits on (--issue), until --update --drops on his pass. --check fails on
+// a line that differs from the live card and is not held: moved and not written.
+//
 // A run over a style's whole library also sorts the change in hand against what
 // Brandon has passed by ear (`../passed.ts`): inside every measure's range, or
 // the measures it took outside one, which is what sends a change to his ear.
@@ -17,7 +23,14 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import type { Baseline, Meter, ScoredTake, ScoreLine, TakeOptions } from "@ensemble/engine";
+import type {
+  Baseline,
+  BaselineLine,
+  Meter,
+  ScoredTake,
+  ScoreLine,
+  TakeOptions,
+} from "@ensemble/engine";
 import {
   countOf,
   fits,
@@ -74,7 +87,7 @@ type Passed =
 export const scoreCommand: Command = {
   summary: "the critic's scorecard across many seeds",
   usage:
-    "[chart...] [--style S] [--seeds N] [--meter 7/8] [--baseline file.json] [--since ref] [--check | --update] [--json]",
+    "[chart...] [--style S] [--seeds N] [--meter 7/8] [--baseline file.json] [--since ref] [--check | --update [--issue N] [--drops]] [--json]",
   run(args) {
     const { positionals, values } = parseArgs({
       args,
@@ -87,14 +100,26 @@ export const scoreCommand: Command = {
         since: { type: "string" },
         check: { type: "boolean", default: false },
         update: { type: "boolean", default: false },
+        issue: { type: "string" },
+        drops: { type: "boolean", default: false },
         json: { type: "boolean", default: false },
       },
     });
+    if ((values.issue !== undefined || values.drops) && !values.update)
+      throw new UsageError("--issue and --drops go with --update");
+    const issue = values.issue === undefined ? undefined : Number(values.issue);
+    if (issue !== undefined && !(Number.isInteger(issue) && issue > 0))
+      throw new UsageError("--issue is an issue's number");
     const seeds = Number(values.seeds);
     if (!Number.isInteger(seeds) || seeds < 1) throw new UsageError("--seeds is a whole number");
     if (values.style && !styleById(values.style)) {
       throw new UsageError(`no style "${values.style}" (styles: ${styleIds().join(", ")})`);
     }
+    if (values.update && (positionals.length > 0 || seeds !== SEEDS))
+      throw new UsageError(
+        `--update writes a baseline, which is made from the library's charts on ${SEEDS} seeds: name no charts and no other --seeds`,
+      );
+    if (values.since?.startsWith("-")) throw new UsageError(`--since: no commit "${values.since}"`);
     const meter = values.meter === undefined ? undefined : parseMeter(values.meter);
     if (meter === null) throw new UsageError(`--meter: "${values.meter}" is not a meter`);
     if (meter && (values.check || values.update || values.baseline))
@@ -108,17 +133,20 @@ export const scoreCommand: Command = {
       : positionals.length > 0 || values.baseline
         ? [STYLES[0]!.id]
         : STYLES.map((style) => style.id);
-    // Only the run the accepted scorecards are made from can be set against them.
-    const whole =
-      positionals.length === 0 && !values.baseline && seeds === SEEDS && !values.json && !meter;
+    // Only the run the accepted scorecards are made from can be set against them. The sort
+    // reads the scorecard in git, not the file the run is checked against, so a baseline
+    // named with --baseline does not keep it from running.
+    const whole = positionals.length === 0 && seeds === SEEDS && !values.json && !meter;
     const passed = whole ? passedFrom(values.since) : null;
     let worst = 0;
     const sorted: Sorted[] = [];
+    const held: Held[] = [];
     for (const id of ids) {
       if (id !== ids[0]) console.log("");
-      const scored = scoreStyle(id, positionals, seeds, values, passed, meter);
+      const scored = scoreStyle(id, positionals, seeds, { ...values, issue }, passed, meter);
       worst = Math.max(worst, scored.code);
       if (scored.sorted) sorted.push(scored.sorted);
+      held.push(...scored.held);
     }
     if (passed && "unread" in passed) {
       console.log(`\nagainst what he has passed by ear: not read (${passed.unread})`);
@@ -130,6 +158,7 @@ export const scoreCommand: Command = {
           : `\nby ear: outside what he has passed in ${out.join(", ")} (the measures are named above)`,
       );
     }
+    if (!meter) console.log(`\n${heldBlock(held)}`);
     return worst;
   },
 };
@@ -152,10 +181,17 @@ function scoreStyle(
   styleId: string,
   positionals: readonly string[],
   seeds: number,
-  values: { baseline?: string; check: boolean; update: boolean; json: boolean },
+  values: {
+    baseline?: string;
+    check: boolean;
+    update: boolean;
+    drops: boolean;
+    issue?: number | undefined;
+    json: boolean;
+  },
   passed: Passed | null,
   meter?: Meter,
-): { code: number; sorted?: Sorted } {
+): { code: number; sorted?: Sorted; held: Held[] } {
   const style = styleById(styleId)!;
   {
     // No charts named: every library chart written for this style.
@@ -174,7 +210,7 @@ function scoreStyle(
     if (meter) {
       if (texts.length === 0)
         throw new UsageError(`no 4/4 chart for style "${styleId}" reads in ${meterName(meter)}`);
-      return { code: inMeter(style, texts, seeds, meter, values.json) };
+      return { code: inMeter(style, texts, seeds, meter, values.json), held: [] };
     }
 
     // Seeds are spread across the charts, so the count is the number of takes.
@@ -196,19 +232,41 @@ function scoreStyle(
     // What a measure read is set against the baseline's count only on the run the baselines
     // are made from: on fewer seeds or other charts every count differs by the run's size.
     const counted = positionals.length === 0 && seeds === SEEDS;
+    const live = toBaseline(lines);
+    // Measured from the scorecard in git, not the one on disk: accepting a new
+    // baseline must not make the change it accepts look like no change.
+    const sorted =
+      passed && !("unread" in passed)
+        ? sortChange(styleId, passed.cases, baselineAt(passed.base, styleId) ?? {}, live)
+        : undefined;
+    const file = existsSync(baselinePath)
+      ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Baseline)
+      : null;
     let code = 0;
+    let kept: Baseline | null = file;
     if (values.update) {
-      writeFileSync(baselinePath, `${JSON.stringify(toBaseline(lines), null, 2)}\n`);
+      // The sort decides whether a small drop goes with the change; with no sort, it is held.
+      const inside: Inside = sorted
+        ? sorted.outside.length === 0
+          ? { inside: true }
+          : { inside: false, why: "a change sorted outside what he has passed" }
+        : {
+            inside: false,
+            why: `not sorted against what he has passed (${
+              passed && "unread" in passed ? passed.unread : "not the whole run of the library"
+            })`,
+          };
+      const written = update(lines, live, file ?? {}, inside, values);
+      kept = written.baseline;
+      writeFileSync(baselinePath, `${JSON.stringify(written.baseline, null, 2)}\n`);
       console.log(`\nbaseline written: ${baselinePath}`);
-    } else if (existsSync(baselinePath)) {
-      const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as Baseline;
-      console.log(`\n${movement(lines, baseline, baselinePath, counted)}`);
+      for (const said of written.said) console.log(said);
+    } else if (file) {
+      console.log(`\n${movement(lines, file, baselinePath, counted)}`);
       const problems = [
-        ...regressions(lines, baseline, TOLERANCE),
+        ...regressions(lines, file, TOLERANCE),
         ...(counted
-          ? readFewer(lines, baseline, FEWER).map(
-              (f) => `${f.id}: read ${f.now} ${f.of}, was ${f.was}`,
-            )
+          ? readFewer(lines, file, FEWER).map((f) => `${f.id}: read ${f.now} ${f.of}, was ${f.was}`)
           : []),
       ];
       if (values.check && problems.length > 0) {
@@ -216,17 +274,218 @@ function scoreStyle(
         for (const problem of problems) console.error(`  ${problem}`);
         code = 1;
       }
+      // Only on the run the baselines are made from: on any other every figure differs.
+      const unwritten = counted ? notWritten(live, file) : [];
+      if (values.check && unwritten.length > 0) {
+        console.error(`\nmoved and not written: run score --update (${baselinePath}):`);
+        for (const line of unwritten) console.error(`  ${line}`);
+        code = 1;
+      }
     } else if (values.check) {
       throw new UsageError(`no baseline at ${baselinePath}; write one with --update`);
     }
-    if (!passed || "unread" in passed) return { code };
-    // Measured from the scorecard in git, not the one on disk: accepting a new
-    // baseline must not make the change it accepts look like no change.
-    const before = baselineAt(passed.base, styleId) ?? {};
-    const sorted = sortChange(styleId, passed.cases, before, toBaseline(lines));
+    const held = heldIn(styleId, kept ?? {}, live);
+    if (!sorted || !passed || "unread" in passed) return { code, held };
     console.log(`\n${byEar(sorted, lines, passed.base)}`);
-    return { code, sorted };
+    return { code, sorted, held };
   }
+}
+
+/** Whether the change in hand may carry its small drops: sorted inside, or why not. */
+type Inside = { readonly inside: true } | { readonly inside: false; readonly why: string };
+
+/** A line kept at the file's figures, waiting on his pass. */
+interface Held {
+  readonly style: string;
+  readonly id: string;
+  readonly issue: number | true;
+  /** In target, as the file keeps it and as the live card has it now (null: not measured). */
+  readonly kept: number | null;
+  readonly now: number | null;
+}
+
+/** The figures a baseline line keeps, in the order the file writes them, without its held mark. */
+function figures(line: BaselineLine): BaselineLine {
+  const { held: _, ...rest } = line;
+  return rest;
+}
+
+/** Whether a baseline line and the live card's say the same, figure by figure as the file stores them. */
+const same = (a: BaselineLine, b: BaselineLine): boolean =>
+  JSON.stringify(figures(a)) === JSON.stringify(figures(b));
+
+/** A drop: the share in target fell, read as the file stores both. */
+const isDrop = (was: BaselineLine, now: BaselineLine): boolean =>
+  was.inTarget !== null && now.inTarget !== null && now.inTarget < was.inTarget;
+
+const pct = (n: number | null) => (n === null ? "not measured" : `${(n * 100).toFixed(1)}%`);
+
+/** Each stored figure of a line, in the order the file writes them. */
+const FIGURES = ["takes", "cases", "mean", "p10", "p90", "inTarget"] as const;
+
+/** A stored figure as the file has it; a share in target as a percentage. */
+const shown = (key: (typeof FIGURES)[number], value: number | null | undefined): string =>
+  value === undefined ? "none" : key === "inTarget" ? pct(value) : String(value);
+
+/**
+ * How a line moved, figure by figure as the file stores them: the figures that differ, or with
+ * `always`, the mean and the share in target whether they moved or not, then any other that did.
+ */
+function moved(was: BaselineLine, now: BaselineLine, always = false): string {
+  const out: string[] = [];
+  for (const key of FIGURES) {
+    const keep = always && (key === "mean" || (key === "inTarget" && was.inTarget !== null));
+    if (!keep && was[key] === now[key]) continue;
+    const name = key === "inTarget" ? "in target" : key;
+    out.push(`${name} ${shown(key, was[key])} -> ${shown(key, now[key])}`);
+  }
+  return out.join(", ");
+}
+
+/**
+ * The baseline `--update` writes. Every line that is no drop gets the live card's figures, and so
+ * does a drop inside tolerance that goes with a change sorted inside what he has passed. Any other
+ * drop, and a line reading far fewer takes, is held at the file's figures; a line already held
+ * stays held while it is still a drop, whatever the sort says. A measure the file lacks is written;
+ * one the card no longer has is kept (and fails `--check`). `--drops` writes the held lines and
+ * takes out the gone measures; `--drops --issue <n>` writes only the lines held under #n.
+ */
+function update(
+  lines: readonly ScoreLine[],
+  live: Baseline,
+  file: Baseline,
+  inside: Inside,
+  values: { drops: boolean; issue?: number | undefined },
+): { baseline: Baseline; said: string[] } {
+  const raw = new Map(lines.map((line) => [line.id, line]));
+  const fewer = new Map(readFewer(lines, file, FEWER).map((f) => [f.id, f]));
+  const out: Record<string, BaselineLine> = {};
+  const written: string[] = [];
+  const accepted: string[] = [];
+  const held: string[] = [];
+  const thinner: string[] = [];
+  const still: string[] = [];
+  const passed: string[] = [];
+  const cleared: string[] = [];
+  // --drops alone releases every hold; with --issue, only the holds under that issue.
+  const releases = (was: BaselineLine) =>
+    values.drops && (values.issue === undefined || was.held === values.issue);
+  // A plain --update marks what it newly holds with --issue; --drops --issue names what it releases.
+  const mark = values.drops ? true : (values.issue ?? true);
+  const issueOf = (held: number | true | undefined) =>
+    held === undefined || held === true ? "no issue named" : `#${held}`;
+  for (const [id, now] of Object.entries(live)) {
+    const was = file[id];
+    if (!was) {
+      out[id] = now;
+      written.push(`  ${id}: new, mean ${now.mean}, in target ${pct(now.inTarget)}`);
+      continue;
+    }
+    const few = fewer.get(id);
+    const drop = isDrop(was, now);
+    if (!drop && !few) {
+      out[id] = now;
+      if (was.held !== undefined) cleared.push(`  ${id}: ${moved(was, now, true)}`);
+      else if (!same(was, now)) written.push(`  ${id}: ${moved(was, now, true)}`);
+      continue;
+    }
+    const move = moved(was, now, true);
+    // Past tolerance as `--check` reads it: the live share against the file's.
+    const line = raw.get(id)!;
+    const past = drop && line.inTarget !== null && line.inTarget < was.inTarget! - TOLERANCE;
+    const hold = () => {
+      out[id] = { ...figures(was), held: was.held ?? mark };
+    };
+    if (releases(was)) {
+      out[id] = now;
+      passed.push(`  ${id}: ${move}`);
+    } else if (was.held !== undefined) {
+      hold();
+      still.push(`  ${id}: ${move} (${issueOf(was.held)})`);
+    } else if (few) {
+      hold();
+      thinner.push(`  ${id}: read ${few.now} ${few.of}, was ${few.was}`);
+    } else if (inside.inside && !past) {
+      out[id] = now;
+      accepted.push(`  ${id}: ${move}`);
+    } else {
+      hold();
+      held.push(`  ${id}: ${move}${past ? " (past tolerance: --check fails on it)" : ""}`);
+    }
+  }
+  const gone: string[] = [];
+  for (const [id, was] of Object.entries(file)) {
+    if (live[id]) continue;
+    if (values.drops && values.issue === undefined)
+      gone.push(`  ${id}: no longer measured, taken out`);
+    else {
+      out[id] = was;
+      gone.push(`  ${id}: no longer measured, kept (--check fails on it; --drops takes it out)`);
+    }
+  }
+  const said: string[] = [];
+  const block = (title: string, items: readonly string[]) => {
+    if (items.length > 0) said.push(title, ...items);
+  };
+  const on = mark === true ? "" : `, waiting on #${mark}`;
+  block("written:", written);
+  block(
+    "accepted with the change (a drop inside tolerance, sorted inside what he has passed):",
+    accepted,
+  );
+  block(
+    `held at the file's figures (${inside.inside ? "past tolerance" : inside.why}${on}):`,
+    held,
+  );
+  block(
+    `held at the file's figures, reading far fewer (--check fails on it; --drops writes it${on}):`,
+    thinner,
+  );
+  block(
+    `written on his pass (--drops${values.issue === undefined ? "" : ` --issue ${values.issue}`}):`,
+    passed,
+  );
+  block("still held, and still a drop (--drops writes it):", still);
+  block("held no more (no longer a drop), written:", cleared);
+  block("measures gone:", gone);
+  return { baseline: out, said };
+}
+
+/** The lines of the live card the file does not say and does not hold: moved and not written. */
+function notWritten(live: Baseline, file: Baseline): string[] {
+  const out: string[] = [];
+  for (const [id, now] of Object.entries(live)) {
+    const was = file[id];
+    if (!was) out.push(`${id}: not in the baseline`);
+    else if (was.held === undefined && !same(was, now)) out.push(`${id}: ${moved(was, now)}`);
+  }
+  return out;
+}
+
+function heldIn(style: string, file: Baseline, live: Baseline): Held[] {
+  return Object.entries(file)
+    .filter(([, was]) => was.held !== undefined)
+    .map(([id, was]) => ({
+      style,
+      id,
+      issue: was.held!,
+      kept: was.inTarget,
+      now: live[id]?.inTarget ?? null,
+    }));
+}
+
+/** Every run names the lines held and the issue each waits on. */
+function heldBlock(held: readonly Held[]): string {
+  if (held.length === 0) return "held: none";
+  return [
+    "held at the file's figures, waiting on his pass:",
+    ...held.map(
+      (h) =>
+        `  ${h.style} ${h.id}: in target ${pct(h.kept)} kept, ${pct(h.now)} now (${
+          h.issue === true ? "no issue named" : `#${h.issue}`
+        })`,
+    ),
+  ].join("\n");
 }
 
 /**
@@ -351,7 +610,11 @@ function movement(
       counted && count && now !== count.n
         ? `, ${count.of} read ${count.n} -> ${now}${thinner ? " (far fewer)" : ""}`
         : "";
-    out.push(`  ${line.id}: mean ${f(was.mean)} -> ${f(line.mean)}${target}${read}`);
+    const held =
+      was.held === undefined
+        ? ""
+        : ` (held, ${was.held === true ? "no issue named" : `waiting on #${was.held}`})`;
+    out.push(`  ${line.id}: mean ${f(was.mean)} -> ${f(line.mean)}${target}${read}${held}`);
   }
   // On a smaller run a measure can have no take to read only because the run is small.
   const measured = new Set(lines.map((line) => line.id));

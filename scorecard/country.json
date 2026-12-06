@@ -529,7 +529,8 @@
     "mean": 1.9113,
     "p10": 1.3077,
     "p90": 2.4643,
-    "inTarget": 0.9074
+    "inTarget": 0.9074,
+    "held": 2423
   },
   "solo.rises": {
     "takes": 54,
@@ -606,7 +607,8 @@
     "mean": 0.7501,
     "p10": 0.6239,
     "p90": 0.8209,
-    "inTarget": 0.8
+    "inTarget": 0.8,
+    "held": 2423
   },
   "solo.barlines-tied": {
     "takes": 57,
