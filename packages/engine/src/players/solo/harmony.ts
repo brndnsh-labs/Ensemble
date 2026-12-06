@@ -8,7 +8,7 @@
 import { PPQ } from "../../chart/types.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { contextOf } from "../../perform/harmony.ts";
-import type { ToneRole } from "../../theory/chord.ts";
+import type { Quality, ToneRole } from "../../theory/chord.ts";
 import { chordFamily, chordTones } from "../../theory/chord.ts";
 import { mod12, pitchClass } from "../../theory/pitch.ts";
 import { chordScale } from "../../theory/scale.ts";
@@ -26,8 +26,9 @@ export interface Pool {
   /** Pitch classes that may only pass: never held, never on a beat. */
   readonly passing: ReadonlySet<number>;
   /**
-   * Of those, the ones the style adds from outside the chord's scale (the bebop
-   * scale's passing tone): each is on its way to the note a half step from it.
+   * Of those, the ones from outside the chord's scale that only lead (the bebop
+   * scale's passing tone; the key's major 9th, #11 and major 13th over an altered
+   * dominant that takes Phrygian dominant): each is on its way to the note a half step from it.
    */
   readonly leading: ReadonlySet<number>;
   /** Every pitch of the pool on the instrument, low to high: the ladder a line walks. */
@@ -80,6 +81,19 @@ export function poolOf(
     leading.add(pc);
   }
 
+  // A dominant that writes its 9th altered and takes the minor key's notes on its way down
+  // to a minor chord (Phrygian dominant, X-B-11) has no major 9th, #11 or major 13th: the
+  // key's notes give them, and they go by as a tone from outside the chord's scale does,
+  // short, off the beat, on to the note a half step from them.
+  if (scale.name === "phrygian dominant" && writesAlteredNinth(chord.quality)) {
+    for (const interval of [2, 6, 9]) {
+      const pc = mod12(root + interval);
+      if (!all.has(pc) || chordPcs.has(pc) || inScale.has(pc)) continue;
+      passing.add(pc);
+      leading.add(pc);
+    }
+  }
+
   // A note of the key that says a different chord: a half step over one of this chord's
   // tones (the flat 9, a major 3rd on a minor chord), or the major 7th of a chord with a
   // flat one. In a run it goes by; on a beat or held it is a wrong note. The chord's own
@@ -95,6 +109,10 @@ export function poolOf(
   }
   return { arrival, tones, chord: chordPcs, scale: inScale, passing, leading, ladder };
 }
+
+/** A chord that writes a b9 or a #9. */
+const writesAlteredNinth = (quality: Quality): boolean =>
+  chordTones(quality).some((tone) => tone.interval === 13 || tone.interval === 15);
 
 export const isChordTone = (pool: Pool, pitch: number): boolean => pool.chord.has(mod12(pitch));
 
