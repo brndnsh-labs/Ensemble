@@ -261,7 +261,10 @@ function lineBars(world: World, slot: Slot, bars: readonly BarPlan[]): LaidBar[]
   });
   // A tie over the barline: the last eighth of one bar and the downbeat of the next are
   // one note, struck early and belonging to the downbeat's chord (SO-38, X-B-07). It
-  // needs both notes to be there; an idea come back in another place may have lost one.
+  // needs both notes to be there, an eighth each at least: a downbeat said as a sixteenth
+  // would carry the note a sixteenth past the barline and leave the rest of the beat
+  // silent, which is the downbeat clipped, not held. An idea come back in another place
+  // may have lost one.
   bars.forEach((plan, b) => {
     const [before, here, bar] = [laid[b - 1], laid[b], slot.bars[b - 1]];
     if (plan.held && before && here && bar) {
@@ -286,7 +289,7 @@ function lineBars(world: World, slot: Slot, bars: readonly BarPlan[]): LaidBar[]
     if (!plan.tied || !before || !here || !bar) return;
     const [from, into] = [before.spots.at(-1), here.spots[0]];
     if (!from || from.tick !== bar.start + bar.ticks - EIGHTH || from.hold < EIGHTH) return;
-    if (into?.onset !== 0 || into.tick !== bar.start + bar.ticks) return;
+    if (into?.onset !== 0 || into.tick !== bar.start + bar.ticks || into.hold < EIGHTH) return;
     const hold = from.hold + into.hold;
     const pool = world.poolFor(from.tick, hold).pool ?? from.pool;
     laid[b - 1] = {

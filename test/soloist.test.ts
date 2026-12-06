@@ -425,8 +425,10 @@ test("the soloist lands the changes: a note struck where a chord arrives is a to
   assert.ok(landings > enough(200), `only ${landings} landings`);
 });
 
-test("a solo breathes and keeps going: no silence inside it reaches three bars (in six-eight, where a bar is two pulses, three bars of four pulses: the same stretch of time), and it has one top note, in its last chorus", () => {
+test("a solo breathes and keeps going: no silence inside it reaches three bars (in six-eight, where a bar is two pulses, three bars of four pulses: the same stretch of time); a note tied over the barline inside a line sounds on past it, an eighth at least or up to the next note, in every meter; and it has one top note, in its last chorus", () => {
   let solos = 0;
+  let ties = 0;
+  const eighth = PPQ / 2;
   for (const { chart, options, take } of soloTakes()) {
     for (const { bars, notes } of solosOf(take)) {
       const where = `${chart.file} seed ${options.seed}, the solo from bar ${bars[0]!.index}`;
@@ -452,6 +454,32 @@ test("a solo breathes and keeps going: no silence inside it reaches three bars (
         const gap = to - from - rested;
         assert.ok(gap < barTicks * 3, `${where}: ${(gap / barTicks).toFixed(1)} bars of silence`);
       }
+      // Tied over the barline (SO-38): struck on a bar's last eighth and sounding on past the
+      // barline (its place on the grid: a style's lay-back carries a plain eighth over it too),
+      // the downbeat not struck. Held into the downbeat, it is heard there as a note on it would
+      // be: an eighth past the barline at least, or up to the next note, with less than an
+      // eighth's silence before it. A note of an idea said a beat away is the idea's, as long as
+      // it was where it was said, and is not asked.
+      const moved = new Set(
+        take.moved
+          .filter((idea) => idea.played)
+          .flatMap((idea) => idea.notes.map((one) => one.tick)),
+      );
+      notes.forEach((note, i) => {
+        if (moved.has(note.tick)) return;
+        const next = notes[i + 1];
+        const bar = barAt(take.plan.bars, note.tick)!;
+        const barline = bar.start + bar.ticks;
+        const ends = note.tick + note.duration;
+        if (note.tick !== barline - eighth || ends <= barline || !next || next.tick <= barline)
+          return;
+        ties++;
+        const silence = next.tick - ends;
+        assert.ok(
+          ends - barline >= eighth || silence < eighth,
+          `${where} ${JSON.stringify(options)}: the note tied over the barline at tick ${barline} sounds ${ends - barline} ticks past it, then ${silence} of silence`,
+        );
+      });
       const of = bars[0]!.solo!.of;
       if (of < 2 || bars.at(-1)!.solo!.chorus !== of - 1) continue;
       const top = Math.max(...notes.map((note) => note.pitch));
@@ -464,6 +492,10 @@ test("a solo breathes and keeps going: no silence inside it reaches three bars (
     }
   }
   assert.ok(solos > enough(40), `only ${solos} solos`);
+  // A style that ties over the barline (SO-38) is asked of enough ties to mean something: jazz
+  // has about a thousand on the full run, three hundred on a push.
+  if (STYLES.some((style) => style.solo.habits.tie > 0))
+    assert.ok(ties > enough(600), `only ${ties} notes tied over the barline`);
 });
 
 /**

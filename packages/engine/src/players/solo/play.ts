@@ -884,7 +884,10 @@ function realiseBreathing(
     const over = tick + spot.hold > bar.start + bar.ticks ? slot.bars[inSlot + 1] : undefined;
     const endsIn = over ?? bar;
     const held = over !== undefined && phrase.bars[inSlot + 1]?.held === true;
-    const endsLine = !next || next.spot.tick - (tick + spot.hold) >= PPQ || next.spot.bar !== bar;
+    // It ends the line where no note follows it in the bar it ends in: a note tied over the
+    // barline goes on in the line where the next note is struck in the bar it is held into.
+    const endsLine =
+      !next || next.spot.tick - (tick + spot.hold) >= PPQ || next.spot.bar !== endsIn;
     const part = phrase.bars[over ? inSlot + 1 : inSlot]?.part;
     // An idea said a beat away sounds as long as it did where it was (`Phrase.sounds`): its
     // breaths are where they were, a pulse on; its last note may give up a pulse to the end
