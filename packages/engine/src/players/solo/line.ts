@@ -450,6 +450,7 @@ export function writeLine(world: World, bars: readonly LineBar[], ask: LineAsk):
       pitches[i - 1],
       next && { tick: next.tick, pitch: pitches[i + 1]! },
       inWindow,
+      pitches[i - 2],
     );
   }
   return pitches as number[];
@@ -466,6 +467,7 @@ export function settled(
   before: number | undefined,
   next: { readonly tick: number; readonly pitch: number } | undefined,
   allowed: (pitch: number) => boolean,
+  twoBack?: number,
 ): number {
   if (!leads(spot.pool, pitch)) return pitch;
   const onward = next && next.tick - spot.tick <= EIGHTH ? next.pitch : undefined;
@@ -475,7 +477,27 @@ export function settled(
     spot.pool.ladder.find((other) => other > pitch),
   ].filter((other): other is number => other !== undefined && allowed(other));
   const fresh = beside.filter((other) => other !== before && other !== onward);
-  const choices = fresh.length > 0 ? fresh : beside;
+  // Where the note beside it is the one before and the one after too, the note in its place
+  // would be struck three times running (SO-25): the nearest rung past it instead, either
+  // way, within a fourth of that note. Not one that only leads itself, and not the note two
+  // back, which between the same two notes would make a trill (SO-49).
+  const thrice = beside.length > 0 && beside.every((other) => other === before && other === onward);
+  const past = (rungs: readonly number[]) =>
+    rungs.find(
+      (other) =>
+        other !== before &&
+        other !== twoBack &&
+        allowed(other) &&
+        Math.abs(other - before!) <= 5 &&
+        !leads(spot.pool, other),
+    );
+  const further = !thrice
+    ? []
+    : [
+        past(spot.pool.ladder.filter((other) => other < pitch).reverse()),
+        past(spot.pool.ladder.filter((other) => other > pitch)),
+      ].filter((other): other is number => other !== undefined);
+  const choices = further.length > 0 ? further : fresh.length > 0 ? fresh : beside;
   return choices.find((other) => isChordTone(spot.pool, other)) ?? choices[0] ?? pitch;
 }
 

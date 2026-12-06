@@ -225,7 +225,7 @@
   },
   "chords.lowest-note": {
     "takes": 200,
-    "mean": 62.0618,
+    "mean": 62.0617,
     "p10": 59.2836,
     "p90": 65.0455,
     "inTarget": 1

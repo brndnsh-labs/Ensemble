@@ -8,7 +8,7 @@
 import { PPQ } from "../../chart/types.ts";
 import type { Arrival } from "../../perform/harmony.ts";
 import { contextOf } from "../../perform/harmony.ts";
-import type { Quality, ToneRole } from "../../theory/chord.ts";
+import type { ToneRole } from "../../theory/chord.ts";
 import { chordFamily, chordTones } from "../../theory/chord.ts";
 import { mod12, pitchClass } from "../../theory/pitch.ts";
 import { chordScale } from "../../theory/scale.ts";
@@ -27,8 +27,8 @@ export interface Pool {
   readonly passing: ReadonlySet<number>;
   /**
    * Of those, the ones from outside the chord's scale that only lead (the bebop
-   * scale's passing tone; the key's major 9th, #11 and major 13th over an altered
-   * dominant that takes Phrygian dominant): each is on its way to the note a half step from it.
+   * scale's passing tone; the key's major 9th, #11 and major 13th over a dominant that
+   * takes Phrygian dominant): each is on its way to the note a half step from it.
    */
   readonly leading: ReadonlySet<number>;
   /** Every pitch of the pool on the instrument, low to high: the ladder a line walks. */
@@ -81,11 +81,11 @@ export function poolOf(
     leading.add(pc);
   }
 
-  // A dominant that writes its 9th altered and takes the minor key's notes on its way down
-  // to a minor chord (Phrygian dominant, X-B-11) has no major 9th, #11 or major 13th: the
-  // key's notes give them, and they go by as a tone from outside the chord's scale does,
-  // short, off the beat, on to the note a half step from them.
-  if (scale.name === "phrygian dominant" && writesAlteredNinth(chord.quality)) {
+  // A dominant that takes Phrygian dominant (X-B-11: the minor key's notes on its way down to
+  // a minor chord, whatever it writes of its 9th) has no major 9th, #11 or major 13th but one
+  // it writes: where the key's notes give them, they go by as a tone from outside the chord's
+  // scale does, short, off the beat, on to the note a half step from them.
+  if (scale.name === "phrygian dominant") {
     for (const interval of [2, 6, 9]) {
       const pc = mod12(root + interval);
       if (!all.has(pc) || chordPcs.has(pc) || inScale.has(pc)) continue;
@@ -109,10 +109,6 @@ export function poolOf(
   }
   return { arrival, tones, chord: chordPcs, scale: inScale, passing, leading, ladder };
 }
-
-/** A chord that writes a b9 or a #9. */
-const writesAlteredNinth = (quality: Quality): boolean =>
-  chordTones(quality).some((tone) => tone.interval === 13 || tone.interval === 15);
 
 export const isChordTone = (pool: Pool, pitch: number): boolean => pool.chord.has(mod12(pitch));
 
