@@ -1518,6 +1518,7 @@ function leadIn(world: World, into: Into, draw: Rng): Placed[] | null {
           notes[i - 1]?.pitch,
           next ? { tick: next.spot.tick, pitch: next.pitch } : { tick: bar.start, pitch: first },
           within,
+          notes[i - 2]?.pitch,
         );
         return { ...note, pitch };
       });

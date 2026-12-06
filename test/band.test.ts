@@ -1817,17 +1817,26 @@ test("a seat laid out of a jam is silent: none of its notes starts in a bar it s
   }
 });
 
-test("a dominant with a written b9 or #9 over its natural fifth, on its way down a fifth to a minor chord, takes that minor key's notes (Phrygian dominant, X-B-11): nobody sounds its major 9th, its #11 or its major 13th over it, and the bass and the piano no #9 the chord does not write, but for a note a half step from the one it goes to: the soloist's short and off the beat, the bass's anywhere in its line or passed through by step", () => {
+test("a dominant over its natural fifth on its way down a fifth to a minor chord, its 9th written altered (b9 or #9), or a plain V (no 9th altered, and no 13th, b13, #11 or altered fifth written), takes that minor key's notes (Phrygian dominant, X-B-11): nobody sounds its major 9th, its #11 or its major 13th over it, and the bass and the piano no #9 the chord does not write, but for a note a half step from the one it goes to: the soloist's short and off the beat, the bass's anywhere in its line or passed through by step", () => {
   let chords = 0;
   let judged = 0;
   const wrong: string[] = [];
   // The library's takes meet these chords in another style's chart, and only now and then
-  // with the soloist (#2449): a take each where a style's soloist once broke the rule, a
-  // key's note over such a chord struck on a pulse and held, or left by a whole step.
+  // with the soloist (#2449, #2450): a take each where a style's soloist once broke the rule, a
+  // key's note over such a chord struck on a pulse and held, or left by a whole step; first
+  // over a written b9 or #9, then over a V that writes neither (the blues' seed 9: a figure in
+  // threes took the note after one, which had been left for the note a half step on).
   const pinned: readonly [string, string, number, number][] = [
     ["blues", "neosoul-ballad-twelve-db.chart", 6, 60],
     ["funk", "standard-stella-by-starlight.chart", 15, 105],
     ["reggae", "jazz-ballad-twelve-ab.chart", 2, 76],
+    ["blues", "jazz-rhythm-changes-bb.chart", 8, 176],
+    ["blues", "jazz-rhythm-changes-bb.chart", 9, 176],
+    ["reggae", "jazz-rhythm-changes-bb.chart", 3, 176],
+    ["funk", "standard-autumn-leaves.chart", 1, 132],
+    ["rock", "standard-autumn-leaves.chart", 3, 132],
+    ["acoustic", "standard-autumn-leaves.chart", 1, 132],
+    ["country", "standard-autumn-leaves.chart", 11, 132],
   ];
   const once = pinned.flatMap(([id, file, seed, tempo]) => {
     const style = STYLES.find((one) => one.id === id);
@@ -1835,7 +1844,7 @@ test("a dominant with a written b9 or #9 over its natural fifth, on its way down
     const options = { mode: "jam", passes: 4, solo: true, seed, tempo } as const;
     return style ? [takeOf({ style, chart, options })] : [];
   });
-  for (const { chart, options, take } of [...takes(), ...once]) {
+  for (const { style, chart, options, take } of [...takes(), ...once]) {
     const harmony = harmonyOf(take);
     const bars = take.plan.bars;
     const toMinor = harmony.filter((arrival) => {
@@ -1845,8 +1854,10 @@ test("a dominant with a written b9 or #9 over its natural fifth, on its way down
       const written = (interval: number) =>
         chordTones(chord.quality).some((tone) => tone.interval === interval);
       const family = chordFamily(next.quality);
+      // The plain V: its 9th not altered, and nothing written that names another scale.
+      const plain = ![13, 15, 20, 18, 6, 8].some(written);
       return (
-        (written(13) || written(15)) &&
+        (written(13) || written(15) || plain) &&
         written(7) &&
         !written(21) &&
         (pitchClass(chord.root) - pitchClass(next.root) + 12) % 12 === 7 &&
@@ -1872,7 +1883,7 @@ test("a dominant with a written b9 or #9 over its natural fifth, on its way down
         if (chordTones(over.chord.quality).some((tone) => tone.interval % 12 === interval)) return;
         if (!out.includes(interval)) return;
         const measure = barAt(bars, note.tick)!;
-        const where = `${chart.file} seed ${options.seed} ${JSON.stringify(options)} bar ${measure.index}: the ${seat}'s ${note.pitch} over ${over.chord.text}`;
+        const where = `${style.id} ${chart.file} seed ${options.seed} ${JSON.stringify(options)} bar ${measure.index}: the ${seat}'s ${note.pitch} over ${over.chord.text}`;
         if (seat === "chords") {
           wrong.push(where);
           return;

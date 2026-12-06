@@ -12,7 +12,7 @@ import type { Rng } from "../../rng.ts";
 import type { ToneRole } from "../../theory/chord.ts";
 import { mod12 } from "../../theory/pitch.ts";
 import { RUN_STEP } from "./critique.ts";
-import { isChordTone } from "./harmony.ts";
+import { isChordTone, leads } from "./harmony.ts";
 import type { Spot } from "./line.ts";
 import type { Phrase, Placed } from "./phrases.ts";
 import type { Slot, World } from "./slots.ts";
@@ -212,9 +212,12 @@ function figure(
   const spots = line.slice(from, at).map((note) => note.spot);
   const { low, high } = slot;
   const inside = (pitch: number) => pitch >= low && pitch <= high;
+  // A note before it that only leads was left for the note a half step on: the figure begins there.
+  const led = leads(before.spot.pool, before.pitch);
   const starts = spots[0]!.pool.ladder
     .filter((pitch) => isChordTone(spots[0]!.pool, pitch) && allowed(spots[0]!, pitch))
     .filter((pitch) => pitch !== before.pitch && Math.abs(pitch - before.pitch) <= INTO)
+    .filter((pitch) => !led || Math.abs(pitch - before.pitch) === 1)
     .filter(inside)
     .sort((a, b) => Math.abs(a - before.pitch) - Math.abs(b - before.pitch) || a - b);
   for (const start of starts) {
