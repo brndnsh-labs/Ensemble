@@ -1211,6 +1211,45 @@
       "seat": "soloist",
       "styles": ["rock", "blues"],
       "heard": "out/solo-threes/: eight pairs, main (d3500e8e) beside the build that merged as 905a42f6 (rendered at 614a03ff with the change), the same take and bars: a figure in threes across the beat late in a solo. Five rock (rock-fifties-c on the alto sax; rock-riff-d, rock-four-chord-g, rock-three-chord-e and rock-song-a on the guitar) and three blues (blues-12-bar-a and blues-minor-am on the vibes, blues-minor-am on the alto sax), a jam of four passes. Sixteen clips."
+    },
+    {
+      "id": "jazz-country-triplets-pass",
+      "date": "2026-12-06",
+      "words": "2423 sounds great",
+      "source": "docs/decisions/soloist.md: his ear on the triplet and on the ties in jazz and the blues (2026-12-06, #2423, #2452, #2435)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "b1583389",
+      "doubt": "One line for the page; he named no clip and answered neither question apart (do the three notes come out even; does it sit in the line or sound stuck on). He said nothing of what the page put beside the clips: the first note the softest of the three in about half the triplets, runs about twice as common as turns. The four jazz takes are no longer what main plays: #2452 merged between the page and his words and lowered jazz's tie chance, so each of those solos takes another course (the device and its data are the same; he heard jazz as main plays it on out/jazz-ties/, the same day). Country's four are the same MIDI file on main. Country's two baseline lines that fell inside tolerance were written in e8253bb5, before this was written down.",
+      "seat": "soloist",
+      "styles": ["jazz", "country"],
+      "heard": "out/solo-triplets/: eight pairs, main (d0dc3734) beside the build that merged as d6e8f0f1, the same take: a phrase where one pulse's two eighths are three even notes, four turns and four runs. jazz-rhythm-changes-bb, jazz-two-five-one-c (two seeds) and standard-all-blues on the alto sax; country-sixteen-c (two seeds), country-song-g and country-ballad-g on the clean guitar; a jam of four passes. Sixteen clips."
+    },
+    {
+      "id": "jazz-ties-sound-through-pass",
+      "date": "2026-12-06",
+      "words": "2452 sounds good as well",
+      "source": "docs/decisions/soloist.md: his ear on the triplet and on the ties in jazz and the blues (2026-12-06, #2423, #2452, #2435)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "b1583389",
+      "doubt": "One line for the page; he named no clip and did not answer the second question apart (pairs 5 and 6: the piano's first strike under the held note, and a restated idea carrying its tie every other bar: fine or too much). The change was merged on his word the day before, not yet heard, with two lines past tolerance accepted (chords.overlap, chords.overlap-over-chance: docs/decisions/critic.md, 2026-12-05); this is the hearing. Jazz's three lines that fell inside tolerance were written in e8253bb5, before this was written down. The six takes are jazz as main plays it: nothing merged since moves a jazz take.",
+      "seat": "soloist",
+      "styles": ["jazz"],
+      "heard": "out/jazz-ties/: six pairs, main (d6e8f0f1) beside the build that merged as 77adaaa7, the same chart, seed and bars: a note struck on a bar's last eighth and tied over the barline, cut short on main and sounding to the next note in the build, with jazz's tie chance at 0.3 for 0.5. jazz-rhythm-changes-bb and standard-blue-in-green in 4/4, jazz-ballad-twelve-ab in 12/8, jazz-six-eight-em in 6/8; pairs 5 and 6 standard-take-the-a-train seed 114. The alto sax, a jam of four passes. Twelve clips."
+    },
+    {
+      "id": "blues-ties-pass",
+      "date": "2026-12-06",
+      "words": "2435 also passes",
+      "source": "docs/decisions/soloist.md: his ear on the triplet and on the ties in jazz and the blues (2026-12-06, #2423, #2452, #2435)",
+      "kind": "passed",
+      "medium": "notes",
+      "recorded": "b1583389",
+      "doubt": "One line for the page; he named no clip and answered neither question apart (do the ties sit or stall, and is six in a row too much, pair 7; does a top note struck an eighth early still land, pairs 1 and 8). He said nothing of what the page put beside the clips: the last chorus building less in 6/8 and 12/8, the figure in threes he passed in #2422 played a little less, no scoop on a tied landing on the alto. The blues' five baseline lines that fell inside tolerance were written in e8253bb5, before this was written down. The eight takes are the blues as main plays it.",
+      "seat": "soloist",
+      "styles": ["blues"],
+      "heard": "out/blues-ties/: eight pairs, main (d6e8f0f1) beside the build that merged as 7002bf53, the same chart, seed and bars: the blues soloist tying over the barline four times in ten where its line may. The vibes but one pair on the alto sax; one pair held at energy 0.3 and two at 0.85; two in 12/8 and one in 6/8; pair 7 blues-intro-outro-d seed 6 at 0.85, six ties in a row. A jam of four passes. Sixteen clips."
     }
   ],
   "leftOut": [
