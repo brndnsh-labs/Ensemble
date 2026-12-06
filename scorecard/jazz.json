@@ -512,11 +512,10 @@
   },
   "chords.strikes-under-the-line": {
     "takes": 34,
-    "mean": 0.1247,
-    "p10": 0.1081,
-    "p90": 0.1405,
-    "inTarget": 1,
-    "held": 2452
+    "mean": 0.1267,
+    "p10": 0.1093,
+    "p90": 0.1418,
+    "inTarget": 0.9706
   },
   "chords.strikes-in-breaths": {
     "takes": 34,
@@ -681,11 +680,10 @@
   },
   "solo.bars-that-rhyme": {
     "takes": 46,
-    "mean": 0.7196,
-    "p10": 0.5,
-    "p90": 0.9195,
-    "inTarget": 1,
-    "held": 2452
+    "mean": 0.7261,
+    "p10": 0.5106,
+    "p90": 0.8923,
+    "inTarget": 0.9783
   },
   "solo.empty-bars": {
     "takes": 46,
@@ -828,12 +826,11 @@
     "inTarget": 1
   },
   "solo.barlines-tied": {
-    "takes": 38,
-    "mean": 0.1885,
+    "takes": 41,
+    "mean": 0.1549,
     "p10": 0,
-    "p90": 0.375,
-    "inTarget": 1,
-    "held": 2452
+    "p90": 0.3421,
+    "inTarget": 0.9512
   },
   "solo.entered-early": {
     "takes": 46,

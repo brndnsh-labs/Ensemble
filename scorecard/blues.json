@@ -358,11 +358,10 @@
   },
   "chords.on-the-soloists-note": {
     "takes": 43,
-    "mean": 0.0941,
+    "mean": 0.0963,
     "p10": 0.0204,
-    "p90": 0.1553,
-    "inTarget": 0.8372,
-    "held": 2435
+    "p90": 0.1732,
+    "inTarget": 0.814
   },
   "chords.in-the-soloists-register-with-room": {
     "takes": 43,
@@ -456,12 +455,11 @@
     "inTarget": 1
   },
   "solo.thirds-and-sevenths-on-changes": {
-    "takes": 58,
-    "mean": 0.741,
-    "p10": 0.5926,
-    "p90": 0.8611,
-    "inTarget": 0.9828,
-    "held": 2435
+    "takes": 56,
+    "mean": 0.7389,
+    "p10": 0.619,
+    "p90": 0.8571,
+    "inTarget": 0.9821
   },
   "solo.beats-on-chord-tones": {
     "takes": 60,
@@ -500,11 +498,10 @@
   },
   "solo.phrases-related": {
     "takes": 56,
-    "mean": 0.6848,
+    "mean": 0.6702,
     "p10": 0.5,
     "p90": 0.875,
-    "inTarget": 1,
-    "held": 2435
+    "inTarget": 0.9821
   },
   "solo.phrase-likeness": {
     "takes": 60,
@@ -515,11 +512,10 @@
   },
   "solo.phrase-same-as-last": {
     "takes": 56,
-    "mean": 0.1092,
+    "mean": 0.114,
     "p10": 0,
     "p90": 0.25,
-    "inTarget": 0.9821,
-    "held": 2435
+    "inTarget": 0.9643
   },
   "solo.displaced": {
     "takes": 60,
@@ -621,11 +617,10 @@
   },
   "solo.builds": {
     "takes": 60,
-    "mean": 2.0814,
-    "p10": 1.4194,
-    "p90": 3.0476,
-    "inTarget": 0.8,
-    "held": 2435
+    "mean": 2.0463,
+    "p10": 1.3704,
+    "p90": 2.9965,
+    "inTarget": 0.7667
   },
   "solo.rises": {
     "takes": 60,
