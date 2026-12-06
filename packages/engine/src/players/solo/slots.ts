@@ -352,8 +352,19 @@ function phrased(
   phrases: PlanBar[][],
   chorusOf: readonly number[],
   phrasing: SoloStyle["phrasing"],
+  fromEnd: number,
 ): void {
   if (!phrasing || phrasing.length === 0) return;
+  // The solo's climb and its wind-down: in its last chorus, the phrase `fromEnd` from the end
+  // and the last (SO-05). Its top note is worked out from the solo's first chorus, the same
+  // phrase of the form, so the climb keeps the form's phrase (`withinReach`).
+  const climbs = (i: number) => {
+    const mark = phrases[i]![0]!.solo!;
+    if (mark.chorus !== mark.of - 1) return false;
+    const index = i - chorusOf.indexOf(chorusOf[i]!);
+    const count = chorusOf.filter((chorus) => chorus === chorusOf[i]).length;
+    return index === Math.max(0, count - 1 - fromEnd) || index === count - 1;
+  };
   const whole = (bars: readonly PlanBar[]) =>
     bars.length === 4 && bars[0]!.phrase.bar === 0 && bars[0]!.phrase.length === 4;
   let chorus = -1;
@@ -373,7 +384,7 @@ function phrased(
       b[0]!.index === a[3]!.index + 1 &&
       a[0]!.section.occurrence === b[0]!.section.occurrence &&
       a[0]!.section.bars % 8 === 0;
-    if (!spans || a[0]!.solo!.chorus === 0) continue;
+    if (!spans || a[0]!.solo!.chorus === 0 || climbs(i) || climbs(i + 1)) continue;
     const first = PHRASINGS[phrasing[span++ % phrasing.length]!];
     const bars = [...a, ...b];
     [phrases[i], phrases[i + 1]] = [bars.slice(0, first), bars.slice(first)];
@@ -432,7 +443,7 @@ function slotsOf(plan: Plan, solo: SoloStyle, instrument: SoloInstrument): Slot[
     chorusOf.push(continues(i) ? chorusOf[i - 1]! : (chorusOf[i - 1] ?? -1) + 1);
   });
   // Two four-bar phrases as the style phrases them: as many phrases, in the same choruses.
-  phrased(phrases, chorusOf, solo.phrasing);
+  phrased(phrases, chorusOf, solo.phrasing, solo.arc.peak.fromEnd);
 
   const slots: Slot[] = [];
   let soloIndex = -1;

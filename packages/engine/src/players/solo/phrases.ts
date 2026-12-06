@@ -1088,15 +1088,24 @@ export function phrasesFor(
    */
   const layout = (idea: Phrase): number[] => {
     let from = slot.bars.map((_, i) => (idea.bars[i] && idea.bars[i]!.part !== "F" ? i : -1));
-    // An idea shorter than the slot is fitted as a shape is (SO-09): a line bar of its own
-    // rhythm added at the front for each bar it is short, and then the idea, to the slot's end.
+    // An idea shorter than the slot is fitted as a shape is (SO-09): a line bar added at the
+    // front for each bar it is short (`added`), and then the idea, to the slot's end; where that
+    // makes more line bars in a row than one breath carries, as a shape may not, it is not.
     const short = slot.bars.length - idea.bars.length;
     if (
       short > 0 &&
       idea.bars.some((bar) => bar.part === "L") &&
       !idea.bars.some((bar) => bar.part === "F")
     ) {
-      from = [...Array<number>(short).fill(ADDED), ...idea.bars.map((_, i) => i)];
+      const fitted = [...Array<number>(short).fill(ADDED), ...idea.bars.map((_, i) => i)];
+      const parts = fitted.map((i) => (i === ADDED ? "L" : idea.bars[i]!.part));
+      const run = Math.max(
+        ...parts
+          .join("")
+          .split(/[^L]/)
+          .map((line) => line.length),
+      );
+      if (run <= lungs) from = fitted;
     }
     const rests = (i: number) => i === -1 || (i >= 0 && idea.bars[i]!.part === "R");
     if (memory.endedEmpty && rests(from[0]!)) from = [...from.slice(1), -1];
@@ -1112,10 +1121,33 @@ export function phrasesFor(
     }
     return from;
   };
-  const barsOf = (idea: Phrase, from: readonly number[]): BarPlan[] =>
-    from.map((i) =>
-      i === ADDED ? idea.bars.find((bar) => bar.part === "L")! : i < 0 ? REST : idea.bars[i]!,
-    );
+  const barsOf = (idea: Phrase, from: readonly number[]): BarPlan[] => {
+    const plans = from.map((i) => (i < 0 ? REST : idea.bars[i]!));
+    for (let b = from.lastIndexOf(ADDED); b >= 0; b--) plans[b] = added(b, plans[b + 1]!);
+    return plans;
+  };
+  /**
+   * A line bar added in front of an idea said in a longer slot (`layout`): a line bar like any
+   * other, its cell drawn by its own bar as a shape's next line bar's is, the bar after it said
+   * again only as often as the style riffs (SO-18), and its flags its own.
+   */
+  const added = (b: number, next: BarPlan): BarPlan => {
+    const draw = rng.fork("added", b);
+    const own = slot.level.cells;
+    const others = own.filter((cell) => cell !== next.cell);
+    const riff = next.part === "L" && draw.fork("riff").chance(solo.habits.riff);
+    const cell =
+      riff || others.length === 0 ? next.cell || own[0]! : draw.fork("cell").pick(others);
+    const { stab } = solo.habits;
+    return {
+      part: "L",
+      cell,
+      again: false,
+      // Stabbed or not goes with the figure: a bar said again agrees with the bar it says.
+      stab: riff ? next.stab : stab > 0 && draw.fork("stab", cell).chance(stab),
+      tied: false,
+    };
+  };
   const remembered =
     (
       idea: Phrase,
@@ -1152,10 +1184,7 @@ export function phrasesFor(
     };
     // Cut to a shorter slot (`layout`), a bar of it that plays left out, the idea is not said
     // whole, and is not said a beat away: an idea moved is heard by every note of it.
-    if (
-      from.includes(ADDED) ||
-      idea.bars.some((bar, i) => bar.pitches.length > 0 && !from.includes(i))
-    ) {
+    if (idea.bars.some((bar, i) => bar.pitches.length > 0 && !from.includes(i))) {
       return withTwin(kind, plans, ask, compose(kind, plans, ask));
     }
     return remade(kind, plans, ask);

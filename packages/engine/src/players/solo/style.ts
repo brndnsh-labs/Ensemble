@@ -485,9 +485,12 @@ export interface SoloStyle {
 
   /**
    * Phrases off the form's four-bar grid (SO-66): two four-bar phrases of a section that make an
-   * eight-bar span are phrased as these say, taken in turn over a chorus's spans from its top
-   * (the first span the first, and round again): `4+4` as the form has them, `3+5` a three-bar
-   * phrase and then five, `5+3` five and then three. A span is two whole four-bar phrases of one
+   * eight-bar span are phrased as these say: `4+4` as the form has them, `3+5` a three-bar phrase
+   * and then five, `5+3` five and then three. They are taken in turn by the spans of a solo
+   * counted from its second chorus (the first span the first, and round again, on through its
+   * choruses); the solo's first chorus is never regrouped, nor in its last chorus the span its
+   * climb or its wind-down is in. So a solo of one chorus (a song's, a two-pass jam's) keeps the
+   * form's phrases throughout. A span is two whole four-bar phrases of one
    * section, the first of them an odd one of the section (its first, third, ...), in a section of
    * eight bars or a multiple of eight (so never a twelve-bar blues, whose IV wants its fifth
    * bar), all of it the soloist's and in one chorus; nothing is regrouped across a section, a
