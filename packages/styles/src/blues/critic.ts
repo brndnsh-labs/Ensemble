@@ -217,6 +217,10 @@ export const bluesCritic: CriticStyle = {
     "solo.wide-leaps": { max: 0.05, kind: "intent", minCases: 20 },
     "solo.trills": { max: 0.05, kind: "intent", minCases: 20 },
     "solo.repeated-notes": { max: 0.07, kind: "intent", minCases: 20 },
+    // Of the barlines a run crosses, some are tied over (SO-38, ST-blues-42: a chance of 0.4 at
+    // each the line may lean over): 11% over everything. As jazz's, by take it is none to half;
+    // a take that ties at most barlines would be a mannerism.
+    "solo.barlines-tied": { max: 0.5, kind: "measured", minCases: 10 },
     // Not a target for the music: a ceiling one take in ten sat above when it was set, so that
     // the scorecard would name the worst solos. The measure names them by itself now (#2247);
     // the ceiling stays because `score --check` has held the share under it since.
