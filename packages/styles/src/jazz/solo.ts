@@ -602,8 +602,10 @@ export const jazzSolo: SoloStyle = {
     riff: 0.08,
     riffIs: "sequence",
     stab: 0,
-    // Half the barlines a run could be tied over (ST-jazz-38).
-    tie: 0.5,
+    // Over a third of the barlines a run could be tied over (ST-jazz-38): about a fifth of the
+    // barlines a line crosses are heard tied (SO-38), now that a tie sounds through. At a half,
+    // with ties sounding, it was three in ten (#2452).
+    tie: 0.37,
     chromatic: 0.45,
     enclosure: 0.25,
     // Most phrases that would start on the one are led in from beat 4 (ST-jazz-38). The

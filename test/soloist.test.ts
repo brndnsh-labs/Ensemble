@@ -493,9 +493,9 @@ test("a solo breathes and keeps going: no silence inside it reaches three bars (
   }
   assert.ok(solos > enough(40), `only ${solos} solos`);
   // A style that ties over the barline (SO-38) is asked of enough ties to mean something: jazz
-  // has about a thousand on the full run, three hundred on a push.
+  // has about 750 on the full run, 225 on a push.
   if (STYLES.some((style) => style.solo.habits.tie > 0))
-    assert.ok(ties > enough(600), `only ${ties} notes tied over the barline`);
+    assert.ok(ties > enough(450), `only ${ties} notes tied over the barline`);
 });
 
 /**
