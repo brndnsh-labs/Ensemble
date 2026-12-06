@@ -17,7 +17,7 @@ import type { Pool } from "./harmony.ts";
 import { EIGHTH, isChordTone, poolOf } from "./harmony.ts";
 import { SOLO_INSTRUMENTS } from "./instruments.ts";
 import type { Density, SoloInstrument, SoloStyle } from "./style.ts";
-import { MOST_BUSY } from "./style.ts";
+import { MOST_BUSY, PHRASINGS } from "./style.ts";
 
 /** What a bar of a phrase is: a line bar, an end bar, a rest, or the final note of the take. */
 export type Part = "L" | "E" | "R" | "F";
@@ -337,6 +337,59 @@ function withinReach(
   });
 }
 
+/**
+ * The form's phrases regrouped as the style phrases them (`SoloStyle.phrasing`), in place: each
+ * eight-bar span split where the style's phrasing for it says. The solo's first chorus keeps
+ * the form's fours: the solo is stated on the grid before it is played across it. From its
+ * second chorus the phrasing is taken in turn by the spans, counted on through the solo's
+ * choruses, so a short form is not regrouped at the same place every chorus. A span is two
+ * whole four-bar phrases of one section, the first an odd one of the section (its first,
+ * third, ...), in a section of a multiple of eight bars, the soloist's throughout and in one
+ * chorus. Read from the plan alone and counted from the solo's start, never from the jam's
+ * length: a pass already played is phrased as it was however long the jam runs.
+ */
+function phrased(
+  phrases: PlanBar[][],
+  chorusOf: readonly number[],
+  phrasing: SoloStyle["phrasing"],
+): void {
+  if (!phrasing || phrasing.length === 0) return;
+  const whole = (bars: readonly PlanBar[]) =>
+    bars.length === 4 && bars[0]!.phrase.bar === 0 && bars[0]!.phrase.length === 4;
+  let chorus = -1;
+  let span = 0;
+  for (let i = 0; i + 1 < phrases.length; i++) {
+    if (chorusOf[i] !== chorus) {
+      chorus = chorusOf[i]!;
+      if (phrases[i]![0]!.solo!.chorus === 0) span = 0;
+    }
+    const [a, b] = [phrases[i]!, phrases[i + 1]!];
+    const spans =
+      chorusOf[i + 1] === chorus &&
+      whole(a) &&
+      whole(b) &&
+      a[0]!.phrase.index % 2 === 0 &&
+      b[0]!.phrase.index === a[0]!.phrase.index + 1 &&
+      b[0]!.index === a[3]!.index + 1 &&
+      a[0]!.section.occurrence === b[0]!.section.occurrence &&
+      a[0]!.section.bars % 8 === 0;
+    if (!spans || a[0]!.solo!.chorus === 0) continue;
+    const first = PHRASINGS[phrasing[span++ % phrasing.length]!];
+    const bars = [...a, ...b];
+    [phrases[i], phrases[i + 1]] = [bars.slice(0, first), bars.slice(first)];
+    i++;
+  }
+}
+
+/**
+ * The bar a slot's draws are held by: the first bar of the form's phrase it stands for. A
+ * phrase regrouped off the grid (`phrased`) keeps its own: of a span phrased 3+5, the five
+ * bars draw as the second four-bar phrase would, not as the first, whose last bar they open on.
+ */
+export function heldBy(slot: Slot): PlanBar {
+  return slot.bars.find((bar) => bar.phrase.bar === 0) ?? slot.bars[0]!;
+}
+
 /** The slots of every solo in the plan, in the order they are played. */
 function slotsOf(plan: Plan, solo: SoloStyle, instrument: SoloInstrument): Slot[] {
   // Phrases first, then the choruses they belong to.
@@ -378,6 +431,8 @@ function slotsOf(plan: Plan, solo: SoloStyle, instrument: SoloInstrument): Slot[
   phrases.forEach((_, i) => {
     chorusOf.push(continues(i) ? chorusOf[i - 1]! : (chorusOf[i - 1] ?? -1) + 1);
   });
+  // Two four-bar phrases as the style phrases them: as many phrases, in the same choruses.
+  phrased(phrases, chorusOf, solo.phrasing);
 
   const slots: Slot[] = [];
   let soloIndex = -1;

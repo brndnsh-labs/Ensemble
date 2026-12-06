@@ -468,6 +468,13 @@
     "p90": 0,
     "inTarget": null
   },
+  "solo.phrases-begun-on-the-grid": {
+    "takes": 60,
+    "mean": 1,
+    "p10": 1,
+    "p90": 1,
+    "inTarget": null
+  },
   "solo.moved-played": {
     "takes": 28,
     "mean": 0,

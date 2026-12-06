@@ -597,6 +597,12 @@ export const jazzSolo: SoloStyle = {
   // fewer places and a run would otherwise be nearly all of them. 0.15 of phrases are offered one.
   triplet: { chance: 0.15, turn: 3, run: 1 },
 
+  // Phrases off the four-bar grid (SO-66, #2424): of every four eight-bar spans of a chorus, the
+  // second is phrased three bars and then five. In an AABA of eight-bar sections that is the
+  // second A: the first A states the form as written, the second starts its answer a bar early
+  // and runs it five bars into the bridge's door. On a sixteen-bar chorus, its second half.
+  phrasing: ["4+4", "3+5", "4+4", "4+4"],
+
   habits: {
     // A bar seldom comes straight back (SO-18); when it does it is a sequence.
     riff: 0.08,

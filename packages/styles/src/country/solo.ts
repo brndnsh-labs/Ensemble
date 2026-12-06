@@ -406,6 +406,13 @@ export const countrySolo: SoloStyle = {
   // otherwise be nearly all of them. 0.2 of phrases are offered one.
   triplet: { chance: 0.2, turn: 3, run: 1 },
 
+  // Phrases off the four-bar grid (SO-66, #2424): every other eight-bar span of a chorus is phrased
+  // five bars and then three. Country's sections are mostly sixteen bars (or an eight and an
+  // eight): the first half stays square, and the second runs its line on over the grid's line
+  // to land a bar late, leaving three bars to answer into the turnaround. The other way round
+  // from jazz's, so the two between them play both.
+  phrasing: ["4+4", "5+3"],
+
   habits: {
     // A lick said again 0.35 (ST-country-08), as it was.
     riff: 0.35,

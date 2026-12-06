@@ -92,6 +92,10 @@ export interface Form {
 export type Contour = "arch" | "fall" | "climb" | "wave";
 export const CONTOURS: readonly Contour[] = ["arch", "fall", "climb", "wave"];
 
+/** How an eight-bar span of two four-bar phrases is phrased (`SoloStyle.phrasing`): the first phrase's bars, by name. */
+export type Phrasing = "4+4" | "3+5" | "5+3";
+export const PHRASINGS: Readonly<Record<Phrasing, number>> = { "4+4": 4, "3+5": 3, "5+3": 5 };
+
 /**
  * The most the player's setting at its top asks of any style: levels lifted, and
  * the share of its room given up: every phrase a level busier than its arc asks,
@@ -478,6 +482,18 @@ export interface SoloStyle {
     readonly turn: number;
     readonly run: number;
   };
+
+  /**
+   * Phrases off the form's four-bar grid (SO-66): two four-bar phrases of a section that make an
+   * eight-bar span are phrased as these say, taken in turn over a chorus's spans from its top
+   * (the first span the first, and round again): `4+4` as the form has them, `3+5` a three-bar
+   * phrase and then five, `5+3` five and then three. A span is two whole four-bar phrases of one
+   * section, the first of them an odd one of the section (its first, third, ...), in a section of
+   * eight bars or a multiple of eight (so never a twelve-bar blues, whose IV wants its fifth
+   * bar), all of it the soloist's and in one chorus; nothing is regrouped across a section, a
+   * chorus or a pass. By rule, never by chance. Left out, every phrase is the form's.
+   */
+  readonly phrasing?: readonly Phrasing[];
 
   readonly habits: {
     /** A line bar plays the bar before it again: a riff, a sequence (SO-18). */

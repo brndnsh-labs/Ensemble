@@ -216,6 +216,8 @@ function cellNotes(symbols: readonly string[]): { at: number; end: number }[] {
 }
 const PLAIN = { again: false, stab: false, tied: false };
 const REST: BarPlan = { part: "R", cell: "", ...PLAIN };
+/** In a layout (`Slot` bars to an idea's), a line bar added in front of an idea said in a longer slot. */
+const ADDED = -2;
 const playing = (bar: { part: Part }) => bar.part !== "R";
 
 /** A bar's spots, and whether the bar before was in fact tied into it. */
@@ -1086,15 +1088,34 @@ export function phrasesFor(
    */
   const layout = (idea: Phrase): number[] => {
     let from = slot.bars.map((_, i) => (idea.bars[i] && idea.bars[i]!.part !== "F" ? i : -1));
-    const rests = (i: number) => i < 0 || idea.bars[i]!.part === "R";
+    // An idea shorter than the slot is fitted as a shape is (SO-09): a line bar of its own
+    // rhythm added at the front for each bar it is short, and then the idea, to the slot's end.
+    const short = slot.bars.length - idea.bars.length;
+    if (
+      short > 0 &&
+      idea.bars.some((bar) => bar.part === "L") &&
+      !idea.bars.some((bar) => bar.part === "F")
+    ) {
+      from = [...Array<number>(short).fill(ADDED), ...idea.bars.map((_, i) => i)];
+    }
+    const rests = (i: number) => i === -1 || (i >= 0 && idea.bars[i]!.part === "R");
     if (memory.endedEmpty && rests(from[0]!)) from = [...from.slice(1), -1];
     const echo = idea.bars.findLastIndex((bar) => bar.part === "E");
     while (echo >= 0 && from.filter(rests).length > emptyAllowed)
       from[from.findLastIndex(rests)] = echo;
+    // An idea longer than the slot is cut, and lands where the slot ends, as a shape cut to a
+    // shorter phrase keeps its end bar (SO-09): a line bar left last says the idea's ending,
+    // so the phrase is not run into the next without its breath.
+    const last = from.length - 1;
+    if (echo >= 0 && idea.bars.length > from.length && idea.bars[from[last]!]?.part === "L") {
+      from[last] = echo;
+    }
     return from;
   };
   const barsOf = (idea: Phrase, from: readonly number[]): BarPlan[] =>
-    from.map((i) => (i < 0 ? REST : idea.bars[i]!));
+    from.map((i) =>
+      i === ADDED ? idea.bars.find((bar) => bar.part === "L")! : i < 0 ? REST : idea.bars[i]!,
+    );
   const remembered =
     (
       idea: Phrase,
@@ -1122,12 +1143,22 @@ export function phrasesFor(
     move: (pitch: number, spot: Spot) => number,
   ): Phrase => {
     const from = layout(idea);
-    return remade(kind, barsOf(idea, from), {
+    const plans = barsOf(idea, from);
+    const ask: Ask = {
       contour: shaped("arch"),
       ending,
       given: remembered(idea, from, move),
       bent: rememberedBends(idea, from),
-    });
+    };
+    // Cut to a shorter slot (`layout`), a bar of it that plays left out, the idea is not said
+    // whole, and is not said a beat away: an idea moved is heard by every note of it.
+    if (
+      from.includes(ADDED) ||
+      idea.bars.some((bar, i) => bar.pitches.length > 0 && !from.includes(i))
+    ) {
+      return withTwin(kind, plans, ask, compose(kind, plans, ask));
+    }
+    return remade(kind, plans, ask);
   };
 
   /** The idea with a new last bar, coming to rest above or below where it did. */
