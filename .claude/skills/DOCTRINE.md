@@ -1,4 +1,4 @@
-<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=944ee3c4a772 — managed by the-cycle; edit the template, not this file -->
+<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=b10ac7ded449 — managed by the-cycle; edit the template, not this file -->
 # Pipeline doctrine (shared)
 
 The rules every ensemble pipeline skill shares; a skill citing `§N` means this file. **Read it
@@ -7,11 +7,6 @@ once per session if it isn't already in context.**
 It holds what you can't infer from the code: this repo's tracker, gates, brakes, and delivery
 policy, plus a few lessons that cost something to learn. It does not tell you how to engineer.
 Where it's silent, use your judgment.
-
-**How this repo works.** `CLAUDE.md` holds the rules and `pnpm lint` the ones a machine can check; this pipeline is only the order of work. Where they disagree, `CLAUDE.md` wins and the disagreement is a finding.
-
-- An issue whose Acceptance asks for a unit test, a mock or a new Playwright spec is mis-scoped: restate it as a property, a corpus row, a golden or a scorecard metric (`docs/TESTING.md`).
-- The issue is the unit of work. Where the work stands is on the issues and pull requests, never in a file; `docs/decisions/` is the record of why.
 
 ---
 
@@ -128,13 +123,6 @@ pnpm score
 
 A spawned agent's "gates green" or "done" is a claim: re-run the gates yourself and confirm its
 files actually changed before you rely on it.
-
-- **`pnpm check`** is typecheck, lint and the engine suite under its budget in CPU seconds (`scripts/budget.ts`). An exceeded budget fails it, and the answer is to consolidate or delete: raising a limit is a §5 brake. Lint is biome and `scripts/rules.ts`, the standing rules a machine can hold; a failure there is the rule speaking, never something to route around.
-- **`pnpm score`** holds every style's scorecard to its baseline in `scorecard/<style>.json`, and its own output says what failed and what to run. A baseline says what `main` plays: a change that moves the scorecard runs `pnpm ensemble score --update` and commits what it writes, and the PR reports the movement in numbers. A drop it will not write is held under its issue (`--update --issue <n>`) until `--update --drops` on his pass (§5).
-- **A golden that moved** (`test/goldens/`) is either the point of the change or a bug. Never rewrite goldens to get green without knowing which notes moved; lint asks for the line in `docs/decisions/`.
-- **Before a listening gate**, also `pnpm test:full` (six seeds).
-- **CI runs more than the local gates**: `pnpm smoke` (the browser journeys, needs Google Chrome) and `pnpm image`. Run `pnpm smoke` locally when the diff touches `packages/app`, `packages/audio` or `smoke/`.
-- **A musical change is not done on green.** Green proves the rules held. If the change can be heard, it also needs its page under `out/` with the measurements beside each clip.
 
 ## §5 Autonomy & brakes
 

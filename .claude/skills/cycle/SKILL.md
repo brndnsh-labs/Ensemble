@@ -2,7 +2,7 @@
 name: cycle
 description: Build and ship ensemble work end to end — read the issue, build it, run the gates, review it at the depth its risk deserves, fix what review finds, and open the PR (queuing server-side auto-merge for a safe story). Stops only on a brake or a real judgment call. Usage `/cycle #<n>` · `/cycle next` · `/cycle --all` · `/cycle <plain-English idea>` · add `--deploy`.
 ---
-<!-- cycle:rendered template=skills/cycle.md.tmpl hash=792d2030d6ed — managed by the-cycle; edit the template, not this file -->
+<!-- cycle:rendered template=skills/cycle.md.tmpl hash=889ef4f8f9f3 — managed by the-cycle; edit the template, not this file -->
 
 # /cycle — build and ship
 
@@ -50,14 +50,6 @@ needs a call) and comment why, so nothing is stranded in progress.
 
 **Unattended runs** stop for no progress, not elapsed time: if a story has produced no new diff,
 green gate, or CI transition for about 30 minutes, stop and report what's stuck.
-
-## Building here
-
-- Read the docs the change touches before building: `docs/CHART_FORMAT.md` for the format, `docs/MUSIC_NOTES.md` and its part under `docs/music-notes/` for a player, `docs/AUDIO_NOTES.md` for audio.
-- A change prompted by Brandon's ear lands as a property or a critic metric first, in its own commit, failing or moving; then the code that satisfies it.
-- If goldens moved on purpose: `pnpm goldens`, and the line in `docs/decisions/` saying why.
-- If the change can be heard or seen: write its page under `out/<name>/` (not committed), each clip or picture with what was measured beside it, before and after where that applies. `pnpm levels` before asking an ear about loudness.
-- App work: look at it (`node scripts/look.ts`, light and dark, phone size) before calling it built.
 
 ## Shipping here
 

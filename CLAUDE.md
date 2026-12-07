@@ -23,23 +23,7 @@ A browser-based generative backing band. `docs/BRIEF.md` says what it is for and
 
 ## The repository
 
-- **It is public** (github.com/brndnsh-labs/Ensemble, AGPL-3.0). Everything committed is published: no secrets, and nothing about the network the sites run on beyond what is already here.
-- **Work is tracked in GitHub issues and built through the pipeline** (`.claude/skills/`; its rules are `.claude/skills/DOCTRINE.md`). The skills are rendered from `.cycle/` by `cycle update`: change that, never a rendered skill.
-- **Issue work lands through a pull request**, on a branch from `origin/main`, and merges itself when the `build` check is green (`gh pr merge --auto --squash`). A minor docs or tooling edit may go straight to `main`.
-- **A merge or push to `main` is a release: to the test site, then to production.** Nobody releases by hand. Do not run the workflow by hand (`gh workflow run ci`), and do nothing on the Docker host, without Brandon's word.
+- **The gates are `pnpm check` and `pnpm score`.**
+- **The repository is public and a push to `main` is a release.** Commit nothing private; do not release or touch the host without Brandon's word.
 - **The old version is the `legacy` branch.** Do not read it, merge it or copy from it.
 - **Something for Brandon's ear or eye is a page**, written under `out/` (not committed) with what was measured beside each clip or picture, and nothing merged on a claim that it sounds or looks good.
-
-## Commands
-
-`package.json` lists the scripts, each script under `scripts/` says what it does and takes at its top, and `pnpm -s ensemble --help` is the CLI. The gates are `pnpm check` (typecheck, lint, the engine suite under a budget in CPU seconds) and `pnpm score` (every style's scorecard against its baseline). What the names do not say:
-
-- `pnpm test:full`: the suite on six seeds; run before a gate.
-- `pnpm ensemble read <chart>`: a take as a transcription, for reading what the band plays.
-- `pnpm ensemble score --update`: writes the baselines (`scorecard/<style>.json`) to what the branch plays, every line but a drop it holds; never edit one by hand.
-- `pnpm ears`: Brandon's verdicts by ear beside the scorecards as they stood.
-- `pnpm goldens`: rewrites the golden takes; then say why in `docs/decisions/`.
-- `node scripts/look.ts`: a picture of the app in headless Chrome, for checking work.
-- `pnpm levels`, `pnpm render:audio`, `pnpm audition`: loudness measured, a take rendered to a file, the audition page served.
-
-A take is its chart, style, options, and seed: the same four always give the same MIDI file.
