@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the gate 3 audition files to out/gate-3/. See docs/MILESTONES.md.
+# Writes the gate 3 audition files to out/gate-3/.
 # Safe to run again: the same commands always write the same files.
 # Every take is saved beside its MIDI file as a recipe (.json) that
 # `ensemble replay` plays back exactly.

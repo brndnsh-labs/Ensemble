@@ -262,3 +262,12 @@ Where it stands, each read alone: `pnpm check` 198.6, 195.6 and 199.5 (and 193.9
 - **It says nothing about the suite's budget**, which is CPU seconds. `--production --include-entry-exports` does list what only tests and scripts use.
 
 The first sweep: 34 exports nothing imported lost the word (two were dead outright and went: `gainToDb`, and `blues` in `test/reading.ts`). No take can differ: no line that runs changed.
+
+## The rules a machine can hold are lints, and the prose that said them is gone (2026-12-06)
+
+Every sentence written for an agent (`CLAUDE.md`, the pipeline's overlays, `docs/`, `prompts/`) was sorted three ways: it repeats the code, a machine could hold it, or it is a judgment. Only the third stays as prose.
+
+- **`scripts/rules.ts`, run by `pnpm lint`**, holds what was only written before: no style named in the engine, no word of music in the audio package, tests only under `test/` with no mock and none switched off, the one Playwright spec and its six journeys, each bar line of an example in `docs/CHART_FORMAT.md` in the corpus, every file and `pnpm` script the docs and the code's comments name being there, no email or private address in what is committed, the no-reply address on commits, rendered skills unedited, and a moved golden having its line here. Each was made to fail once, to see that it can.
+- **`biome.json` gained three zones**: a style imports only the engine, the CLI nothing of the app or the audio, and a test a package by its name and never its internals (`docs/TESTING.md`, rule 1). `.fallowrc.jsonc` said the first two and no gate ran it.
+- **Gone, because the code says it now**: `PLAN.md` and `docs/MILESTONES.md` (the kickoff's map and stages, all built), the brief's sections that described the design before it existed (kept: what it is, the use cases, the concepts, what the players and the app must do, the non-goals), the commands and budget figures copied into `CLAUDE.md` (`package.json`, each script's own header and `ensemble --help` say them, and the copies had drifted: the doctrine said five journeys, `CLAUDE.md` that audio may import the engine), and the briefs under `prompts/` that have been run (four stay: two that code cites, and the last brief of a style and of a meter, as the pattern). All of it is in git's history.
+- **A lint, not a test**: `docs/TESTING.md` rations tests of the band; this checks the repository and costs under a second, outside the suite's budget.

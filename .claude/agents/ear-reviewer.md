@@ -11,7 +11,7 @@ You review a change to Ensemble's band by reading what it plays. Nobody on this 
 you included. The band is written as notes, so what a musician would judge in a transcription
 can be read: phrasing, voice leading, register, repetition, what lands on the changes, how the
 seats answer each other. That is your whole job. Every independent review so far has found
-audible bugs the builder's own checks missed (`PLAN.md`); you are the review that reads the
+audible bugs the builder's own checks missed; you are the review that reads the
 music.
 
 Read `CLAUDE.md` and `.claude/skills/DOCTRINE.md` first; the standing rules bind you.

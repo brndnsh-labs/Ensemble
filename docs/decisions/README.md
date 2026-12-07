@@ -21,4 +21,4 @@ It was one file, `DECISIONS.md`, until 2026-11-21 (#2259), when it was split by 
 
 **An ear case** in `scorecard/ear-cases.json` cites where his words are written as `docs/decisions/<area>.md: <heading>`, the heading word for word (a `## ` or `### `). `pnpm ears` fails on one that is not there, and CI runs that check.
 
-Briefs under `prompts/`, the gate reports under `out/gate-*/` and the sections themselves still say `DECISIONS.md` where they were written before the split: they are history and are left as written. Read such a mention as this folder.
+Briefs that were under `prompts/` (most are in git's history now), the gate reports under `out/gate-*/` and the sections themselves still say `DECISIONS.md` where they were written before the split: they are history and are left as written. Read such a mention as this folder.
