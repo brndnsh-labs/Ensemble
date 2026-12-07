@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --build",
-    "lint": "biome check .",
+    "lint": "biome check . && node scripts/rules.ts",
     "format": "biome check --write .",
     "test": "node scripts/budget.ts engine node scripts/test.ts",
     "test:full": "ENSEMBLE_SEEDS=6 node scripts/budget.ts engine-full node scripts/test.ts",
