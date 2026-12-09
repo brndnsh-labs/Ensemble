@@ -82,6 +82,8 @@ Musical quality is statistical. "Is the soloist aimless" is a distribution over 
 5. **Deleting a test that no longer earns its place is normal maintenance.**
 6. **Playwright is for looking, not for accumulating.** Drive the app freely to verify your own work in a headless session. Do not commit a spec unless it is one of the six journeys.
 
+`pnpm lint` holds the parts of this a machine can (`scripts/rules.ts`, `biome.json`): where tests live, what they import, no mocks, and the journey count.
+
 ## Budgets
 
 | Suite | Limit | When it runs |

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the gate 2 audition files to out/gate-2/. See docs/MILESTONES.md.
+# Writes the gate 2 audition files to out/gate-2/.
 # Safe to run again: the same commands always write the same files.
 set -eu
 cd "$(dirname "$0")/.."

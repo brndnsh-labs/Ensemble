@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the gate 5 audition files to out/gate-5/. See docs/MILESTONES.md.
+# Writes the gate 5 audition files to out/gate-5/.
 # Each take is rendered through the real sampler and mixer in a headless
 # Chrome (scripts/render-audio.ts), then encoded to .m4a so that any player
 # on a laptop or a phone will open it. The audio is not kept in git: running

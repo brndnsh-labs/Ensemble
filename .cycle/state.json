@@ -1,12 +1,12 @@
 {
   "upstream": "f4dd2eb",
   "files": {
-    ".claude/skills/DOCTRINE.md": "fcb277b06b90",
-    ".claude/skills/cycle/SKILL.md": "65f4d2bf56bf",
+    ".claude/skills/DOCTRINE.md": "b10ac7ded449",
+    ".claude/skills/cycle/SKILL.md": "889ef4f8f9f3",
     ".claude/skills/intake/SKILL.md": "dbe98b845157",
-    ".claude/skills/review/SKILL.md": "717d81b97146",
+    ".claude/skills/review/SKILL.md": "cd614b5420b6",
     ".claude/skills/next/SKILL.md": "ba5a0dcd8d9b",
-    ".claude/skills/scout/SKILL.md": "bb988322b450",
+    ".claude/skills/scout/SKILL.md": "3bb73500dd14",
     ".claude/skills/wrap-up/SKILL.md": "ca11b2eeab49",
     ".claude/skills/dep-update/SKILL.md": "f6b2f5dce742",
     ".claude/skills/deploy-prod/SKILL.md": "20f0392451fd",

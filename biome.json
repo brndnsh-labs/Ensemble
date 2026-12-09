@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "**",
@@ -16,14 +20,25 @@
       "!.claude"
     ]
   },
-  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
   "linter": {
     "rules": {
       "preset": "recommended",
-      "style": { "noNonNullAssertion": "off" }
+      "style": {
+        "noNonNullAssertion": "off"
+      }
     }
   },
-  "plugins": [{ "path": "./tools/no-ambient-inputs.grit", "includes": ["packages/engine/src/**"] }],
+  "plugins": [
+    {
+      "path": "./tools/no-ambient-inputs.grit",
+      "includes": ["packages/engine/src/**"]
+    }
+  ],
   "overrides": [
     {
       "includes": ["packages/audio/src/**"],
@@ -57,6 +72,66 @@
                   {
                     "group": ["node:*", "@ensemble/*"],
                     "message": "The engine imports nothing outside itself: no Node, no other packages."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/styles/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["node:*", "@ensemble/*", "!@ensemble/engine"],
+                    "message": "A style is data: it imports the engine's types and nothing else."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/cli/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@ensemble/audio", "@ensemble/app"],
+                    "message": "The CLI plays no sound and shows no screen: it imports the engine and the styles."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["test/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**", "@ensemble/*/**"],
+                    "message": "Public API only (docs/TESTING.md, rule 1): a test imports a package by its name, never its internals."
                   }
                 ]
               }

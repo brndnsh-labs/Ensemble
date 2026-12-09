@@ -262,3 +262,31 @@ Where it stands, each read alone: `pnpm check` 198.6, 195.6 and 199.5 (and 193.9
 - **It says nothing about the suite's budget**, which is CPU seconds. `--production --include-entry-exports` does list what only tests and scripts use.
 
 The first sweep: 34 exports nothing imported lost the word (two were dead outright and went: `gainToDb`, and `blues` in `test/reading.ts`). No take can differ: no line that runs changed.
+
+## The rules a machine can hold are lints, and the prose that said them is gone (2026-12-06)
+
+Every sentence written for an agent (`CLAUDE.md`, the pipeline's overlays, `docs/`, `prompts/`) was sorted three ways: it repeats the code, a machine could hold it, or it is a judgment. Only the third stays as prose.
+
+- **`scripts/rules.ts`, run by `pnpm lint`**, holds what was only written before: no style named in the engine, no word of music in the audio package, tests only under `test/` with no mock and none switched off, the one Playwright spec and its six journeys, each bar line of an example in `docs/CHART_FORMAT.md` in the corpus, every file and `pnpm` script the docs and the code's comments name being there, no email or private address in what is committed, the no-reply address on commits, rendered skills unedited, and a moved golden having its line here. Each was made to fail once, to see that it can.
+- **`biome.json` gained three zones**: a style imports only the engine, the CLI nothing of the app or the audio, and a test a package by its name and never its internals (`docs/TESTING.md`, rule 1). `.fallowrc.jsonc` said the first two and no gate ran it.
+- **Gone, because the code says it now**: `PLAN.md` and `docs/MILESTONES.md` (the kickoff's map and stages, all built), the brief's sections that described the design before it existed (kept: what it is, the use cases, the concepts, what the players and the app must do, the non-goals), the commands and budget figures copied into `CLAUDE.md` (`package.json`, each script's own header and `ensemble --help` say them, and the copies had drifted: the doctrine said five journeys, `CLAUDE.md` that audio may import the engine), and the briefs under `prompts/` that have been run (four stay: two that code cites, and the last brief of a style and of a meter, as the pattern). All of it is in git's history.
+- **A lint, not a test**: `docs/TESTING.md` rations tests of the band; this checks the repository and costs under a second, outside the suite's budget.
+
+## What the remaining prose earns, measured: the pipeline's build text and `CLAUDE.md`'s commands go (2026-12-06)
+
+Two shipped fixes (#2415, #2394) were reverted in a scratch tree and built again 24 times by fresh agents under three sets of text (a minimal `CLAUDE.md`; that plus `docs/`; that plus the pipeline), graded by hidden probes (the shipped property, a stub of the worker, the gates) and a blind judge on another model. The rule was written first: larger text beats smaller by 2 points of 20 or it goes. The protocol, every transcript and the report are under `out/ablation/`.
+
+- **Minimal 14.5, with `docs/` 19.5, with the pipeline 19.0, the pipeline run through `/cycle` 17.0.** The shipped fixes scored 19.
+- **Kept, because it beat minimal by 5**: `docs/` and `CLAUDE.md`'s full rules and reading list. Without them two of three runs on the bass stopped and asked instead of making the engine's call.
+- **Gone, because it did not beat the smaller set by 2**: `CLAUDE.md`'s "Commands" section and the pipeline lines of "The repository" (`package.json`, the scripts' headers, the skills' own descriptions and branch protection say them), and the overlays `implement.md`, `review-routing.md`, `doctrine-gates.md` and `doctrine-preamble.md`.
+- **Not judged, so kept**: what neither task could reach (the ear rules, `done.md`, the tracker skills, the audio notes, the music notes' style parts, `ear-reviewer`, which no run called even where the routing table asked for it). Three runs a cell on two small fixes: the next ablation wants a task that moves a scorecard.
+
+## The second ablation, on a change that moves a scorecard: nothing more goes (2026-12-09)
+
+#2450 was built again from its parent commit by fresh agents under four sets of text (minimal; `CLAUDE.md` and `docs/`; the pipeline as pruned, through `/cycle`; the pipeline with the four deleted overlays back), ten runs finished of twelve. The rules were written first; the protocol and the report are `out/ablation/PROTOCOL-2.md` and `REPORT-2.md`.
+
+- **The four overlays stay deleted**: the pruned pipeline scored 20, 20 and 19 of 20; with the overlays back, 17 and 19.
+- **`ear-reviewer` stays**: all five finished pipeline runs called it, as the issue asked. It ran after the builder had found the one thing that separated the runs (the drafted fix leaves a figure in threes hanging a leading note), so it moved no score here.
+- **The music notes' "read when" line holds**: the part X-B-11 lives in was opened in six of the seven runs that had it. The first round's "never opened" was its tasks.
+- **Through `/cycle` all three runs found the figure in threes; two of five plain runs did**, at about 2.7 times the cost. Three runs a side: a lean.
+- **Not clean**: a memory cap killed two runs, and the three minimal runs read the removed docs out of git history. None was made again, since no outcome could change a rule.
