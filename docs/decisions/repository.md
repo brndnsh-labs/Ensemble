@@ -280,3 +280,13 @@ Two shipped fixes (#2415, #2394) were reverted in a scratch tree and built again
 - **Kept, because it beat minimal by 5**: `docs/` and `CLAUDE.md`'s full rules and reading list. Without them two of three runs on the bass stopped and asked instead of making the engine's call.
 - **Gone, because it did not beat the smaller set by 2**: `CLAUDE.md`'s "Commands" section and the pipeline lines of "The repository" (`package.json`, the scripts' headers, the skills' own descriptions and branch protection say them), and the overlays `implement.md`, `review-routing.md`, `doctrine-gates.md` and `doctrine-preamble.md`.
 - **Not judged, so kept**: what neither task could reach (the ear rules, `done.md`, the tracker skills, the audio notes, the music notes' style parts, `ear-reviewer`, which no run called even where the routing table asked for it). Three runs a cell on two small fixes: the next ablation wants a task that moves a scorecard.
+
+## The second ablation, on a change that moves a scorecard: nothing more goes (2026-12-09)
+
+#2450 was built again from its parent commit by fresh agents under four sets of text (minimal; `CLAUDE.md` and `docs/`; the pipeline as pruned, through `/cycle`; the pipeline with the four deleted overlays back), ten runs finished of twelve. The rules were written first; the protocol and the report are `out/ablation/PROTOCOL-2.md` and `REPORT-2.md`.
+
+- **The four overlays stay deleted**: the pruned pipeline scored 20, 20 and 19 of 20; with the overlays back, 17 and 19.
+- **`ear-reviewer` stays**: all five finished pipeline runs called it, as the issue asked. It ran after the builder had found the one thing that separated the runs (the drafted fix leaves a figure in threes hanging a leading note), so it moved no score here.
+- **The music notes' "read when" line holds**: the part X-B-11 lives in was opened in six of the seven runs that had it. The first round's "never opened" was its tasks.
+- **Through `/cycle` all three runs found the figure in threes; two of five plain runs did**, at about 2.7 times the cost. Three runs a side: a lean.
+- **Not clean**: a memory cap killed two runs, and the three minimal runs read the removed docs out of git history. None was made again, since no outcome could change a rule.
