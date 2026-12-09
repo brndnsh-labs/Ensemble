@@ -3,6 +3,7 @@
 
 import type { Command } from "./command.ts";
 import { UsageError } from "./command.ts";
+import { countCommand } from "./commands/count.ts";
 import { earsCommand } from "./commands/ears.ts";
 import { fmtCommand } from "./commands/fmt.ts";
 import { parseCommand } from "./commands/parse.ts";
@@ -19,6 +20,7 @@ const commands: Readonly<Record<string, Command>> = {
   read: readCommand,
   score: scoreCommand,
   ears: earsCommand,
+  count: countCommand,
 };
 
 function usage(): string {
