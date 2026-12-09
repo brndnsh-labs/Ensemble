@@ -1,4 +1,4 @@
-<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=b10ac7ded449 — managed by the-cycle; edit the template, not this file -->
+<!-- cycle:rendered template=DOCTRINE.md.tmpl hash=42fe43e788d3 — managed by the-cycle; edit the template, not this file -->
 # Pipeline doctrine (shared)
 
 The rules every ensemble pipeline skill shares; a skill citing `§N` means this file. **Read it
@@ -180,6 +180,8 @@ approval of the deploy.
 An inside change carries no `status:needs-ear`, so it does not count toward a seat's two unheard changes.
 
 **A scorecard drop follows the sort** (a line whose share in target fell; his word, 2026-12-05, #2440: "don't wait on me - i don't want to be a bottleneck. just note what you've found and let me know at the end - we can always revisit if something becomes a more serious problem"). A drop inside tolerance on a change sorted inside what he has passed is written with the merge by `score --update`, named in the PR body and in the decision record, and told to him at the end of the sitting. A drop on a change sorted outside is held by `score --update --issue <n>` and waits for his pass on its page; `score --update --drops` writes it then. A drop past tolerance, raising a tolerance or a budget, and deleting or weakening a property stay §5 brakes.
+
+**How often a thing happens, by style, is `pnpm ensemble count`** (#2462): write the query and run `pnpm ensemble count <query.ts> --base origin/main` for the count before and after, with the takes behind each hit named for a property to pin. Do not write a scan of your own: nine styles side by side that keep their takes have run this machine out of memory.
 
 ## §6 Delivery
 
