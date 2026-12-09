@@ -290,3 +290,15 @@ Two shipped fixes (#2415, #2394) were reverted in a scratch tree and built again
 - **The music notes' "read when" line holds**: the part X-B-11 lives in was opened in six of the seven runs that had it. The first round's "never opened" was its tasks.
 - **Through `/cycle` all three runs found the figure in threes; two of five plain runs did**, at about 2.7 times the cost. Three runs a side: a lean.
 - **Not clean**: a memory cap killed two runs, and the three minimal runs read the removed docs out of git history. None was made again, since no outcome could change a rule.
+
+## `ensemble count`: the count a player's change is measured by, made once (2026-12-09, #2462)
+
+#2449 and #2450 each asked how often a thing happens, by style, over every library chart, before and after. Nothing made that count, so each builder wrote a script for it: in the second ablation ten of ten did, most ran theirs eight or nine processes wide at over 1 GB each (they kept every take), and the runs that counted at fewer tempos missed the figure in threes.
+
+- **A query is a file the caller writes**, not a set of built-in questions: X-B-11's rule (which chords, which notes, what "only passes" means) is forty lines no flag could say. It is a function of one take that returns its hits as lines and how many places it judged. It lives anywhere, under `out/` for a count nobody keeps, and asks for the engine by name.
+- **A command of the CLI**, `pnpm ensemble count <query.ts>`, beside `read` and `score`: `ensemble --help` lists it, and a script under `scripts/` is found by nobody.
+- **The takes**: every style on every library chart, a 4-pass jam with the soloist, seeds 1 to 20, at the chart's own tempo and again at the style's usual one where the two differ (the suite's pinned takes are at the first, the app plays a borrowed chart at the second). `--tempo chart` is #2450's count as its record has it. `--energy` holds the level.
+- **`--base <ref>` counts that commit beside the working tree** with the same query: the commit's `packages/engine`, `packages/styles` and `library` are unpacked to a scratch directory, and a resolve hook (`module.registerHooks`) gives each worker its own tree's engine and styles under their package names, whoever imports them. So no worktree, and no `node_modules` to link. It also says how many takes differ, by a digest of each take's events.
+- **Memory**: a style is a process, four at a time unless told, and a take is dropped once counted.
+- **Measured** on #2450's own count (`--tempo chart --base b30d92f1`, nine styles, 28,440 takes): 249 s on the clock, 356 MB the largest process, four at a time. The parent commit breaks the rule 155 times in the blues, 134 in reggae, 6 in funk, 5 in acoustic, 2 in rock, 1 in country and nowhere else, `main` nowhere: #2450's table, line for line. Set against f5359895 itself, 104 blues takes differ, as that record says (against `main`, 107: #2424 came after).
+- **No test**: it is a tool, and `docs/TESTING.md` rations tests of the band.
