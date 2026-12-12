@@ -302,3 +302,13 @@ Two shipped fixes (#2415, #2394) were reverted in a scratch tree and built again
 - **Memory**: a style is a process, four at a time unless told, and a take is dropped once counted.
 - **Measured** on #2450's own count (`--tempo chart --base b30d92f1`, nine styles, 28,440 takes): 249 s on the clock, 356 MB the largest process, four at a time. The parent commit breaks the rule 155 times in the blues, 134 in reggae, 6 in funk, 5 in acoustic, 2 in rock, 1 in country and nowhere else, `main` nowhere: #2450's table, line for line. Set against f5359895 itself, 104 blues takes differ, as that record says (against `main`, 107: #2424 came after).
 - **No test**: it is a tool, and `docs/TESTING.md` rations tests of the band.
+
+## A mutation tool on this suite: tried, not usable (2026-12-03, written down 2026-12-12)
+
+`fallow mutation` (3.52.0) was run on `packages/engine/src/neck/` as an experiment. It is not a routine check here, and another general mutation tool will not give a different answer.
+
+- **The cost**: a 105-line file, 42 mutants, 3,043 CPU seconds with `ENSEMBLE_STYLES=blues` (the push suite's whole budget was 220 then). Without it, the run hit ten minutes with one mutant done.
+- **Why**: the suite renders its takes once a process at module load and every test reads them, so per-test coverage says every test covers every mutant, and each survivor runs the whole suite twice. The tool also runs the test files itself, not `scripts/test.ts`, and takes `smoke/app.spec.ts` for a `node:test` file, so every run is "partial" and its list of redundant tests is never computed.
+- **The unit is wrong too**: a test file here holds three or four large properties. What can be trimmed is a clause, a seed or a rendered take, not a test.
+- **What the run did find** is #2389 (`chords.md`, "The neck: what its properties now hold, and a grip loses its shape's name").
+- **Not tried**, for the budget: coverage of `test/*.ts` itself, to find clauses that never run, and a log of which test reads which take and what it cost to render.
