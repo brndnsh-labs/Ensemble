@@ -60,15 +60,7 @@ export interface Chord {
 }
 
 export type ToneRole =
-  | "root"
-  | "third"
-  | "sus"
-  | "fifth"
-  | "sixth"
-  | "seventh"
-  | "ninth"
-  | "eleventh"
-  | "thirteenth";
+  "root" | "third" | "sus" | "fifth" | "sixth" | "seventh" | "ninth" | "eleventh" | "thirteenth";
 
 /** One note of a chord: its job, and its distance above the root in semitones (0 to 21). */
 export interface ChordTone {

@@ -81,8 +81,7 @@ const SEEDS = 200;
 
 /** What a change is sorted against: his verdicts, and the commit the change is measured from. */
 type Passed =
-  | { readonly cases: readonly EarCase[]; readonly base: string }
-  | { readonly unread: string };
+  { readonly cases: readonly EarCase[]; readonly base: string } | { readonly unread: string };
 
 export const scoreCommand: Command = {
   summary: "the critic's scorecard across many seeds",
