@@ -49,20 +49,7 @@ import type { ChordFamily } from "../../theory/chord.ts";
  * shape that would land one anywhere else is not played on that chord.
  */
 export type Tone =
-  | "R"
-  | "2"
-  | "b3"
-  | "3"
-  | "4"
-  | "#4"
-  | "5"
-  | "b6"
-  | "6"
-  | "b7"
-  | "7"
-  | "M7"
-  | "8"
-  | "1";
+  "R" | "2" | "b3" | "3" | "4" | "#4" | "5" | "b6" | "6" | "b7" | "7" | "M7" | "8" | "1";
 export const TONES: readonly Tone[] = [
   "R",
   "2",
