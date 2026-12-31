@@ -143,12 +143,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
-          cache: pnpm
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: The pnpm that package.json pins
+        run: npm install --global "$(node -p 'require("./package.json").packageManager.split("+")[0]')"
 
       - run: pnpm install --frozen-lockfile
 
