@@ -1,5 +1,5 @@
 // The standing rules a machine can hold, beside the ones biome holds (`pnpm lint` runs both).
-// Each was a sentence in CLAUDE.md, docs/TESTING.md or the pipeline's doctrine. Here it fails
+// Each was a sentence in AGENTS.md, docs/TESTING.md or the pipeline's doctrine. Here it fails
 // instead of being read. A rule that needs judgment is not here: it is still a sentence.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -101,10 +101,9 @@ if (here("docs/CHART_FORMAT.md")) {
 
 // ── What is written about the repository names things that are there. ──
 const PROSE = [
-  ...["CLAUDE.md", "README.md", "docs/decisions/README.md"].filter(here),
+  ...["AGENTS.md", "README.md", "docs/decisions/README.md"].filter(here),
   ...files.filter((path) => /^docs\/[^/]+\.md$/.test(path)),
   ...under(".cycle/"),
-  ...under(".claude/agents/"),
 ];
 const CODE = [
   ...["packages/", "test/", "scripts/", "smoke/", "tools/", ".github/"].flatMap((prefix) =>
